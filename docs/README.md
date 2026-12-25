@@ -1,0 +1,19 @@
+# CHORD AI Website — Project Documentation
+
+本文件夹保存 CHORD AI 官方网站的设计规范摘要、Intro 创意与工程设计方案，以及后续公司资料接入清单，作为整个多阶段开发周期的唯一事实参考（Single Source of Truth）。
+
+## 文档索引
+
+| 文件 | 用途 | 适用阶段 |
+| :--- | :--- | :--- |
+| [`01-project-spec-summary.md`](./01-project-spec-summary.md) | 初始构建规范（Prompt & Specification）核心要点提炼：双视觉体系、信息架构、组件规划、内容红线与开发阶段 | 全阶段（Phase 1 – Phase 4） |
+| [`02-intro-design-proposal.md`](./02-intro-design-proposal.md) | Intro 页面（`/`）完整创意与技术设计方案：《共鸣拓扑 · Harmonic Morphogenesis》 | Phase 2（Intro 实现与打磨） |
+| [`03-brand-and-content-intake.md`](./03-brand-and-content-intake.md) | 公司资料、品牌视觉与音频素材接入清单（严格遵守“零虚构”原则） | Phase 1 – Phase 3 内容填充 |
+
+## 开发阶段总览
+
+1. **Phase 0（当前）**：确定 Intro 设计方案、建立项目文档与规范基线。
+2. **Phase 1 — Foundation**：搭建 Next.js 多页面路由、全局 Design Tokens、`MainLayout`、`GlobalTopbar` 与响应式导航。
+3. **Phase 2 — Intro**：实现 Organic Kinetic Systems 核心渲染引擎、六幕拓扑转场、标语排印编排、极简导航与可选音频层。
+4. **Phase 3 — Main Pages**：基于公司正式文档实现 `/research`、`/products`、`/organization`、`/about`、`/collaborate`。
+5. **Phase 4 — Refinement**：视觉一致性、内容准确性、移动端适配、性能与无障碍全面审查与打磨。

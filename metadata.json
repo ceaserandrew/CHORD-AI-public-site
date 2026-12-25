@@ -1,0 +1,6 @@
+{
+  "name": "CHORD AI",
+  "description": "Official website for CHORD AI — an immersive Organic Kinetic Systems opening experience paired with a minimalist AI research editorial platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
