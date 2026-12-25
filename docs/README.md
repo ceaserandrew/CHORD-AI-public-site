@@ -7,7 +7,8 @@
 | 文件 | 用途 | 适用阶段 |
 | :--- | :--- | :--- |
 | [`01-project-spec-summary.md`](./01-project-spec-summary.md) | 初始构建规范（Prompt & Specification）核心要点提炼：双视觉体系、信息架构、组件规划、内容红线与开发阶段 | 全阶段（Phase 1 – Phase 4） |
-| [`02-intro-design-proposal.md`](./02-intro-design-proposal.md) | Intro 页面（`/`）完整创意与技术设计方案：《共鸣拓扑 · Harmonic Morphogenesis》 | Phase 2（Intro 实现与打磨） |
+| [`02-intro-design-proposal.md`](./02-intro-design-proposal.md) | Intro 页面（`/`）总概念与 v2.0 修订方案：《共鸣拓扑 · Harmonic Morphogenesis》 | Phase 2 方向对齐 |
+| [`04-phase2-intro-detailed-design.md`](./04-phase2-intro-detailed-design.md) | **Phase 2 详细设计文档**：12 幕电影级分镜圣经、统一数学算子、滚动手感引擎、声画共振 TTS 混音与三层混合渲染架构 | Phase 2（编码实现唯一蓝图） |
 | [`03-brand-and-content-intake.md`](./03-brand-and-content-intake.md) | 公司资料、品牌视觉与音频素材接入清单（严格遵守“零虚构”原则） | Phase 1 – Phase 3 内容填充 |
 
 ## 开发阶段总览
