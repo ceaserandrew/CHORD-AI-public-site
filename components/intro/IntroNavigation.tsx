@@ -4,11 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import {
-  INTRO_ACTS_MANIFEST,
-  MAIN_NAV_ITEMS,
-  type IntroActSpec,
-} from '@/lib/navigation';
+import { INTRO_ACTS_MANIFEST, MAIN_NAV_ITEMS } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { ChordWordmark } from '@/components/brand/ChordWordmark';
 
@@ -44,15 +40,12 @@ export function IntroNavigation({
     };
   }, [menuOpen]);
 
-  const activeAct: IntroActSpec =
-    INTRO_ACTS_MANIFEST[activeActIndex] ?? INTRO_ACTS_MANIFEST[0];
-
   const isDarkSurface = tone === 'dark';
 
   return (
     <>
-      {/* Top discreet bar — no conventional dominant chrome */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-6 py-6 sm:px-10">
+      {/* Top discreet bar — aligned with Main Website GlobalTopbar left/right rhythm */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between px-5 sm:px-8 lg:px-10">
         <div className="pointer-events-auto">
           <ChordWordmark href="/" tone={isDarkSurface ? 'light' : 'dark'} />
         </div>
@@ -61,8 +54,10 @@ export function IntroNavigation({
           <Link
             href="/research"
             className={cn(
-              'text-sm whitespace-nowrap transition-opacity duration-200 hover:opacity-70',
-              isDarkSurface ? 'text-intro-muted hover:text-intro-ivory' : 'text-ink-secondary hover:text-ink'
+              'text-sm whitespace-nowrap transition-colors duration-200',
+              isDarkSurface
+                ? 'text-intro-muted hover:text-intro-ivory'
+                : 'text-ink-secondary hover:text-ink'
             )}
           >
             Skip Intro
@@ -74,7 +69,7 @@ export function IntroNavigation({
             aria-label="Open site index"
             aria-expanded={menuOpen}
             className={cn(
-              'inline-flex min-h-[40px] items-center gap-2 text-sm whitespace-nowrap transition-opacity duration-200 hover:opacity-75',
+              'inline-flex min-h-[44px] items-center gap-2 text-sm whitespace-nowrap transition-opacity duration-200 hover:opacity-75',
               isDarkSurface ? 'text-intro-ivory' : 'text-ink'
             )}
           >
@@ -87,7 +82,7 @@ export function IntroNavigation({
       {/* Discreet 12-act vertical chapter rail (desktop) */}
       <nav
         aria-label="Intro chapters"
-        className="fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2.5 sm:right-10 md:flex"
+        className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2 sm:right-8 lg:right-10 md:flex"
       >
         {INTRO_ACTS_MANIFEST.map((act) => {
           const isCurrent = act.index === activeActIndex;
@@ -119,7 +114,9 @@ export function IntroNavigation({
                 className={cn(
                   'block h-[1.5px] transition-all duration-300',
                   isCurrent
-                    ? 'w-7 bg-intro-brass'
+                    ? isDarkSurface
+                      ? 'w-7 bg-intro-brass'
+                      : 'w-7 bg-accent'
                     : isDarkSurface
                       ? 'w-3 bg-intro-ivory/30 group-hover:w-5 group-hover:bg-intro-ivory/70'
                       : 'w-3 bg-ink/25 group-hover:w-5 group-hover:bg-ink/60'
@@ -130,31 +127,20 @@ export function IntroNavigation({
         })}
       </nav>
 
-      {/* Bottom-right act readout */}
-      <div className="pointer-events-none fixed bottom-6 right-6 z-30 flex items-center gap-3 sm:bottom-8 sm:right-10">
-        <span
+      {/* Mobile slim progress hairline at very top edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[2px] md:hidden"
+      >
+        <div
           className={cn(
-            'text-xs',
-            isDarkSurface ? 'text-intro-muted' : 'text-ink-muted'
+            'h-full transition-all duration-200',
+            isDarkSurface ? 'bg-intro-brass' : 'bg-accent'
           )}
-        >
-          {activeAct.title}
-        </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            'h-px w-6',
-            isDarkSurface ? 'bg-intro-ivory/25' : 'bg-ink/20'
-          )}
+          style={{
+            width: `${((activeActIndex + 1) / INTRO_ACTS_MANIFEST.length) * 100}%`,
+          }}
         />
-        <span
-          className={cn(
-            'font-mono text-xs tabular-nums',
-            isDarkSurface ? 'text-intro-ivory' : 'text-ink'
-          )}
-        >
-          {activeAct.code} / 12
-        </span>
       </div>
 
       {/* Full-screen architectural index overlay */}
@@ -185,7 +171,7 @@ export function IntroNavigation({
 
             <nav
               aria-label="Main website sections"
-              className="mx-auto w-full max-w-[960px] py-8"
+              className="mx-auto w-full max-w-[960px] overflow-y-auto py-6"
             >
               <ul className="divide-y divide-white/10 border-y border-white/10">
                 {MAIN_NAV_ITEMS.map((item, idx) => (
@@ -193,7 +179,7 @@ export function IntroNavigation({
                     <Link
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className="group flex flex-col gap-1 py-5 transition-colors sm:flex-row sm:items-baseline sm:justify-between sm:gap-8 sm:py-6"
+                      className="group flex flex-col gap-1 py-4 transition-colors sm:flex-row sm:items-baseline sm:justify-between sm:gap-8 sm:py-5"
                     >
                       <div className="flex items-baseline gap-5">
                         <span className="font-mono text-xs tabular-nums text-intro-muted">
