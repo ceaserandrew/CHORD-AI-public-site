@@ -1,8 +1,12 @@
-import type {Metadata} from 'next';
-import './globals.css'; // Global styles
+import type { Metadata } from 'next';
+import { fontVariableClasses } from '@/lib/fonts';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CHORD AI',
+  title: {
+    default: 'CHORD AI',
+    template: '%s — CHORD AI',
+  },
   description:
     'Official website for CHORD AI — an immersive Organic Kinetic Systems opening experience paired with a minimalist AI research editorial platform.',
   openGraph: {
@@ -19,10 +23,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body suppressHydrationWarning>{children}</body>
+    <html lang="en" data-scroll-behavior="smooth" className={fontVariableClasses}>
+      <body suppressHydrationWarning className="font-sans antialiased selection:bg-[#1f3a52]/15 selection:text-[#161513]">
+        {children}
+      </body>
     </html>
   );
 }
