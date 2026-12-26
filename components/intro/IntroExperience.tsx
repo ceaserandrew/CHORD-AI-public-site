@@ -20,7 +20,6 @@ import {
   interpolateActTheme,
   mapActToScrollY,
   mapScrollToProgress,
-  rgbToCss,
   shouldTriggerVoiceDwell,
 } from '@/lib/intro/scrollMath';
 import {
@@ -29,12 +28,9 @@ import {
 } from '@/lib/intro/softwareGl';
 import { IntroAudioControls } from './IntroAudioControls';
 import { IntroNavigation } from './IntroNavigation';
-import {
-  IntroShaderLayer,
-  type SharedIntroFrameRef,
-} from './IntroShaderLayer';
+import type { SharedIntroFrameRef } from './IntroShaderLayer';
 import { IntroSloganStage } from './IntroSloganStage';
-import { IntroTopologyCanvas } from './IntroTopologyCanvas';
+import { IntroThreeStage } from './IntroThreeStage';
 
 interface CoarseStageState {
   nearestAct: number;
@@ -74,8 +70,6 @@ export function IntroExperience() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const fallbackBgRef = useRef<HTMLDivElement | null>(null);
-  const scrimDivRef = useRef<HTMLDivElement | null>(null);
   const sloganContentRef = useRef<HTMLDivElement | null>(null);
 
   const profile = useSyncExternalStore(
@@ -84,7 +78,6 @@ export function IntroExperience() {
     getServerProfileSnapshot
   );
 
-  // React only re-renders when activeAct (0..11) or uiTone flips — ZERO 60Hz re-renders!
   const [stage, setStage] = useState<CoarseStageState>({
     nearestAct: INITIAL_THEME.nearestAct,
     uiTone: INITIAL_THEME.uiTone,
@@ -109,6 +102,7 @@ export function IntroExperience() {
   const dwellActRef = useRef<number>(0);
   const dwellMsRef = useRef<number>(0);
   const coarseStageRef = useRef<CoarseStageState>(stage);
+  const hasInitializedDomRef = useRef(false);
 
   useEffect(() => {
     if (searchParams.get('autostart') === '1') {
@@ -174,10 +168,6 @@ export function IntroExperience() {
     void engine.speakAct(currentAct);
   }, []);
 
-  const handlePluckChord = useCallback((harmonicIndex: number) => {
-    audioRef.current?.playHarmonicPluck(harmonicIndex);
-  }, []);
-
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
@@ -225,11 +215,13 @@ export function IntroExperience() {
       );
 
       const prevProgress = frameRef.current.progress;
-      // Snap cleanly when very close or under reducedMotion / large instant jumps
       const nextProgress =
         profile.reducedMotion || Math.abs(rawProgress - prevProgress) < 0.0008
           ? rawProgress
           : dampProgress(prevProgress, rawProgress, dt, 10.5);
+      const progressChanged =
+        Math.abs(nextProgress - prevProgress) > 0.0001 ||
+        !hasInitializedDomRef.current;
       const velocity = Math.abs(rawProgress - nextProgress);
 
       const stutter = computeStutterPhase(nextProgress, profile.reducedMotion);
@@ -244,31 +236,14 @@ export function IntroExperience() {
       const theme = interpolateActTheme(nextProgress);
       const vis = computeSloganVisibility(theme.localOffset);
 
-      // Update continuous visual DOM styles imperatively (zero React re-renders)
-      if (fallbackBgRef.current) {
-        fallbackBgRef.current.style.backgroundColor = rgbToCss(theme.bgColor);
-        const accentAlpha = theme.uiTone === 'dark' ? 0.22 : 0.14;
-        fallbackBgRef.current.style.backgroundImage = `radial-gradient(circle at 50% 45%, ${rgbToCss(
-          theme.accentColor,
-          accentAlpha
-        )}, transparent 70%)`;
-      }
-
-      if (scrimDivRef.current) {
-        scrimDivRef.current.style.background = `radial-gradient(ellipse 68% 48% at 50% 50%, ${rgbToCss(
-          theme.scrimColor,
-          theme.scrimOpacity
-        )} 0%, ${rgbToCss(
-          theme.scrimColor,
-          theme.scrimOpacity * 0.48
-        )} 48%, transparent 82%)`;
-      }
-
-      if (sloganContentRef.current) {
-        sloganContentRef.current.style.opacity = vis.opacity.toFixed(3);
-        sloganContentRef.current.style.transform = `translate3d(0, ${vis.translateY.toFixed(
-          1
-        )}px, 0)`;
+      if (progressChanged) {
+        hasInitializedDomRef.current = true;
+        if (sloganContentRef.current) {
+          sloganContentRef.current.style.opacity = vis.opacity.toFixed(3);
+          sloganContentRef.current.style.transform = `translate3d(0, ${vis.translateY.toFixed(
+            1
+          )}px, 0)`;
+        }
       }
 
       // Evaluate voiceover dwell gate
@@ -293,7 +268,6 @@ export function IntroExperience() {
         void audioRef.current?.speakAct(theme.nearestAct);
       }
 
-      // Commit React state ONLY when act index or light/dark polarity changes
       if (
         theme.nearestAct !== coarseStageRef.current.nearestAct ||
         theme.uiTone !== coarseStageRef.current.uiTone
@@ -326,46 +300,29 @@ export function IntroExperience() {
       data-act={currentAct.code}
       data-tone={stage.uiTone}
       data-voice={voiceStatus}
-      className="relative w-full"
+      className="relative w-full bg-[#FAF9F6]"
       style={{ height: '2100vh' }}
     >
-      {/* Layer 0: WebGL2 / CSS Atmospheric Material Substrate */}
-      <IntroShaderLayer
-        frameRef={frameRef}
-        profile={profile}
-        fallbackDivRef={fallbackBgRef}
-        initialBgCss={rgbToCss(INITIAL_THEME.bgColor)}
-        initialAccentCss={rgbToCss(INITIAL_THEME.accentColor, 0.14)}
+      {/* Unified Real Three.js 3D World (z-10): Sunlit PBR Mosaic, 3D Wildflowers in Front of Text, Ferns, Spirals, Hexagonal Columns */}
+      <IntroThreeStage frameRef={frameRef} profile={profile} />
+
+      {/* Semantic HTML Layer (z-20): Accessible <h1>, Act 01 CTAs, and Act 12 Editorial Portal */}
+      <IntroSloganStage
+        act={currentAct}
+        contentDivRef={sloganContentRef}
+        voiceEnabled={voiceEnabled}
+        onEnableVoice={handleToggleVoice}
+        onScrollToNext={() => scrollToAct(1)}
       />
 
-      {/* Layer 1: HiDPI 2D Topological & Interactive Chord Physics Canvas */}
-      <IntroTopologyCanvas
-        frameRef={frameRef}
-        profile={profile}
-        onPluckChord={handlePluckChord}
-      />
-
-      {/* Layer 2: Discreet 4-Corner Intro Navigation + 12-Act Chapter Rail */}
+      {/* Discreet 4-Corner Navigation + 12-Act Vertical Chapter Ruler (z-30) */}
       <IntroNavigation
         activeActIndex={stage.nearestAct}
         onSelectAct={scrollToAct}
         tone={stage.uiTone}
       />
 
-      {/* Layer 2: Anthropic Serif Spatial Typography & Act 12 Editorial Portal */}
-      <IntroSloganStage
-        act={currentAct}
-        tone={stage.uiTone}
-        scrimDivRef={scrimDivRef}
-        contentDivRef={sloganContentRef}
-        initialScrimColor={INITIAL_THEME.scrimColor}
-        initialScrimOpacity={INITIAL_THEME.scrimOpacity}
-        voiceEnabled={voiceEnabled}
-        onEnableVoice={handleToggleVoice}
-        onScrollToNext={() => scrollToAct(1)}
-      />
-
-      {/* Layer 2: Bottom-Right Voiceover Narration & Act Readout Controls */}
+      {/* Bottom-Right Voiceover Narration & Act Counter (z-30) */}
       <IntroAudioControls
         voiceEnabled={voiceEnabled}
         voiceStatus={voiceStatus}

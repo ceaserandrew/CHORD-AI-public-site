@@ -53,13 +53,13 @@ test('computeStutterPhase activates only in Act 04->05 transition and respects r
   assert.equal(computeStutterPhase(4.5, false).active, false);
 });
 
-test('interpolateActTheme transitions accurately from light ceramic to dark worlds to light portal', () => {
+test('interpolateActTheme transitions smoothly across all 12 luminous vivid acts to the editorial portal', () => {
   const act1 = interpolateActTheme(0);
   assert.equal(act1.uiTone, 'light');
   assert.equal(act1.nearestAct, 0);
 
   const act8 = interpolateActTheme(7);
-  assert.equal(act8.uiTone, 'dark');
+  assert.equal(act8.uiTone, 'light');
   assert.equal(act8.nearestAct, 7);
 
   const act12 = interpolateActTheme(11);

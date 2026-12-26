@@ -45,19 +45,26 @@ export function IntroNavigation({
   return (
     <>
       {/* Top discreet bar — aligned with Main Website GlobalTopbar left/right rhythm */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between px-5 sm:px-8 lg:px-10">
+      <header
+        className={cn(
+          'pointer-events-none fixed inset-x-0 top-0 z-30 flex h-20 items-start justify-between px-5 pt-4 sm:px-8 lg:px-10 transition-colors duration-300',
+          isDarkSurface
+            ? 'bg-gradient-to-b from-black/80 via-black/40 to-transparent'
+            : 'bg-gradient-to-b from-[#FAF7F0]/95 via-[#FAF7F0]/72 to-transparent'
+        )}
+      >
         <div className="pointer-events-auto">
           <ChordWordmark href="/" tone={isDarkSurface ? 'light' : 'dark'} />
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-6">
+        <div className="pointer-events-auto flex items-center gap-5">
           <Link
             href="/research"
             className={cn(
-              'text-sm whitespace-nowrap transition-colors duration-200',
+              'text-sm font-medium whitespace-nowrap transition-colors duration-200',
               isDarkSurface
-                ? 'text-intro-muted hover:text-intro-ivory'
-                : 'text-ink-secondary hover:text-ink'
+                ? 'text-intro-ivory/90 hover:text-intro-ivory'
+                : 'text-ink/85 hover:text-ink'
             )}
           >
             Skip Intro
@@ -69,7 +76,7 @@ export function IntroNavigation({
             aria-label="Open site index"
             aria-expanded={menuOpen}
             className={cn(
-              'inline-flex min-h-[44px] items-center gap-2 text-sm whitespace-nowrap transition-opacity duration-200 hover:opacity-75',
+              'inline-flex min-h-[36px] items-center gap-2 text-sm font-medium whitespace-nowrap transition-opacity duration-200 hover:opacity-75',
               isDarkSurface ? 'text-intro-ivory' : 'text-ink'
             )}
           >
@@ -79,10 +86,15 @@ export function IntroNavigation({
         </div>
       </header>
 
-      {/* Discreet 12-act vertical chapter rail (desktop) */}
+      {/* Discreet 12-act vertical chapter rail (desktop) with crisp warm-ivory capsule backing */}
       <nav
         aria-label="Intro chapters"
-        className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2 sm:right-8 lg:right-10 md:flex"
+        className={cn(
+          'fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2 rounded-full border px-2.5 py-3 shadow-xs transition-colors duration-300 sm:right-6 lg:right-8 md:flex',
+          isDarkSurface
+            ? 'border-white/12 bg-black/75'
+            : 'border-ink/12 bg-[#FAF7F0]/94'
+        )}
       >
         {INTRO_ACTS_MANIFEST.map((act) => {
           const isCurrent = act.index === activeActIndex;
@@ -93,18 +105,18 @@ export function IntroNavigation({
               onClick={() => onSelectAct(act.index)}
               aria-label={`Act ${act.code}: ${act.title}`}
               aria-current={isCurrent ? 'step' : undefined}
-              className="group flex items-center gap-3 py-0.5 focus-visible:outline-offset-4"
+              className="group flex items-center gap-2.5 py-0.5 focus-visible:outline-offset-4"
             >
               <span
                 className={cn(
-                  'font-mono text-[11px] tabular-nums transition-opacity duration-200',
+                  'font-mono text-[11px] font-medium tabular-nums transition-opacity duration-200',
                   isCurrent
                     ? isDarkSurface
                       ? 'text-intro-ivory opacity-100'
                       : 'text-ink opacity-100'
                     : isDarkSurface
-                      ? 'text-intro-muted opacity-0 group-hover:opacity-80'
-                      : 'text-ink-muted opacity-0 group-hover:opacity-80'
+                      ? 'text-intro-muted opacity-0 group-hover:opacity-90'
+                      : 'text-ink/75 opacity-0 group-hover:opacity-90'
                 )}
               >
                 {act.code}
@@ -112,14 +124,14 @@ export function IntroNavigation({
               <span
                 aria-hidden="true"
                 className={cn(
-                  'block h-[1.5px] transition-all duration-300',
+                  'block h-[2px] rounded-full transition-all duration-300',
                   isCurrent
                     ? isDarkSurface
-                      ? 'w-7 bg-intro-brass'
-                      : 'w-7 bg-accent'
+                      ? 'w-6 bg-intro-brass'
+                      : 'w-6 bg-ink'
                     : isDarkSurface
-                      ? 'w-3 bg-intro-ivory/30 group-hover:w-5 group-hover:bg-intro-ivory/70'
-                      : 'w-3 bg-ink/25 group-hover:w-5 group-hover:bg-ink/60'
+                      ? 'w-2.5 bg-intro-ivory/40 group-hover:w-4 group-hover:bg-intro-ivory/80'
+                      : 'w-2.5 bg-ink/35 group-hover:w-4 group-hover:bg-ink/75'
                 )}
               />
             </button>

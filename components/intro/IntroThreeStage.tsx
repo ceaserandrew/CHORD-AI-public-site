@@ -1,0 +1,343 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MAX_INTRO_PROGRESS } from '@/lib/intro/actsConfig';
+import {
+  computeCameraRig,
+  computeWorldSloganOpacity,
+  isZoneVisibleForCamera,
+} from '@/lib/intro/scene3d/cameraFlight';
+import { buildIntro3DWorld } from '@/lib/intro/scene3d/worldBuilders';
+import type { DevicePerformanceProfile } from '@/lib/intro/softwareGl';
+import type { SharedIntroFrameRef } from './IntroShaderLayer';
+
+interface IntroThreeStageProps {
+  frameRef: React.RefObject<SharedIntroFrameRef>;
+  profile: DevicePerformanceProfile;
+}
+
+const _skyColor = new THREE.Color();
+const _targetCamPos = new THREE.Vector3();
+const _currentCamPos = new THREE.Vector3(0, 0.55, 14.5);
+const _targetLookAt = new THREE.Vector3();
+const _currentLookAt = new THREE.Vector3(0, 0.25, -1.5);
+
+function resolveSerifFontFamily(): string {
+  if (typeof window === 'undefined') {
+    return '"Source Serif 4", Georgia, serif';
+  }
+  const computed = getComputedStyle(document.documentElement)
+    .getPropertyValue('--font-source-serif-4')
+    .trim();
+  if (computed) {
+    return `${computed}, "Source Serif 4", Georgia, serif`;
+  }
+  return '"Source Serif 4", Georgia, serif';
+}
+
+export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const profileRef = useRef(profile);
+
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+
+    const isSoftwareGl = profileRef.current.isSoftwareGl;
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.94;
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    );
+    renderer.setSize(width, height, false);
+    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const canvas = renderer.domElement;
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    mount.appendChild(canvas);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#FAF6EE');
+    scene.fog = new THREE.Fog('#FAF6EE', 19, 32);
+
+    // Mandatory studio environment map for realistic glossy clearcoat ceramic & crystal reflections
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envTarget.texture;
+    scene.environmentIntensity = 0.62;
+    pmremGenerator.dispose();
+
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.25, 110);
+    camera.position.set(0, 0.55, 14.5);
+    camera.lookAt(0, 0.25, -1.5);
+
+    // Warm/Cool 3-point sunlit daylight lighting rig (follows camera along Z corridor)
+    const hemiLight = new THREE.HemisphereLight(0xf2fbff, 0xe8d0a8, 0.85);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff2dc, 1.72);
+    keyLight.position.set(10, 14, 16);
+    if (!isSoftwareGl) {
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 48;
+      keyLight.shadow.camera.left = -12;
+      keyLight.shadow.camera.right = 12;
+      keyLight.shadow.camera.top = 10;
+      keyLight.shadow.camera.bottom = -10;
+      keyLight.shadow.bias = -0.0005;
+      keyLight.shadow.normalBias = 0.02;
+    }
+    scene.add(keyLight);
+    scene.add(keyLight.target);
+
+    const rimLight = new THREE.DirectionalLight(0xcceeff, 0.62);
+    rimLight.position.set(-11, 8, -10);
+    scene.add(rimLight);
+    scene.add(rimLight.target);
+
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const initialFont = resolveSerifFontFamily();
+
+    const world = buildIntro3DWorld({
+      scene,
+      isSoftwareGl,
+      maxAnisotropy: maxAniso,
+      initialFontFamily: initialFont,
+    });
+
+    // Redraw 3D Anthropic Serif slogan textures cleanly once web fonts finish loading
+    let disposed = false;
+    if (document.fonts && document.fonts.ready) {
+      void document.fonts.ready.then(() => {
+        if (disposed) return;
+        const resolved = resolveSerifFontFamily();
+        for (const handle of world.sloganHandles) {
+          handle.redraw(resolved);
+        }
+      });
+    }
+
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
+    const onResize = () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      camera.aspect = w / h;
+      // Widen vertical FOV slightly on narrow portrait viewports so full 3D composition breathes cleanly
+      camera.fov = w < 640 ? 60 : w < 1024 ? 50 : 44;
+      camera.updateProjectionMatrix();
+
+      // Fit world-space 3D slogan planes safely inside horizontal frustum on narrow portrait screens
+      const frustumWidth =
+        2 * 14.5 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.aspect;
+      const sloganScale = Math.min(1, Math.max(0.45, (frustumWidth * 0.92) / 11.4));
+      for (let i = 0; i < world.zones.length; i++) {
+        const sm = world.zones[i].sloganMesh;
+        if (sm) {
+          sm.scale.setScalar(sloganScale);
+        }
+      }
+
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      );
+      renderer.setSize(w, h, false);
+    };
+    onResize();
+    window.addEventListener('resize', onResize);
+
+    let frameId = 0;
+    let isTimeout = false;
+    let lastNow = performance.now();
+    const startNow = lastNow;
+    let initializedCamera = false;
+
+    // Software-WebGL fence-sync breather per threejs skill Rule 2.3
+    function afterDraw(cb: () => void) {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      const sync = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const poll = () => {
+        if (disposed) return;
+        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          isTimeout = true;
+          frameId = window.setTimeout(poll, 5);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          isTimeout = true;
+          frameId = window.setTimeout(cb, 80);
+        }
+      };
+      isTimeout = true;
+      frameId = window.setTimeout(poll, 5);
+    }
+
+    function scheduleNext() {
+      if (disposed) return;
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        isTimeout = false;
+        frameId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function tick() {
+      if (disposed) return;
+      if (document.hidden) {
+        isTimeout = true;
+        frameId = window.setTimeout(tick, 180);
+        return;
+      }
+
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
+      lastNow = now;
+      const elapsed = (now - startNow) * 0.001;
+
+      const f = frameRef.current;
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const pointerNormX = f.pointerActive ? (f.pointerX / vw) * 2 - 1 : 0;
+      const pointerNormY = f.pointerActive ? (f.pointerY / vh) * 2 - 1 : 0;
+      const effProgress = Math.max(
+        0,
+        Math.min(MAX_INTRO_PROGRESS, f.progress + f.stutterOffset)
+      );
+
+      const rig = computeCameraRig({
+        progress: effProgress,
+        pointerNormX,
+        pointerNormY,
+        time: elapsed,
+        reducedMotion: profileRef.current.reducedMotion,
+      });
+
+      _targetCamPos.set(rig.cameraPos[0], rig.cameraPos[1], rig.cameraPos[2]);
+      _targetLookAt.set(rig.lookAt[0], rig.lookAt[1], rig.lookAt[2]);
+
+      if (!initializedCamera || profileRef.current.reducedMotion || isSoftwareGl) {
+        _currentCamPos.copy(_targetCamPos);
+        _currentLookAt.copy(_targetLookAt);
+        initializedCamera = true;
+      } else {
+        const alpha = 1 - Math.exp(-8.5 * dt);
+        _currentCamPos.lerp(_targetCamPos, alpha);
+        _currentLookAt.lerp(_targetLookAt, alpha);
+      }
+
+      camera.position.copy(_currentCamPos);
+      camera.lookAt(_currentLookAt);
+
+      // Keep sunlit directional key/rim lights anchored to the active corridor slice
+      keyLight.position.set(
+        _currentCamPos.x + 10,
+        _currentCamPos.y + 13,
+        _currentCamPos.z + 4
+      );
+      keyLight.target.position.set(0, 0, rig.focalZ);
+      rimLight.position.set(
+        _currentCamPos.x - 11,
+        _currentCamPos.y + 7,
+        rig.focalZ - 12
+      );
+      rimLight.target.position.set(0, 0, rig.focalZ);
+
+      // Update bright sunlit sky & matching fog color seamlessly
+      _skyColor.setRGB(
+        rig.skyRgb[0] / 255,
+        rig.skyRgb[1] / 255,
+        rig.skyRgb[2] / 255
+      );
+      scene.background = _skyColor;
+      if (scene.fog instanceof THREE.Fog) {
+        scene.fog.color.copy(_skyColor);
+        scene.fog.near = rig.fogNear;
+        scene.fog.far = rig.fogFar;
+      }
+
+      // Cull distant zones & smoothly fade each act's world-space 3D Anthropic Serif slogan
+      for (let i = 0; i < world.zones.length; i++) {
+        const z = world.zones[i];
+        const active = isZoneVisibleForCamera(z.worldZ, camera.position.z);
+        z.group.visible = active;
+        if (active && z.sloganMesh && z.sloganMaterial) {
+          const op = computeWorldSloganOpacity(z.actIndex, effProgress);
+          z.sloganMesh.visible = op > 0.01;
+          z.sloganMaterial.opacity = op;
+        }
+      }
+
+      // Animate organic 3D wind sway, floating mosaic tiles, spiral rotation, and water ripples
+      if (!profileRef.current.reducedMotion) {
+        for (let i = 0; i < world.animated.length; i++) {
+          world.animated[i].update(elapsed, f.voiceEnergy, effProgress);
+        }
+        world.pollenPoints.position.y = Math.sin(elapsed * 0.45) * 0.25;
+      }
+
+      // Fade 3D canvas cleanly away into pure #FAF9F6 during Act 12 Editorial Portal
+      const portalFade = 1 - rig.portalClearAlpha;
+      if (mount) {
+        mount.style.opacity = portalFade.toFixed(3);
+      }
+
+      if (portalFade > 0.01) {
+        renderer.render(scene, camera);
+      }
+
+      scheduleNext();
+    }
+
+    tick();
+
+    return () => {
+      disposed = true;
+      if (isTimeout) {
+        window.clearTimeout(frameId);
+      } else {
+        window.cancelAnimationFrame(frameId);
+      }
+      window.removeEventListener('resize', onResize);
+      world.dispose();
+      envTarget.dispose();
+      renderer.dispose();
+      if (canvas.parentNode === mount) {
+        mount.removeChild(canvas);
+      }
+    };
+  }, [frameRef]);
+
+  return (
+    <div
+      ref={mountRef}
+      data-testid="intro-3d-canvas"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-10 overflow-hidden bg-[#FAF6EE]"
+    />
+  );
+}
