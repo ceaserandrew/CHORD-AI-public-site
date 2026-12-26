@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { INTRO_ACTS_CONFIG } from '../actsConfig';
 import { getActWorldZ } from './cameraFlight';
 import {
+  createBroadLeafTexture,
   createCeramicBumpTexture,
   createFernPinnaTexture,
   createLeafTexture,
+  createLotusPadTexture,
+  createNautilusShellTexture,
   createPetalTexture,
   createSloganTexture,
   type SloganTextureHandle,
@@ -142,12 +145,130 @@ function createBellflowerCupGeometry(): THREE.LatheGeometry {
 }
 
 /**
- * Creates a sculpted 3D logarithmic nautilus spiral shell via TubeGeometry with expanding radius.
+ * Broad cupped 3D botanical leaf geometry for canopy foliage & macro venation scenes.
+ */
+function createBroadCuppedLeafGeometry(width = 2.65, length = 3.2): THREE.PlaneGeometry {
+  const geo = new THREE.PlaneGeometry(width, length, 8, 10);
+  geo.translate(0, length * 0.5, 0);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const t = Math.max(0, Math.min(1, y / length));
+    const nx = x / (width * 0.5);
+    const zCurve =
+      Math.sin(t * Math.PI) * 0.34 - nx * nx * 0.22 + Math.pow(t, 2.2) * 0.32;
+    pos.setZ(i, zCurve);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds an organically tapering 3D tree branch along a CatmullRomCurve3 (zero blunt stumps).
+ */
+function createTaperedBranchGeometry(
+  points: THREE.Vector3[],
+  startRadius: number,
+  endRadius: number,
+  tubularSegments = 22,
+  radialSegments = 8
+): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const frames = curve.computeFrenetFrames(tubularSegments, false);
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= tubularSegments; i++) {
+    const u = i / tubularSegments;
+    const p = curve.getPointAt(u);
+    const radius = startRadius * Math.pow(1 - u, 0.85) + endRadius * u;
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+
+    for (let j = 0; j <= radialSegments; j++) {
+      const v = j / radialSegments;
+      const phi = v * Math.PI * 2;
+      const sinP = Math.sin(phi);
+      const cosP = Math.cos(phi);
+      const vx = p.x + radius * (cosP * N.x + sinP * B.x);
+      const vy = p.y + radius * (cosP * N.y + sinP * B.y);
+      const vz = p.z + radius * (cosP * N.z + sinP * B.z);
+      positions.push(vx, vy, vz);
+      uvs.push(u, v);
+    }
+  }
+
+  const row = radialSegments + 1;
+  for (let i = 0; i < tubularSegments; i++) {
+    for (let j = 0; j < radialSegments; j++) {
+      const a = i * row + j;
+      const b = (i + 1) * row + j;
+      const c = (i + 1) * row + j + 1;
+      const d = i * row + j + 1;
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Sculpted circular 3D water surface with smooth concentric sinusoidal ripples.
+ */
+function createRippledPoolGeometry(radius = 8.4, rings = 34, radialSegs = 48): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let rIdx = 0; rIdx <= rings; rIdx++) {
+    const frac = rIdx / rings;
+    const rad = frac * radius;
+    const wave =
+      Math.cos(rad * 2.55) * 0.16 * (1 - frac * 0.45) +
+      Math.cos(rad * 5.1) * 0.045 * (1 - frac * 0.6);
+
+    for (let s = 0; s <= radialSegs; s++) {
+      const a = (s / radialSegs) * Math.PI * 2;
+      const x = Math.cos(a) * rad;
+      const z = Math.sin(a) * rad;
+      positions.push(x, wave, z);
+      uvs.push(0.5 + (x / (radius * 2)), 0.5 + (z / (radius * 2)));
+    }
+  }
+
+  const row = radialSegs + 1;
+  for (let rIdx = 0; rIdx < rings; rIdx++) {
+    for (let s = 0; s < radialSegs; s++) {
+      const a = rIdx * row + s;
+      const b = (rIdx + 1) * row + s;
+      const c = (rIdx + 1) * row + s + 1;
+      const d = rIdx * row + s + 1;
+      indices.push(a, d, b, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Creates a sculpted 3D logarithmic nautilus spiral shell with balanced sculptural proportions.
  */
 function createNautilusGeometry(): THREE.BufferGeometry {
-  const turns = 2.6;
+  const turns = 2.45;
   const segments = 96;
-  const radialSegs = 12;
+  const radialSegs = 14;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -155,11 +276,11 @@ function createNautilusGeometry(): THREE.BufferGeometry {
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     const theta = t * Math.PI * 2 * turns;
-    const r = 0.14 * Math.exp(0.28 * theta);
-    const tubeR = r * 0.36;
+    const r = 0.085 * Math.exp(0.24 * theta);
+    const tubeR = r * 0.34;
     const cx = Math.cos(theta) * r;
     const cy = Math.sin(theta) * r;
-    const cz = (t - 0.5) * 0.35;
+    const cz = (t - 0.5) * 0.28;
 
     const nx = Math.cos(theta);
     const ny = Math.sin(theta);
@@ -171,9 +292,9 @@ function createNautilusGeometry(): THREE.BufferGeometry {
       const sinP = Math.sin(phi);
       const px = cx + nx * cosP * tubeR;
       const py = cy + ny * cosP * tubeR;
-      const pz = cz + sinP * tubeR * 0.85;
+      const pz = cz + sinP * tubeR * 0.82;
       positions.push(px, py, pz);
-      uvs.push(t * 4, v);
+      uvs.push(t * 3.5, v);
     }
   }
 
@@ -377,7 +498,15 @@ export function buildIntro3DWorld(params: {
   const turquoisePetalTex = track(createPetalTexture('#67F2F5', '#0EA5B7', maxAnisotropy));
   const leafEmeraldTex = track(createLeafTexture('#189555', '#82D342', maxAnisotropy));
   const leafChartreuseTex = track(createLeafTexture('#28A95C', '#B4E347', maxAnisotropy));
+  const broadLeafEmeraldTex = track(
+    createBroadLeafTexture('#137F49', '#25A85C', '#8EE04B', maxAnisotropy)
+  );
+  const broadLeafSunlitTex = track(
+    createBroadLeafTexture('#1D9752', '#52C44E', '#C9E84B', maxAnisotropy)
+  );
   const fernPinnaTex = track(createFernPinnaTexture(maxAnisotropy));
+  const nautilusShellTex = track(createNautilusShellTexture(maxAnisotropy));
+  const lotusPadTex = track(createLotusPadTexture(maxAnisotropy));
 
   const ceramicTileMat = track(
     new THREE.MeshPhysicalMaterial({
@@ -562,6 +691,91 @@ export function buildIntro3DWorld(params: {
     })
   );
 
+  const broadLeafEmeraldMat = track(
+    new THREE.MeshStandardMaterial({
+      map: broadLeafEmeraldTex,
+      roughness: 0.48,
+      metalness: 0.02,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const broadLeafSunlitMat = track(
+    new THREE.MeshStandardMaterial({
+      map: broadLeafSunlitTex,
+      roughness: 0.46,
+      metalness: 0.02,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const nautilusShellMat = track(
+    new THREE.MeshPhysicalMaterial({
+      map: nautilusShellTex,
+      roughness: 0.16,
+      metalness: 0.04,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      bumpMap: ceramicBump,
+      bumpScale: 0.015,
+    })
+  );
+
+  const bronzeSeedMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.26,
+      metalness: 0.12,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.18,
+    })
+  );
+
+  const lotusPadMat = track(
+    new THREE.MeshStandardMaterial({
+      map: lotusPadTex,
+      roughness: 0.46,
+      metalness: 0.02,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const poolWaterMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x3ecbd4,
+      emissive: 0x0a4a55,
+      emissiveIntensity: 0.1,
+      roughness: 0.08,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      transparent: true,
+      opacity: 0.88,
+    })
+  );
+
+  const rippleCrestMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xc2f6f8,
+      emissive: 0x168d9b,
+      emissiveIntensity: 0.16,
+      roughness: 0.08,
+      metalness: 0.04,
+      clearcoat: 1.0,
+    })
+  );
+
+  const terracottaMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0xe6c8a2,
+      roughness: 0.78,
+      metalness: 0.02,
+    })
+  );
+
   const sandstoneMat = track(
     new THREE.MeshStandardMaterial({
       color: 0xf2e8d4,
@@ -576,6 +790,7 @@ export function buildIntro3DWorld(params: {
   const petalGeo = track(createCurvedPetalGeometry(1.05, 1.32));
   const leafTallGeo = track(createArchedLeafGeometry(0.84, 4.4, 0.9));
   const leafMidGeo = track(createArchedLeafGeometry(0.72, 3.2, 0.72));
+  const broadLeafGeo = track(createBroadCuppedLeafGeometry(2.65, 3.2));
   const fernPinnaGeo = track(new THREE.PlaneGeometry(1.0, 0.5));
   fernPinnaGeo.translate(0.5, 0, 0);
   const bellGeo = track(createBellflowerCupGeometry());
@@ -585,6 +800,7 @@ export function buildIntro3DWorld(params: {
   const dewGeo = track(new THREE.SphereGeometry(0.45, 20, 16));
   dewGeo.scale(1.12, 0.86, 0.92);
   const nautilusGeo = track(createNautilusGeometry());
+  const rippledPoolGeo = track(createRippledPoolGeometry(8.8, 34, 48));
   const sloganPlaneGeo = track(new THREE.PlaneGeometry(13.2, 4.95));
 
   const dummy = new THREE.Object3D();
@@ -821,32 +1037,34 @@ export function buildIntro3DWorld(params: {
   }
 
   // =========================================================================
-  // ACT 02 (z = -24) — 3D TILED MOSAIC PASSAGE / PERSPECTIVE ARCHES
+  // ACT 02 (z = -24) — 3D VAULTED GLAZED MOSAIC COLONNADE & TILED WALKWAY
   // =========================================================================
   {
     const g = zones[1].group;
-    const archRings = 5;
-    const tilesPerRing = 20;
-    const passageInst = new THREE.InstancedMesh(
-      tileGeo,
-      ceramicTileMat,
-      archRings * tilesPerRing
-    );
+    const archCount = 6;
+    const tilesPerArch = 26;
+    const floorCols = 12;
+    const floorRows = 10;
+    const totalTiles = archCount * tilesPerArch + floorCols * floorRows;
+
+    const passageInst = new THREE.InstancedMesh(tileGeo, ceramicTileMat, totalTiles);
     let idx = 0;
-    for (let ring = 0; ring < archRings; ring++) {
-      const rz = -5.5 + ring * 2.8;
-      const radiusX = 6.2 + (ring % 2) * 0.55;
-      const radiusY = 4.6 + (ring % 2) * 0.4;
-      for (let t = 0; t < tilesPerRing; t++) {
-        const angle = (t / tilesPerRing) * Math.PI * 2;
+
+    for (let ring = 0; ring < archCount; ring++) {
+      const rz = -6.2 + ring * 2.15;
+      const radiusX = 6.1 + (ring % 2) * 0.42;
+      const radiusY = 4.65 + (ring % 2) * 0.35;
+      for (let t = 0; t < tilesPerArch; t++) {
+        const u = t / (tilesPerArch - 1);
+        const angle = -0.22 * Math.PI + u * (1.44 * Math.PI);
         dummy.position.set(
           Math.cos(angle) * radiusX,
-          Math.sin(angle) * radiusY + 0.3,
+          Math.sin(angle) * radiusY + 0.15,
           rz
         );
-        dummy.lookAt(0, 0.3, rz + 3.5);
+        dummy.lookAt(0, 0.15, rz + 3.2);
         dummy.rotateZ(Math.PI / 4);
-        dummy.scale.setScalar(1.05);
+        dummy.scale.setScalar(0.98);
         dummy.updateMatrix();
         passageInst.setMatrixAt(idx, dummy.matrix);
         passageInst.setColorAt(
@@ -856,14 +1074,49 @@ export function buildIntro3DWorld(params: {
         idx++;
       }
     }
+
+    for (let r = 0; r < floorRows; r++) {
+      for (let c = 0; c < floorCols; c++) {
+        const fx = (c - (floorCols - 1) / 2) * 0.86;
+        const fz = -5.8 + r * 1.12;
+        dummy.position.set(fx, -4.15, fz);
+        dummy.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
+        dummy.scale.setScalar(0.95);
+        dummy.updateMatrix();
+        passageInst.setMatrixAt(idx, dummy.matrix);
+        passageInst.setColorAt(
+          idx,
+          colorTmp.setHex(MOSAIC_PALETTE[(r * 2 + c * 3) % MOSAIC_PALETTE.length])
+        );
+        idx++;
+      }
+    }
+
     passageInst.instanceMatrix.needsUpdate = true;
     if (passageInst.instanceColor) passageInst.instanceColor.needsUpdate = true;
     passageInst.computeBoundingSphere();
     g.add(passageInst);
 
+    const keystoneLeft = new THREE.Mesh(tileGeo, ceramicTileMat.clone());
+    (keystoneLeft.material as THREE.MeshPhysicalMaterial).color.setHex(0x1644a6);
+    track(keystoneLeft.material as THREE.Material);
+    keystoneLeft.position.set(-4.9, 2.3, 4.1);
+    keystoneLeft.rotation.set(0.22, 0.45, Math.PI / 4);
+    keystoneLeft.scale.setScalar(0.75);
+    g.add(keystoneLeft);
+
+    const keystoneRight = new THREE.Mesh(tileGeo, ceramicTileMat.clone());
+    (keystoneRight.material as THREE.MeshPhysicalMaterial).color.setHex(0xd43620);
+    track(keystoneRight.material as THREE.Material);
+    keystoneRight.position.set(5.1, -1.75, 4.2);
+    keystoneRight.rotation.set(-0.2, -0.4, Math.PI / 4);
+    keystoneRight.scale.setScalar(0.72);
+    g.add(keystoneRight);
+
     animated.push({
       update: (time) => {
-        passageInst.rotation.z = Math.sin(time * 0.3) * 0.04;
+        keystoneLeft.position.y = 2.3 + Math.sin(time * 0.9) * 0.14;
+        keystoneRight.position.y = -1.75 + Math.cos(time * 0.85) * 0.14;
       },
     });
   }
@@ -1049,10 +1302,31 @@ export function buildIntro3DWorld(params: {
   }
 
   // =========================================================================
-  // ACT 04 (z = -72) — 3D FRACTAL FERN GROVE
+  // ACT 04 (z = -72) — LUSH ASYMMETRIC 3D SUNLIT FRACTAL FERN GROTTO
   // =========================================================================
   {
     const g = zones[3].group;
+
+    const mossGeo = track(new THREE.PlaneGeometry(34, 20, 16, 10));
+    mossGeo.rotateX(-Math.PI / 2);
+    const mPos = mossGeo.attributes.position;
+    for (let i = 0; i < mPos.count; i++) {
+      const mx = mPos.getX(i);
+      const mz = mPos.getZ(i);
+      mPos.setY(i, Math.sin(mx * 0.28) * 0.52 + Math.cos(mz * 0.3) * 0.38);
+    }
+    mossGeo.computeVertexNormals();
+    const mossMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x2f8849,
+        roughness: 0.88,
+        metalness: 0.0,
+      })
+    );
+    const mossBed = new THREE.Mesh(mossGeo, mossMat);
+    mossBed.position.set(0, -5.65, 0);
+    g.add(mossBed);
+
     const fernSpecs: Array<{
       x: number;
       y: number;
@@ -1060,15 +1334,17 @@ export function buildIntro3DWorld(params: {
       len: number;
       flip: 1 | -1;
       rz: number;
+      ry: number;
     }> = [
-      // Hero foreground 3D fractal fern fronds sweeping across lower edges of "Patterns Within Patterns."
-      { x: -6.4, y: -4.6, z: 3.6, len: 6.4, flip: 1, rz: 0.14 },
-      { x: 6.4, y: -4.5, z: 3.4, len: 6.1, flip: -1, rz: -0.14 },
-      { x: -5.8, y: 3.6, z: 2.4, len: 5.2, flip: 1, rz: -0.58 },
-      { x: 5.8, y: 3.8, z: 2.2, len: 5.4, flip: -1, rz: 0.56 },
-      // Deeper background layered ferns for lush 3D forest depth
-      { x: -7.5, y: -4.4, z: -3.2, len: 7.4, flip: 1, rz: 0.25 },
-      { x: 7.5, y: -4.2, z: -3.6, len: 7.2, flip: -1, rz: -0.22 },
+      { x: -7.1, y: -5.2, z: 3.4, len: 6.4, flip: 1, rz: 0.22, ry: 0.16 },
+      { x: -5.4, y: -5.4, z: 4.1, len: 4.8, flip: 1, rz: 0.42, ry: -0.1 },
+      { x: 7.2, y: -5.1, z: 3.2, len: 6.1, flip: -1, rz: -0.18, ry: -0.18 },
+      { x: 5.2, y: -5.3, z: 4.0, len: 4.5, flip: -1, rz: -0.38, ry: 0.12 },
+      { x: -6.8, y: 4.3, z: 2.2, len: 5.4, flip: 1, rz: -0.52, ry: 0.18 },
+      { x: 6.5, y: 4.5, z: 1.8, len: 5.0, flip: -1, rz: 0.46, ry: -0.2 },
+      { x: -8.2, y: -4.8, z: -3.4, len: 8.2, flip: 1, rz: 0.32, ry: 0.08 },
+      { x: -2.6, y: -5.5, z: -4.1, len: 5.6, flip: 1, rz: 0.65, ry: -0.14 },
+      { x: 8.1, y: -4.6, z: -3.6, len: 7.9, flip: -1, rz: -0.28, ry: -0.1 },
     ];
     const fronds: Array<{ obj: THREE.Object3D; baseRz: number; phase: number }> = [];
     for (let i = 0; i < fernSpecs.length; i++) {
@@ -1081,22 +1357,21 @@ export function buildIntro3DWorld(params: {
         pinnaMat: fernPinnaMat,
       });
       frond.position.set(f.x, f.y, f.z);
-      frond.rotation.z = f.rz;
+      frond.rotation.set(0, f.ry, f.rz);
       g.add(frond);
-      fronds.push({ obj: frond, baseRz: f.rz, phase: i * 1.1 });
+      fronds.push({ obj: frond, baseRz: f.rz, phase: i * 0.95 });
     }
 
-    // Lush angled emerald 3D foreground leaf cradling glistening crystal dewdrops
-    const dewLeaf = new THREE.Mesh(leafMidGeo, leafEmeraldMat);
-    dewLeaf.position.set(5.1, -3.55, 3.45);
-    dewLeaf.rotation.set(-0.25, -0.35, 1.18);
-    dewLeaf.scale.setScalar(1.38);
+    const dewLeaf = new THREE.Mesh(broadLeafGeo, broadLeafEmeraldMat);
+    dewLeaf.position.set(4.85, -4.15, 3.65);
+    dewLeaf.rotation.set(-0.32, -0.4, 0.92);
+    dewLeaf.scale.setScalar(1.05);
     g.add(dewLeaf);
 
     const fernDewPos = [
-      { x: 2.55, y: -2.42, z: 3.95, s: 0.72 },
-      { x: 3.38, y: -2.75, z: 4.02, s: 0.92 },
-      { x: 4.25, y: -3.02, z: 3.92, s: 0.58 },
+      { x: 2.95, y: -2.82, z: 4.18, s: 0.56 },
+      { x: 3.65, y: -3.12, z: 4.25, s: 0.72 },
+      { x: 4.25, y: -3.45, z: 4.12, s: 0.44 },
     ];
     for (const dp of fernDewPos) {
       const dew = new THREE.Mesh(dewGeo, dewdropMat);
@@ -1109,118 +1384,268 @@ export function buildIntro3DWorld(params: {
       update: (time, voiceEnergy) => {
         for (const fr of fronds) {
           fr.obj.rotation.z =
-            fr.baseRz + Math.sin(time * 0.85 + fr.phase) * (0.04 + voiceEnergy * 0.025);
+            fr.baseRz + Math.sin(time * 0.85 + fr.phase) * (0.038 + voiceEnergy * 0.025);
         }
       },
     });
   }
 
   // =========================================================================
-  // ACT 05 (z = -96) — 3D BRANCHING SUNLIT TREE CANOPY
+  // ACT 05 (z = -96) — SCULPTED 3D SUNLIT BRANCHING TREE CANOPY GROVE
   // =========================================================================
   {
     const g = zones[4].group;
-    const branchPairs = [
+
+    const taperedBranches: Array<{ pts: THREE.Vector3[]; r0: number; r1: number }> = [
       {
         pts: [
-          new THREE.Vector3(-8.5, -4.5, -2.2),
-          new THREE.Vector3(-5.8, 0.8, -0.5),
-          new THREE.Vector3(-2.6, 3.8, 1.8),
-          new THREE.Vector3(0.4, 4.9, 2.5),
+          new THREE.Vector3(-8.8, -5.8, -1.8),
+          new THREE.Vector3(-7.4, -1.4, -0.8),
+          new THREE.Vector3(-5.8, 2.5, 0.6),
+          new THREE.Vector3(-2.6, 4.5, 1.8),
+          new THREE.Vector3(0.6, 5.1, 2.2),
         ],
-        r: 0.24,
+        r0: 0.46,
+        r1: 0.035,
       },
       {
         pts: [
-          new THREE.Vector3(-5.8, 0.8, -0.5),
-          new THREE.Vector3(-4.2, 2.4, 2.6),
-          new THREE.Vector3(-1.8, 3.1, 3.6),
+          new THREE.Vector3(-6.9, 0.4, -0.3),
+          new THREE.Vector3(-5.5, 2.4, 1.8),
+          new THREE.Vector3(-3.0, 3.4, 3.0),
+          new THREE.Vector3(-1.3, 3.8, 3.3),
         ],
-        r: 0.13,
+        r0: 0.22,
+        r1: 0.025,
       },
       {
         pts: [
-          new THREE.Vector3(8.5, -4.5, -2.4),
-          new THREE.Vector3(5.6, 1.1, -0.4),
-          new THREE.Vector3(2.4, 4.0, 1.9),
-          new THREE.Vector3(-0.2, 4.7, 2.4),
+          new THREE.Vector3(-7.6, -2.5, -1.0),
+          new THREE.Vector3(-6.0, -2.0, 1.4),
+          new THREE.Vector3(-4.5, -1.9, 2.7),
         ],
-        r: 0.24,
+        r0: 0.19,
+        r1: 0.02,
       },
       {
         pts: [
-          new THREE.Vector3(5.6, 1.1, -0.4),
-          new THREE.Vector3(3.8, 2.2, 2.8),
-          new THREE.Vector3(1.6, 2.9, 3.5),
+          new THREE.Vector3(-4.2, 3.6, 1.3),
+          new THREE.Vector3(-3.1, 4.9, 0.4),
+          new THREE.Vector3(-1.6, 5.6, -0.4),
         ],
-        r: 0.13,
+        r0: 0.14,
+        r1: 0.02,
+      },
+      {
+        pts: [
+          new THREE.Vector3(8.9, -5.8, -2.0),
+          new THREE.Vector3(7.5, -1.2, -0.7),
+          new THREE.Vector3(5.9, 2.6, 0.7),
+          new THREE.Vector3(2.5, 4.6, 1.9),
+          new THREE.Vector3(-0.5, 5.0, 2.1),
+        ],
+        r0: 0.48,
+        r1: 0.035,
+      },
+      {
+        pts: [
+          new THREE.Vector3(6.9, 0.6, -0.1),
+          new THREE.Vector3(5.4, 2.4, 1.9),
+          new THREE.Vector3(2.9, 3.3, 3.1),
+          new THREE.Vector3(1.2, 3.6, 3.4),
+        ],
+        r0: 0.22,
+        r1: 0.025,
+      },
+      {
+        pts: [
+          new THREE.Vector3(7.6, -2.4, -0.9),
+          new THREE.Vector3(6.1, -1.9, 1.5),
+          new THREE.Vector3(4.6, -1.8, 2.8),
+        ],
+        r0: 0.18,
+        r1: 0.02,
+      },
+      {
+        pts: [
+          new THREE.Vector3(4.2, 3.7, 1.4),
+          new THREE.Vector3(3.0, 5.0, 0.5),
+          new THREE.Vector3(1.4, 5.7, -0.3),
+        ],
+        r0: 0.14,
+        r1: 0.02,
       },
     ];
-    for (const bp of branchPairs) {
-      const curve = new THREE.CatmullRomCurve3(bp.pts);
-      const bGeo = track(new THREE.TubeGeometry(curve, 18, bp.r, 7, false));
+
+    for (const br of taperedBranches) {
+      const bGeo = track(createTaperedBranchGeometry(br.pts, br.r0, br.r1, 24, 8));
       g.add(new THREE.Mesh(bGeo, barkMat));
     }
 
-    // 110 instanced sunlit 3D canopy leaves clustered around the upper/side branches
-    const canopyCount = 110;
-    const canopyInst = new THREE.InstancedMesh(
-      leafMidGeo,
-      leafChartreuseMat,
-      canopyCount
-    );
-    for (let i = 0; i < canopyCount; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const t = (i / canopyCount);
-      const angle = (i * 2.39996) % (Math.PI * 2);
-      const rx = side * (3.2 + (i % 7) * 0.72) + Math.cos(angle) * 1.4;
-      const ry = 2.0 + Math.sin(t * Math.PI) * 3.1 + Math.sin(angle) * 1.2;
-      const rz = -3.0 + (i % 9) * 0.82;
-      dummy.position.set(rx, ry, rz);
-      dummy.rotation.set(0.4 + (i % 5) * 0.2, angle, side * 0.65);
-      dummy.scale.setScalar(0.32 + (i % 4) * 0.08);
-      dummy.updateMatrix();
-      canopyInst.setMatrixAt(i, dummy.matrix);
+    const canopyCenters = [
+      [-6.9, 2.8, 1.0],
+      [-5.6, 3.8, 1.6],
+      [-3.5, 4.3, 2.3],
+      [-1.5, 4.7, 2.5],
+      [0.2, 5.0, 2.2],
+      [2.1, 4.6, 2.3],
+      [4.0, 4.1, 1.9],
+      [5.9, 3.2, 1.4],
+      [7.2, 1.9, 0.8],
+      [-7.2, 0.6, 1.4],
+      [-5.9, -2.1, 2.3],
+      [6.0, -2.0, 2.4],
+      [7.3, -0.4, 1.2],
+      [-5.2, 2.9, 2.8],
+      [5.1, 2.8, 2.8],
+    ];
+
+    const emeraldMatrices: THREE.Matrix4[] = [];
+    const sunlitMatrices: THREE.Matrix4[] = [];
+    const leavesPerCluster = 10;
+
+    for (let c = 0; c < canopyCenters.length; c++) {
+      const [cx, cy, cz] = canopyCenters[c];
+      for (let k = 0; k < leavesPerCluster; k++) {
+        const a = ((c * 7 + k) * 2.39996) % (Math.PI * 2);
+        const rad = 0.35 + (k / leavesPerCluster) * 1.4;
+        const lx = cx + Math.cos(a) * rad * 1.15;
+        const ly = cy + Math.sin(a) * rad * 0.85;
+        const lz = cz + Math.sin(a * 2 + c) * 0.72;
+        if (Math.abs(lx) < 4.75 && ly > -1.45 && ly < 2.15) continue;
+        dummy.position.set(lx, ly, lz);
+        dummy.rotation.set(
+          -0.28 + Math.sin(a) * 0.35,
+          Math.cos(a) * 0.55,
+          a - Math.PI * 0.5
+        );
+        dummy.scale.setScalar(0.32 + ((c + k) % 4) * 0.08);
+        dummy.updateMatrix();
+        if ((c + k) % 2 === 0) {
+          emeraldMatrices.push(dummy.matrix.clone());
+        } else {
+          sunlitMatrices.push(dummy.matrix.clone());
+        }
+      }
     }
-    canopyInst.instanceMatrix.needsUpdate = true;
-    canopyInst.computeBoundingSphere();
-    g.add(canopyInst);
+
+    const emeraldCanopy = new THREE.InstancedMesh(
+      broadLeafGeo,
+      broadLeafEmeraldMat,
+      Math.max(1, emeraldMatrices.length)
+    );
+    const sunlitCanopy = new THREE.InstancedMesh(
+      broadLeafGeo,
+      broadLeafSunlitMat,
+      Math.max(1, sunlitMatrices.length)
+    );
+    for (let i = 0; i < emeraldMatrices.length; i++) {
+      emeraldCanopy.setMatrixAt(i, emeraldMatrices[i]);
+    }
+    for (let i = 0; i < sunlitMatrices.length; i++) {
+      sunlitCanopy.setMatrixAt(i, sunlitMatrices[i]);
+    }
+    emeraldCanopy.instanceMatrix.needsUpdate = true;
+    sunlitCanopy.instanceMatrix.needsUpdate = true;
+    emeraldCanopy.computeBoundingSphere();
+    sunlitCanopy.computeBoundingSphere();
+    g.add(emeraldCanopy, sunlitCanopy);
+
+    const blossomSpecs = [
+      { x: -5.3, y: 3.2, z: 2.8, col: 0xe8900c, s: 0.78 },
+      { x: -2.4, y: 4.1, z: 3.1, col: 0xd43620, s: 0.68 },
+      { x: 2.2, y: 4.0, z: 3.0, col: 0xe8900c, s: 0.76 },
+      { x: 5.2, y: 3.1, z: 2.7, col: 0x0c9aad, s: 0.72 },
+      { x: -6.0, y: -1.6, z: 2.9, col: 0xe8900c, s: 0.65 },
+      { x: 6.0, y: -1.5, z: 2.9, col: 0xd43620, s: 0.68 },
+    ];
+    for (const bs of blossomSpecs) {
+      const bm = track(glossyBeadMat.clone());
+      bm.color.setHex(bs.col);
+      const mesh = new THREE.Mesh(beadGeo, bm);
+      mesh.position.set(bs.x, bs.y, bs.z);
+      mesh.scale.setScalar(bs.s);
+      g.add(mesh);
+    }
 
     animated.push({
-      update: (time) => {
-        canopyInst.position.y = Math.sin(time * 0.7) * 0.12;
+      update: (time, voiceEnergy) => {
+        const breeze = Math.sin(time * 0.8) * (0.09 + voiceEnergy * 0.05);
+        emeraldCanopy.position.y = breeze;
+        sunlitCanopy.position.y = Math.cos(time * 0.75) * (0.09 + voiceEnergy * 0.05);
       },
     });
   }
 
   // =========================================================================
-  // ACT 06 (z = -120) — 3D LEAF VENATION & CRYSTAL DEWDROPS
+  // ACT 06 (z = -120) — MACRO 3D BOTANICAL LEAF VENATION & CRYSTAL DEWDROPS
   // =========================================================================
   {
     const g = zones[5].group;
-    const giantLeaves = [
-      { x: -5.8, y: -3.2, z: 3.4, rx: -0.35, ry: 0.45, rz: -0.82, s: 1.55, mat: leafEmeraldMat },
-      { x: 5.8, y: -3.0, z: 3.5, rx: -0.32, ry: -0.45, rz: 0.84, s: 1.5, mat: leafChartreuseMat },
-      { x: -6.2, y: 3.6, z: -2.4, rx: 0.35, ry: 0.35, rz: -2.15, s: 1.65, mat: leafChartreuseMat },
-      { x: 6.2, y: 3.4, z: -2.2, rx: 0.32, ry: -0.35, rz: 2.15, s: 1.6, mat: leafEmeraldMat },
+
+    const vinePaths: THREE.Vector3[][] = [
+      [
+        new THREE.Vector3(-8.4, -5.2, 2.4),
+        new THREE.Vector3(-4.2, -5.0, 3.3),
+        new THREE.Vector3(0.0, -5.2, 3.6),
+        new THREE.Vector3(4.3, -4.9, 3.2),
+        new THREE.Vector3(8.4, -5.0, 2.3),
+      ],
+      [
+        new THREE.Vector3(-8.2, -3.5, 1.5),
+        new THREE.Vector3(-7.4, 0.8, 1.9),
+        new THREE.Vector3(-6.4, 4.9, 0.8),
+        new THREE.Vector3(-2.6, 5.8, -1.4),
+      ],
+      [
+        new THREE.Vector3(8.2, -3.4, 1.5),
+        new THREE.Vector3(7.4, 0.9, 1.8),
+        new THREE.Vector3(6.4, 4.8, 0.7),
+        new THREE.Vector3(2.8, 5.8, -1.5),
+      ],
     ];
-    for (const gl of giantLeaves) {
-      const m = new THREE.Mesh(leafTallGeo, gl.mat);
-      m.position.set(gl.x, gl.y, gl.z);
-      m.rotation.set(gl.rx, gl.ry, gl.rz);
-      m.scale.setScalar(gl.s);
-      g.add(m);
+    for (const vp of vinePaths) {
+      const vineGeo = track(createTaperedBranchGeometry(vp, 0.14, 0.045, 22, 7));
+      g.add(new THREE.Mesh(vineGeo, stemMat));
     }
 
-    // Hero glistening 3D crystal dewdrops hovering right in front of the typography edges
+    const venationLeafSpecs = [
+      { x: -6.2, y: -4.8, z: 3.4, rx: -0.25, ry: 0.38, rz: -0.52, s: 1.55, mat: broadLeafEmeraldMat },
+      { x: -3.2, y: -5.3, z: 3.9, rx: -0.22, ry: 0.22, rz: -0.28, s: 1.32, mat: broadLeafSunlitMat },
+      { x: 0.1, y: -5.6, z: 4.1, rx: -0.28, ry: 0.04, rz: 0.05, s: 1.25, mat: broadLeafEmeraldMat },
+      { x: 3.3, y: -5.2, z: 3.8, rx: -0.22, ry: -0.24, rz: 0.32, s: 1.36, mat: broadLeafSunlitMat },
+      { x: 6.3, y: -4.6, z: 3.3, rx: -0.26, ry: -0.38, rz: 0.55, s: 1.58, mat: broadLeafEmeraldMat },
+      { x: -7.1, y: 1.6, z: 2.2, rx: -0.15, ry: 0.45, rz: -1.18, s: 1.45, mat: broadLeafSunlitMat },
+      { x: 7.1, y: 1.7, z: 2.1, rx: -0.15, ry: -0.45, rz: 1.18, s: 1.45, mat: broadLeafEmeraldMat },
+      { x: -6.4, y: 5.1, z: 1.2, rx: 0.28, ry: 0.35, rz: -2.45, s: 1.48, mat: broadLeafEmeraldMat },
+      { x: 6.4, y: 5.0, z: 1.1, rx: 0.28, ry: -0.35, rz: 2.45, s: 1.48, mat: broadLeafSunlitMat },
+      { x: -7.8, y: -3.4, z: -2.8, rx: -0.12, ry: 0.25, rz: -0.42, s: 1.95, mat: broadLeafSunlitMat },
+      { x: 7.8, y: -3.2, z: -2.9, rx: -0.12, ry: -0.25, rz: 0.44, s: 1.95, mat: broadLeafEmeraldMat },
+      { x: 0.35, y: 6.15, z: -2.5, rx: 0.32, ry: 0.0, rz: 3.1, s: 1.38, mat: broadLeafEmeraldMat },
+    ];
+
+    const leafMeshes: Array<{ mesh: THREE.Mesh; baseRz: number; phase: number }> = [];
+    for (let i = 0; i < venationLeafSpecs.length; i++) {
+      const vl = venationLeafSpecs[i];
+      const m = new THREE.Mesh(broadLeafGeo, vl.mat);
+      m.position.set(vl.x, vl.y, vl.z);
+      m.rotation.set(vl.rx, vl.ry, vl.rz);
+      m.scale.setScalar(vl.s);
+      g.add(m);
+      leafMeshes.push({ mesh: m, baseRz: vl.rz, phase: i * 0.7 });
+    }
+
     const drops: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
     const dropSpecs = [
-      { x: -3.4, y: -1.8, z: 4.1, s: 1.15 },
-      { x: -2.1, y: -2.4, z: 4.4, s: 0.65 },
-      { x: 3.1, y: -1.65, z: 4.2, s: 1.25 },
-      { x: 4.4, y: -2.25, z: 3.9, s: 0.72 },
-      { x: 2.8, y: 2.4, z: 2.6, s: 0.82 },
-      { x: -3.6, y: 2.2, z: 2.8, s: 0.78 },
+      { x: -4.45, y: -2.45, z: 4.12, s: 0.88 },
+      { x: -5.35, y: -1.85, z: 3.95, s: 0.52 },
+      { x: -2.55, y: -2.75, z: 4.35, s: 0.62 },
+      { x: 0.25, y: -2.95, z: 4.48, s: 0.78 },
+      { x: 2.65, y: -2.65, z: 4.28, s: 0.94 },
+      { x: 4.15, y: -2.25, z: 4.05, s: 0.58 },
+      { x: 5.15, y: -1.65, z: 3.85, s: 0.48 },
+      { x: -5.15, y: 2.25, z: 2.65, s: 0.65 },
+      { x: 5.25, y: 2.15, z: 2.62, s: 0.68 },
     ];
     for (let i = 0; i < dropSpecs.length; i++) {
       const ds = dropSpecs[i];
@@ -1228,77 +1653,127 @@ export function buildIntro3DWorld(params: {
       drop.position.set(ds.x, ds.y, ds.z);
       drop.scale.setScalar(ds.s);
       g.add(drop);
-      drops.push({ mesh: drop, baseY: ds.y, phase: i * 1.1 });
+      drops.push({ mesh: drop, baseY: ds.y, phase: i * 0.9 });
     }
 
     animated.push({
-      update: (time) => {
+      update: (time, voiceEnergy) => {
+        for (const lf of leafMeshes) {
+          lf.mesh.rotation.z =
+            lf.baseRz + Math.sin(time * 0.8 + lf.phase) * (0.025 + voiceEnergy * 0.02);
+        }
         for (const d of drops) {
-          d.mesh.position.y = d.baseY + Math.sin(time * 1.2 + d.phase) * 0.14;
+          d.mesh.position.y = d.baseY + Math.sin(time * 1.1 + d.phase) * 0.06;
         }
       },
     });
   }
 
   // =========================================================================
-  // ACT 07 (z = -144) — 3D NATURAL FIBONACCI SPIRALS & NAUTILUS SHELLS
+  // ACT 07 (z = -144) — 3D NATURAL FIBONACCI SUNFLOWERS & PORCELAIN NAUTILUS
   // =========================================================================
   {
     const g = zones[6].group;
-
-    // 140 instanced 3D golden phyllotaxis seeds spiraling outward at the golden angle (137.508°)
-    const seedCount = 140;
-    const seedGeo = track(new THREE.OctahedronGeometry(0.22, 1));
-    const leftWheel = new THREE.InstancedMesh(seedGeo, goldenHoneyMat, seedCount);
-    const rightWheel = new THREE.InstancedMesh(seedGeo, goldenHoneyMat, seedCount);
     const goldenAngle = 2.399963229728653;
+    const seedGeo = track(new THREE.SphereGeometry(0.14, 10, 8));
+    seedGeo.scale(1, 1, 0.58);
 
-    for (let i = 0; i < seedCount; i++) {
-      const r = 0.28 * Math.sqrt(i + 1);
-      const a = i * goldenAngle;
-      dummy.position.set(Math.cos(a) * r, Math.sin(a) * r, (i / seedCount) * 0.8);
-      dummy.rotation.set(a * 0.5, a, 0);
-      dummy.scale.setScalar(0.55 + (i / seedCount) * 0.85);
-      dummy.updateMatrix();
-      leftWheel.setMatrixAt(i, dummy.matrix);
-      rightWheel.setMatrixAt(i, dummy.matrix);
-    }
-    leftWheel.instanceMatrix.needsUpdate = true;
-    rightWheel.instanceMatrix.needsUpdate = true;
-    leftWheel.position.set(-5.6, -1.6, 2.2);
-    leftWheel.rotation.y = 0.36;
-    rightWheel.position.set(5.6, 1.4, -1.8);
-    rightWheel.rotation.y = -0.34;
-    g.add(leftWheel, rightWheel);
+    const receptacleGeo = track(new THREE.SphereGeometry(1, 20, 12));
+    const receptacleMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x452210,
+        roughness: 0.78,
+        metalness: 0.05,
+      })
+    );
 
-    // Two sculpted 3D logarithmic nautilus spiral shells in glossy ceramic pearl finish
-    const nautilusLeft = new THREE.Mesh(nautilusGeo, pearlMat);
-    nautilusLeft.position.set(-4.3, 2.2, 3.2);
-    nautilusLeft.rotation.set(0.25, 0.45, 0.35);
-    nautilusLeft.scale.setScalar(0.85);
-    g.add(nautilusLeft);
+    const buildFibonacciRosette = (seedCount: number, coreScale: number, petalScale: number) => {
+      const rosette = new THREE.Group();
+      const outerR = coreScale * Math.sqrt(seedCount) * 0.92;
 
-    const nautilusRight = new THREE.Mesh(nautilusGeo, pearlMat);
-    nautilusRight.position.set(4.5, -2.0, 3.5);
-    nautilusRight.rotation.set(-0.2, -0.5, -2.6);
-    nautilusRight.scale.setScalar(0.92);
-    g.add(nautilusRight);
+      const receptacle = new THREE.Mesh(receptacleGeo, receptacleMat);
+      receptacle.scale.set(outerR * 1.12, outerR * 1.12, 0.34);
+      receptacle.position.z = 0.02;
+      rosette.add(receptacle);
 
-    // Orbiting glossy 3D pearls
+      const seeds = new THREE.InstancedMesh(seedGeo, bronzeSeedMat, seedCount);
+      for (let i = 0; i < seedCount; i++) {
+        const r = coreScale * Math.sqrt(i + 1);
+        const a = i * goldenAngle;
+        const domeZ = 0.08 + Math.cos((i / seedCount) * Math.PI * 0.5) * 0.38;
+        dummy.position.set(Math.cos(a) * r, Math.sin(a) * r, domeZ);
+        dummy.rotation.set(0, 0, a);
+        dummy.scale.setScalar(0.55 + (i / seedCount) * 0.65);
+        dummy.updateMatrix();
+        seeds.setMatrixAt(i, dummy.matrix);
+        seeds.setColorAt(
+          i,
+          colorTmp.setHex(i % 3 === 0 ? 0xf2a516 : i % 3 === 1 ? 0xc96b14 : 0x8f4312)
+        );
+      }
+      seeds.instanceMatrix.needsUpdate = true;
+      if (seeds.instanceColor) seeds.instanceColor.needsUpdate = true;
+      rosette.add(seeds);
+
+      for (let ring = 0; ring < 2; ring++) {
+        const pCount = 14;
+        for (let p = 0; p < pCount; p++) {
+          const a = (p / pCount) * Math.PI * 2 + ring * (Math.PI / pCount);
+          const pivot = new THREE.Group();
+          pivot.rotation.z = a;
+          const pet = new THREE.Mesh(petalGeo, marigoldMat);
+          pet.position.set(0, outerR * (0.85 + ring * 0.12), -0.08 - ring * 0.12);
+          pet.rotation.x = -0.25 - ring * 0.12;
+          pet.scale.setScalar(petalScale * (1 - ring * 0.08));
+          pivot.add(pet);
+          rosette.add(pivot);
+        }
+      }
+      return rosette;
+    };
+
+    const rosetteLowerLeft = buildFibonacciRosette(90, 0.15, 0.92);
+    rosetteLowerLeft.position.set(-5.4, -2.55, 2.8);
+    rosetteLowerLeft.rotation.set(-0.14, 0.34, 0);
+    g.add(rosetteLowerLeft);
+
+    const rosetteUpperRight = buildFibonacciRosette(80, 0.14, 0.86);
+    rosetteUpperRight.position.set(5.55, 2.45, 1.9);
+    rosetteUpperRight.rotation.set(0.16, -0.34, 0);
+    g.add(rosetteUpperRight);
+
+    const rosetteBottomCenter = buildFibonacciRosette(65, 0.12, 0.72);
+    rosetteBottomCenter.position.set(0.25, -4.15, 3.4);
+    rosetteBottomCenter.rotation.set(-0.28, 0.04, 0);
+    g.add(rosetteBottomCenter);
+
+    const nautilusUpperLeft = new THREE.Mesh(nautilusGeo, nautilusShellMat);
+    nautilusUpperLeft.position.set(-5.65, 2.55, 2.3);
+    nautilusUpperLeft.rotation.set(0.18, 0.42, 0.45);
+    nautilusUpperLeft.scale.setScalar(0.72);
+    g.add(nautilusUpperLeft);
+
+    const nautilusLowerRight = new THREE.Mesh(nautilusGeo, nautilusShellMat);
+    nautilusLowerRight.position.set(5.65, -2.35, 2.7);
+    nautilusLowerRight.rotation.set(-0.18, -0.45, -2.55);
+    nautilusLowerRight.scale.setScalar(0.78);
+    g.add(nautilusLowerRight);
+
     for (let i = 0; i < 8; i++) {
       const p = new THREE.Mesh(beadGeo, pearlMat);
-      const a = (i / 8) * Math.PI * 2;
-      p.position.set(Math.cos(a) * 5.2, Math.sin(a) * 3.1, 3.4);
-      p.scale.setScalar(0.9 + (i % 3) * 0.25);
+      const a = (i / 8) * Math.PI * 2 + 0.35;
+      p.position.set(Math.cos(a) * 6.4, Math.sin(a) * 3.6, 2.6);
+      p.scale.setScalar(0.7 + (i % 3) * 0.22);
       g.add(p);
     }
 
     animated.push({
       update: (time) => {
-        leftWheel.rotation.z = time * 0.14;
-        rightWheel.rotation.z = -time * 0.12;
-        nautilusLeft.rotation.z = 0.35 + Math.sin(time * 0.6) * 0.12;
-        nautilusRight.rotation.z = -2.6 + Math.cos(time * 0.55) * 0.12;
+        rosetteLowerLeft.rotation.z = time * 0.11;
+        rosetteUpperRight.rotation.z = -time * 0.09;
+        rosetteBottomCenter.rotation.z = time * 0.08;
+        nautilusUpperLeft.rotation.z = 0.45 + Math.sin(time * 0.55) * 0.1;
+        nautilusLowerRight.rotation.z = -2.55 + Math.cos(time * 0.5) * 0.1;
       },
     });
   }
@@ -1394,140 +1869,308 @@ export function buildIntro3DWorld(params: {
   }
 
   // =========================================================================
-  // ACT 09 (z = -192) — 3D RIVER DELTAS & TURQUOISE PRISMS
+  // ACT 09 (z = -192) — 3D TERRACED SANDSTONE RIVER DELTAS & CANYON PRISMS
   // =========================================================================
   {
     const g = zones[8].group;
 
-    // Stepped warm sandstone valley terraces below
-    const terraceGeo = track(new THREE.CylinderGeometry(12, 13.5, 1.4, 24));
-    const terrace = new THREE.Mesh(terraceGeo, sandstoneMat);
-    terrace.position.set(0, -4.8, 0);
-    g.add(terrace);
+    const deltaStage = new THREE.Group();
+    deltaStage.position.set(0, -3.55, 0.2);
+    deltaStage.rotation.x = 0.28;
+    g.add(deltaStage);
 
-    // Sculpted 3D branching turquoise-emerald river channels sweeping forward
-    const riverBranches = [
-      [
-        new THREE.Vector3(0, -3.9, -7.5),
-        new THREE.Vector3(-0.6, -3.85, -2.5),
-        new THREE.Vector3(-2.8, -3.75, 2.5),
-        new THREE.Vector3(-5.2, -3.7, 6.2),
-      ],
-      [
-        new THREE.Vector3(0, -3.9, -7.5),
-        new THREE.Vector3(0.8, -3.85, -2.2),
-        new THREE.Vector3(2.9, -3.75, 2.8),
-        new THREE.Vector3(5.4, -3.7, 6.2),
-      ],
-      [
-        new THREE.Vector3(-0.6, -3.85, -2.5),
-        new THREE.Vector3(0.2, -3.8, 1.8),
-        new THREE.Vector3(-0.8, -3.72, 6.2),
-      ],
+    const tierConfigs = [
+      { rTop: 12.8, rBot: 14.0, h: 0.7, y: -1.05, mat: terracottaMat },
+      { rTop: 10.6, rBot: 11.4, h: 0.55, y: -0.45, mat: sandstoneMat },
+      { rTop: 8.2, rBot: 9.0, h: 0.45, y: 0.0, mat: terracottaMat },
     ];
-    for (const pts of riverBranches) {
-      const c = new THREE.CatmullRomCurve3(pts);
-      const rGeo = track(new THREE.TubeGeometry(c, 22, 0.36, 8, false));
-      rGeo.scale(1, 0.25, 1);
-      g.add(new THREE.Mesh(rGeo, riverWaterMat));
+    for (const tc of tierConfigs) {
+      const tGeo = track(new THREE.CylinderGeometry(tc.rTop, tc.rBot, tc.h, 32));
+      const mesh = new THREE.Mesh(tGeo, tc.mat);
+      mesh.position.y = tc.y;
+      deltaStage.add(mesh);
     }
 
-    // Flanking glossy turquoise hexagonal prism clusters framing the skyline
+    const riverPaths = [
+      [
+        new THREE.Vector3(0.0, 0.34, -7.8),
+        new THREE.Vector3(-0.6, 0.35, -3.2),
+        new THREE.Vector3(-2.6, 0.36, 1.5),
+        new THREE.Vector3(-5.8, 0.37, 6.2),
+      ],
+      [
+        new THREE.Vector3(0.0, 0.34, -7.8),
+        new THREE.Vector3(0.7, 0.35, -3.0),
+        new THREE.Vector3(2.8, 0.36, 1.6),
+        new THREE.Vector3(5.9, 0.37, 6.2),
+      ],
+      [
+        new THREE.Vector3(-0.6, 0.35, -3.2),
+        new THREE.Vector3(-0.3, 0.36, 0.6),
+        new THREE.Vector3(-1.4, 0.37, 6.2),
+      ],
+      [
+        new THREE.Vector3(0.7, 0.35, -3.0),
+        new THREE.Vector3(0.5, 0.36, 0.8),
+        new THREE.Vector3(1.5, 0.37, 6.2),
+      ],
+      [
+        new THREE.Vector3(-2.6, 0.36, 1.5),
+        new THREE.Vector3(-3.6, 0.37, 4.2),
+        new THREE.Vector3(-3.8, 0.37, 6.2),
+      ],
+      [
+        new THREE.Vector3(2.8, 0.36, 1.6),
+        new THREE.Vector3(3.7, 0.37, 4.1),
+        new THREE.Vector3(3.9, 0.37, 6.2),
+      ],
+      [
+        new THREE.Vector3(-0.3, 0.36, 0.6),
+        new THREE.Vector3(0.1, 0.37, 3.6),
+        new THREE.Vector3(0.0, 0.37, 6.2),
+      ],
+    ];
+    for (let i = 0; i < riverPaths.length; i++) {
+      const c = new THREE.CatmullRomCurve3(riverPaths[i]);
+      const rGeo = track(new THREE.TubeGeometry(c, 24, i < 2 ? 0.34 : 0.21, 8, false));
+      rGeo.scale(1, 0.22, 1);
+      deltaStage.add(new THREE.Mesh(rGeo, riverWaterMat));
+    }
+
+    for (let i = 0; i < 14; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const tuft = new THREE.Mesh(
+        leafMidGeo,
+        i % 3 === 0 ? leafChartreuseMat : leafEmeraldMat
+      );
+      tuft.position.set(
+        side * (1.8 + (i % 5) * 0.92),
+        0.22,
+        -2.6 + (i % 6) * 1.4
+      );
+      tuft.rotation.set(-0.22, side * 0.4, side * 0.24);
+      tuft.scale.setScalar(0.42 + (i % 3) * 0.1);
+      deltaStage.add(tuft);
+    }
+
     const prismCoords = [
-      { x: -6.1, y: 0.8, z: 2.2, col: 0x14b8c4 },
-      { x: -4.8, y: -1.4, z: 3.4, col: 0x2563eb },
-      { x: 5.9, y: 1.0, z: 2.0, col: 0x14b8c4 },
-      { x: 4.6, y: -1.3, z: 3.5, col: 0x249c5a },
+      { x: -6.4, y: 1.5, z: 0.4, s: 0.92, col: 0x0d9cb0 },
+      { x: -5.4, y: 0.1, z: 1.8, s: 0.86, col: 0x1b4fd4 },
+      { x: -4.4, y: -1.4, z: 3.1, s: 0.78, col: 0x168246 },
+      { x: -3.4, y: -2.4, z: 4.1, s: 0.68, col: 0x0c9aad },
+      { x: -5.8, y: 0.6, z: -1.2, s: 0.85, col: 0xcf4024 },
+      { x: 6.4, y: 1.6, z: 0.3, s: 0.94, col: 0x0d9cb0 },
+      { x: 5.4, y: 0.2, z: 1.7, s: 0.85, col: 0x168246 },
+      { x: 4.4, y: -1.2, z: 3.0, s: 0.78, col: 0x1b4fd4 },
+      { x: 3.4, y: -2.2, z: 4.0, s: 0.7, col: 0xe8900c },
+      { x: 5.9, y: 0.7, z: -1.3, s: 0.85, col: 0x1b4fd4 },
     ];
     for (const pr of prismCoords) {
       const mat = track(hexColumnMat.clone());
       mat.color.setHex(pr.col);
       const m = new THREE.Mesh(hexColGeo, mat);
       m.position.set(pr.x, pr.y, pr.z);
-      m.scale.set(0.82, 1, 0.82);
+      m.scale.set(pr.s, 1, pr.s);
       g.add(m);
     }
   }
 
   // =========================================================================
-  // ACT 10 (z = -216) — 3D WATER RIPPLES CRYSTALLIZING BACK TO MOSAIC
+  // ACT 10 (z = -216) — SCULPTED 3D RIPPLED REFLECTING POOL & MOSAIC RIBBONS
   // =========================================================================
   {
     const g = zones[9].group;
 
-    // Sculpted 3D concentric turquoise ripple rings below & around
+    const poolStage = new THREE.Group();
+    poolStage.position.set(0, -3.85, 0.9);
+    poolStage.rotation.x = 0.42;
+    g.add(poolStage);
+
+    const poolMesh = new THREE.Mesh(rippledPoolGeo, poolWaterMat);
+    poolStage.add(poolMesh);
+
     const rippleRings: THREE.Mesh[] = [];
-    for (let i = 0; i < 6; i++) {
-      const rGeo = track(new THREE.TorusGeometry(2.2 + i * 1.15, 0.085, 10, 48));
-      const ring = new THREE.Mesh(rGeo, riverWaterMat);
-      ring.rotation.x = Math.PI / 2 - 0.22;
-      ring.position.set(0, -3.2, 0.8);
-      g.add(ring);
+    for (let i = 0; i < 5; i++) {
+      const rGeo = track(new THREE.TorusGeometry(1.4 + i * 1.45, 0.055, 8, 56));
+      const ring = new THREE.Mesh(rGeo, rippleCrestMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.14;
+      poolStage.add(ring);
       rippleRings.push(ring);
     }
 
-    // 54 glossy 3D ceramic mosaic tiles rising out of the outer water ripples
-    const riseCount = 54;
-    const riseInst = new THREE.InstancedMesh(tileGeo, ceramicTileMat, riseCount);
-    for (let i = 0; i < riseCount; i++) {
-      const a = (i / riseCount) * Math.PI * 2;
-      const rad = 5.4 + (i % 3) * 0.9;
-      dummy.position.set(
-        Math.cos(a) * rad,
-        Math.sin(a) * 3.4 + (i % 2) * 0.35,
-        -1.5 + (i % 6) * 0.9
-      );
-      dummy.rotation.set(a * 0.5, a, Math.PI / 4);
-      dummy.scale.setScalar(0.75);
-      dummy.updateMatrix();
-      riseInst.setMatrixAt(i, dummy.matrix);
-      riseInst.setColorAt(
-        i,
-        colorTmp.setHex(MOSAIC_PALETTE[i % MOSAIC_PALETTE.length])
-      );
+    const padGeo = track(new THREE.PlaneGeometry(2.1, 2.1));
+    padGeo.rotateX(-Math.PI / 2);
+    const padSpecs = [
+      { x: -4.2, z: 3.1, s: 0.95, ry: 0.5, flowerMat: poppyRedMat },
+      { x: -2.8, z: 4.5, s: 0.72, ry: 1.9, flowerMat: null },
+      { x: 4.3, z: 2.9, s: 0.98, ry: -0.9, flowerMat: marigoldMat },
+      { x: 2.9, z: 4.3, s: 0.76, ry: -2.2, flowerMat: turquoiseFlowerMat },
+    ];
+    const floatingPads: Array<{ obj: THREE.Object3D; phase: number }> = [];
+    for (let i = 0; i < padSpecs.length; i++) {
+      const ps = padSpecs[i];
+      const padGroup = new THREE.Group();
+      padGroup.position.set(ps.x, 0.24, ps.z);
+      padGroup.rotation.y = ps.ry;
+      padGroup.scale.setScalar(ps.s);
+
+      const pad = new THREE.Mesh(padGeo, lotusPadMat);
+      padGroup.add(pad);
+
+      if (ps.flowerMat) {
+        const lotus = new THREE.Group();
+        lotus.position.y = 0.14;
+        lotus.scale.setScalar(0.56);
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * Math.PI * 2;
+          const piv = new THREE.Group();
+          piv.rotation.y = a;
+          const pet = new THREE.Mesh(petalGeo, ps.flowerMat);
+          pet.rotation.x = 0.65;
+          piv.add(pet);
+          lotus.add(piv);
+        }
+        const center = new THREE.Mesh(stamenGeo, stamenMat);
+        center.position.y = 0.18;
+        lotus.add(center);
+        padGroup.add(lotus);
+      }
+
+      poolStage.add(padGroup);
+      floatingPads.push({ obj: padGroup, phase: i * 1.4 });
     }
-    riseInst.instanceMatrix.needsUpdate = true;
-    if (riseInst.instanceColor) riseInst.instanceColor.needsUpdate = true;
-    riseInst.computeBoundingSphere();
-    g.add(riseInst);
+
+    const tilesPerRibbon = 24;
+    const ribbonInst = new THREE.InstancedMesh(tileGeo, ceramicTileMat, tilesPerRibbon * 2);
+    let rIdx = 0;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < tilesPerRibbon; i++) {
+        const t = i / (tilesPerRibbon - 1);
+        const angle = t * Math.PI * 0.95;
+        const rx = side * (6.2 - Math.sin(angle) * 0.9 + (i % 2) * 0.65);
+        const ry = -2.4 + t * 6.2;
+        const rz = 2.8 - t * 4.2 + (i % 2) * 0.4;
+        dummy.position.set(rx, ry, rz);
+        dummy.rotation.set(0.25 + t * 0.3, side * (-0.55 + t * 0.2), Math.PI / 4);
+        dummy.scale.setScalar(0.84 - t * 0.22);
+        dummy.updateMatrix();
+        ribbonInst.setMatrixAt(rIdx, dummy.matrix);
+        ribbonInst.setColorAt(
+          rIdx,
+          colorTmp.setHex(MOSAIC_PALETTE[(i + (side > 0 ? 3 : 0)) % MOSAIC_PALETTE.length])
+        );
+        rIdx++;
+      }
+    }
+    ribbonInst.instanceMatrix.needsUpdate = true;
+    if (ribbonInst.instanceColor) ribbonInst.instanceColor.needsUpdate = true;
+    ribbonInst.computeBoundingSphere();
+    g.add(ribbonInst);
 
     animated.push({
-      update: (time) => {
+      update: (time, voiceEnergy) => {
         for (let i = 0; i < rippleRings.length; i++) {
-          const s = 1 + Math.sin(time * 1.4 - i * 0.65) * 0.06;
+          const s = 1 + Math.sin(time * 1.4 - i * 0.72) * (0.045 + voiceEnergy * 0.03);
           rippleRings[i].scale.set(s, s, 1);
         }
-        riseInst.rotation.z = time * 0.08;
+        for (const fp of floatingPads) {
+          fp.obj.position.y = 0.24 + Math.sin(time * 1.15 + fp.phase) * 0.06;
+        }
+        ribbonInst.position.y = Math.sin(time * 0.7) * 0.14;
       },
     });
   }
 
   // =========================================================================
-  // ACT 11 (z = -240) — 3D CLEARING DAYLIGHT GATEWAY
+  // ACT 11 (z = -240) — SUNLIT ARCHITECTURAL MOSAIC GATEWAY & BOTANICAL CREST
   // =========================================================================
   {
     const g = zones[10].group;
-    const gateCount = 28;
-    const gateInst = new THREE.InstancedMesh(tileGeo, ceramicTileMat, gateCount);
-    for (let i = 0; i < gateCount; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const idx = Math.floor(i / 2);
-      const y = (idx - 6.5) * 0.72;
-      const x = side * (6.8 + Math.abs(y) * 0.35);
-      dummy.position.set(x, y, (idx % 3) * 0.8);
-      dummy.rotation.set(0.2, side * -0.45, Math.PI / 4);
-      dummy.scale.setScalar(0.85);
-      dummy.updateMatrix();
-      gateInst.setMatrixAt(i, dummy.matrix);
-      gateInst.setColorAt(
-        i,
-        colorTmp.setHex(MOSAIC_PALETTE[i % MOSAIC_PALETTE.length])
-      );
+
+    const tilesPerPillar = 36;
+    const gateInst = new THREE.InstancedMesh(tileGeo, ceramicTileMat, tilesPerPillar * 2);
+    let gIdx = 0;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < tilesPerPillar; i++) {
+        const row = Math.floor(i / 2);
+        const col = i % 2;
+        const frac = row / (tilesPerPillar / 2 - 1);
+        const archCurve = Math.sin(frac * Math.PI) * 1.15;
+        const x = side * (6.2 + col * 0.72 + archCurve * 0.65 - Math.pow(frac, 2.2) * 1.35);
+        const y = -4.2 + frac * 8.1;
+        const z = 1.4 - col * 0.85 + Math.sin(frac * Math.PI) * 1.1;
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(0.15, side * -0.42, Math.PI / 4);
+        dummy.scale.setScalar(0.84 - col * 0.08);
+        dummy.updateMatrix();
+        gateInst.setMatrixAt(gIdx, dummy.matrix);
+        gateInst.setColorAt(
+          gIdx,
+          colorTmp.setHex(MOSAIC_PALETTE[(row * 2 + col + (side > 0 ? 2 : 0)) % MOSAIC_PALETTE.length])
+        );
+        gIdx++;
+      }
     }
     gateInst.instanceMatrix.needsUpdate = true;
     if (gateInst.instanceColor) gateInst.instanceColor.needsUpdate = true;
     gateInst.computeBoundingSphere();
     g.add(gateInst);
+
+    const gateFlowers = [
+      { x: -5.4, z: 3.1, h: 3.9, leanX: 0.45, mat: poppyRedMat, scale: 0.92 },
+      { x: -4.2, z: 3.6, h: 2.9, leanX: 0.25, mat: marigoldMat, scale: 0.78 },
+      { x: 5.3, z: 3.0, h: 4.0, leanX: -0.42, mat: turquoiseFlowerMat, scale: 0.94 },
+      { x: 4.1, z: 3.6, h: 2.8, leanX: -0.22, mat: marigoldMat, scale: 0.76 },
+    ];
+    for (const gf of gateFlowers) {
+      const fl = createCompositeFlower({
+        height: gf.h,
+        leanX: gf.leanX,
+        leanZ: 0.3,
+        petalGeo,
+        petalMat: gf.mat,
+        stemMat,
+        stamenGeo,
+        stamenMat,
+        headScale: gf.scale,
+        tiltX: 0.2,
+      });
+      fl.position.set(gf.x, -5.2, gf.z);
+      g.add(fl);
+    }
+
+    const baseLeaves = [
+      { x: -5.1, y: -5.4, z: 3.3, rz: -0.25, s: 1.05, mat: broadLeafEmeraldMat },
+      { x: 5.0, y: -5.4, z: 3.3, rz: 0.25, s: 1.05, mat: broadLeafSunlitMat },
+    ];
+    for (const bl of baseLeaves) {
+      const m = new THREE.Mesh(broadLeafGeo, bl.mat);
+      m.position.set(bl.x, bl.y, bl.z);
+      m.rotation.set(-0.2, 0, bl.rz);
+      m.scale.setScalar(bl.s);
+      g.add(m);
+    }
+
+    const crownGeo = track(new THREE.TorusGeometry(0.62, 0.09, 8, 6));
+    const crownGroup = new THREE.Group();
+    crownGroup.position.set(0, 3.85, 1.2);
+    for (const [cx, cy] of [
+      [-1.08, -0.35],
+      [0, 0.15],
+      [1.08, -0.35],
+    ]) {
+      const hex = new THREE.Mesh(crownGeo, goldenHoneyMat);
+      hex.position.set(cx, cy, 0);
+      crownGroup.add(hex);
+    }
+    g.add(crownGroup);
+
+    animated.push({
+      update: (time) => {
+        crownGroup.position.y = 3.85 + Math.sin(time * 0.9) * 0.14;
+      },
+    });
   }
 
   // =========================================================================

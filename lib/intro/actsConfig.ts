@@ -8,6 +8,8 @@ export interface RgbTuple {
 
 export interface IntroActDetail extends IntroActSpec {
   subtitle: string;
+  bioTag: string;
+  bioBrief: string;
   voiceScript: string;
   voiceStyle: string;
   bgColor: RgbTuple;
@@ -24,6 +26,9 @@ export const OPTIONAL_BACKGROUND_MUSIC_SRC = '';
 const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   {
     subtitle: 'Polished glazed tiles in diagonal rhythm',
+    bioTag: '01 · ONTOLOGY',
+    bioBrief:
+      'Every complex system shares an underlying grammar. CHORD searches for the universal patterns that bridge computation, cognition, and human-agent design.',
     voiceScript: 'Discover the patterns.',
     voiceStyle:
       'Bright, warm, intimate documentary narrator with clear articulation and unhurried poise',
@@ -35,6 +40,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Colliding mosaic squares revealing hand-drawn life beneath',
+    bioTag: '02 · OPERATORS',
+    bioBrief:
+      'Beneath surface representations lies repeatable structure. We distill messy frontier problems into reusable operators that scale across domains.',
     voiceScript: 'Listen to the hidden order.',
     voiceStyle:
       'Attentive, clear, gently curious documentary voice with poised cadence',
@@ -46,6 +54,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Words resting quietly behind layered wildflowers',
+    bioTag: '03 · INTERACTION',
+    bioBrief:
+      "Intelligence isn't just a benchmark score. Real breakthroughs emerge from how humans, models, and environments actually meet and reason together.",
     voiceScript: 'Look beyond the surface.',
     voiceStyle:
       'Warm, wonder-filled yet understated documentary narrator, smooth lyrical flow',
@@ -57,6 +68,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Self-similar fern fronds uncurling across sunlit planes',
+    bioTag: '04 · ARCHITECTURE',
+    bioBrief:
+      'From silicon operators and small models to orchestration and workspaces, the same structural elegance repeats across every layer of our stack.',
     voiceScript: 'Patterns within patterns.',
     voiceStyle:
       'Lucid, joyful, grounded narrator speaking with crisp natural rhythm',
@@ -68,6 +82,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Layered branches parting into natural sky channels',
+    bioTag: '05 · PARALLELISM',
+    bioBrief:
+      'Built on flat, multi-threaded research teams—and agents that explore in parallel—independent paths grow freely until they converge on new frontiers.',
     voiceScript: 'Every branch finds its light.',
     voiceStyle:
       'Crisp, luminous, steady voice with gentle lift and clarity',
@@ -79,6 +96,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Fine branching leaf veins holding crystal-clear dewdrops',
+    bioTag: '06 · GSC',
+    bioBrief:
+      'Global Shared Context carries memory like living veins—persistent, structured, and addressable, nourishing work across sessions without flooding the prompt.',
     voiceScript: 'Follow the living veins.',
     voiceStyle:
       'Calm, observant, intimate narrator with gentle precision',
@@ -90,6 +110,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Sunflower whorls, Romanesco pagodas, and coiled shells',
+    bioTag: '07 · MOVE UP',
+    bioBrief:
+      'Great work compounds instead of resetting. Every exploration, artifact, and purpose update lifts the next cycle to a higher level of capability.',
     voiceScript: 'Spirals of growth.',
     voiceStyle:
       'Warm, expansive, quietly wondrous documentary narration',
@@ -101,6 +124,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Polished hexagonal columns meeting golden honeycomb geometry',
+    bioTag: '08 · THYLAS τ',
+    bioBrief:
+      'Thylas is our agent work system—a structured workspace where humans and coworkers share context, verify state, and turn ambiguity into durable artifacts.',
     voiceScript: 'Structure shapes thought.',
     voiceStyle:
       'Poised, clear, authoritative yet warm architectural stillness',
@@ -112,6 +138,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Branching turquoise deltas carved across open land',
+    bioTag: '09 · WAM ω',
+    bioBrief:
+      'WAM orchestrates long-horizon, open-ended tasks—navigating unfamiliar workspaces, adapting plans from real feedback, and keeping every step observable.',
     voiceScript: 'Waters carve the map.',
     voiceStyle:
       'Flowing, clear, serene documentary narrator with calm momentum',
@@ -123,6 +152,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Concentric water ripples crystallizing back into glazed tiles',
+    bioTag: '10 · RYM γ',
+    bioBrief:
+      'Rym and our compute substrate rethink cognitive efficiency from the ground up—small, specialized models and orchestrated operators built as the CUDA of AI.',
     voiceScript: 'Order in every ripple.',
     voiceStyle:
       'Crisp, resonant, uplifting voice bringing the visual cycle full circle',
@@ -134,6 +166,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Layered worlds parting gently into open daylight',
+    bioTag: '11 · FRONTIER',
+    bioBrief:
+      'Authoring original research, tackling open competitions, building products beyond individual limits—CHORD exists to turn ambitious questions into living work.',
     voiceScript: 'Ideas deserve to become reality.',
     voiceStyle:
       'Sincere, bright, hopeful documentary voice with a gentle release',
@@ -145,6 +180,9 @@ const ACT_EXTRAS: readonly Omit<IntroActDetail, keyof IntroActSpec>[] = [
   },
   {
     subtitle: 'Entering CHORD AI',
+    bioTag: '12 · CHORD AI',
+    bioBrief:
+      'From compute orchestration to agent collaboration, step across the layers with us. "\'Tis not too late to seek a newer world."',
     voiceScript: 'Just dive into it.',
     voiceStyle:
       'Quiet, welcoming, serene closing invitation with a soft exhaling finish',

@@ -275,3 +275,201 @@ export function createSloganTexture(
 
   return { texture, redraw };
 }
+
+/**
+ * Hand-drawn Ligne Claire broad botanical leaf texture with watercolor wash,
+ * crisp dark ink contour, primary midrib, branching secondary veins, and fine tertiary venation.
+ */
+export function createBroadLeafTexture(
+  baseHex: string,
+  midHex: string,
+  tipHex: string,
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  const { canvas, ctx } = makeCanvas(512, 512);
+  ctx.clearRect(0, 0, 512, 512);
+
+  const traceLeaf = () => {
+    ctx.beginPath();
+    ctx.moveTo(256, 482);
+    ctx.bezierCurveTo(96, 412, 58, 232, 134, 118);
+    ctx.bezierCurveTo(176, 56, 224, 34, 256, 22);
+    ctx.bezierCurveTo(288, 34, 336, 56, 378, 118);
+    ctx.bezierCurveTo(454, 232, 416, 412, 256, 482);
+    ctx.closePath();
+  };
+
+  traceLeaf();
+  const grad = ctx.createLinearGradient(120, 470, 390, 40);
+  grad.addColorStop(0, baseHex);
+  grad.addColorStop(0.55, midHex);
+  grad.addColorStop(1, tipHex);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.save();
+  traceLeaf();
+  ctx.clip();
+
+  // Sunlit left-half botanical watercolor highlight
+  const sunGrad = ctx.createRadialGradient(185, 220, 20, 200, 240, 240);
+  sunGrad.addColorStop(0, 'rgba(255, 255, 230, 0.34)');
+  sunGrad.addColorStop(1, 'rgba(255, 255, 230, 0)');
+  ctx.fillStyle = sunGrad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle shaded right-half watercolor wash
+  const shadeGrad = ctx.createLinearGradient(256, 256, 450, 320);
+  shadeGrad.addColorStop(0, 'rgba(14, 58, 36, 0)');
+  shadeGrad.addColorStop(1, 'rgba(14, 58, 36, 0.22)');
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Central midrib vein
+  ctx.strokeStyle = 'rgba(22, 42, 30, 0.78)';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(256, 484);
+  ctx.quadraticCurveTo(252, 250, 256, 36);
+  ctx.stroke();
+
+  // Paired arching secondary veins + delicate tertiary capillary ticks
+  const veinHeights = [415, 350, 285, 220, 158, 102];
+  for (let i = 0; i < veinHeights.length; i++) {
+    const y0 = veinHeights[i];
+    const span = 148 - Math.abs(i - 2) * 24;
+    const rise = 64 - i * 4;
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = 'rgba(22, 44, 32, 0.56)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(256, y0);
+      ctx.quadraticCurveTo(
+        256 + side * span * 0.52,
+        y0 - rise * 0.28,
+        256 + side * span,
+        y0 - rise
+      );
+      ctx.stroke();
+
+      // Tertiary venation web ticks
+      ctx.strokeStyle = 'rgba(22, 44, 32, 0.26)';
+      ctx.lineWidth = 1.4;
+      for (let t = 1; t <= 3; t++) {
+        const frac = t * 0.26;
+        const vx = 256 + side * span * frac;
+        const vy = y0 - rise * frac * 0.78;
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.lineTo(vx + side * 14, vy - 18);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+
+  // Crisp hand-inked Ligne Claire perimeter outline
+  traceLeaf();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 7.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(8, maxAnisotropy);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Hand-glazed porcelain nautilus shell texture with warm ivory enamel,
+ * ochre/terracotta flame tiger stripes, and subtle chamber suture lines.
+ */
+export function createNautilusShellTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const { canvas, ctx } = makeCanvas(512, 256);
+
+  const base = ctx.createLinearGradient(0, 0, 0, 256);
+  base.addColorStop(0, '#FCF6E8');
+  base.addColorStop(0.5, '#F5E7CE');
+  base.addColorStop(1, '#EAD4B0');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 256);
+
+  // Rhythmic organic terracotta & golden-amber nautilus tiger stripes
+  const stripeCount = 16;
+  const step = 512 / stripeCount;
+  for (let i = 0; i < stripeCount; i++) {
+    const x = i * step;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(196, 86, 40, 0.78)' : 'rgba(224, 138, 42, 0.56)';
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.bezierCurveTo(x + step * 0.55, 84, x - step * 0.15, 168, x + step * 0.4, 256);
+    ctx.lineTo(x + step * 0.72, 256);
+    ctx.bezierCurveTo(x + step * 0.25, 168, x + step * 0.85, 84, x + step * 0.42, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fine ink chamber suture line
+    ctx.strokeStyle = 'rgba(28, 34, 42, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 256);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = Math.min(8, maxAnisotropy);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Hand-drawn floating emerald lotus lily pad texture with organic V-notch and radial ink veins.
+ */
+export function createLotusPadTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const { canvas, ctx } = makeCanvas(256, 256);
+  ctx.clearRect(0, 0, 256, 256);
+
+  const tracePad = () => {
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.arc(128, 128, 112, 0.24, Math.PI * 2 - 0.24);
+    ctx.closePath();
+  };
+
+  tracePad();
+  const grad = ctx.createRadialGradient(118, 118, 12, 128, 128, 114);
+  grad.addColorStop(0, '#72D664');
+  grad.addColorStop(0.65, '#1FA058');
+  grad.addColorStop(1, '#126D42');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(20, 44, 30, 0.5)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 11; i++) {
+    const a = 0.52 + (i / 10) * (Math.PI * 2 - 1.04);
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.lineTo(128 + Math.cos(a) * 102, 128 + Math.sin(a) * 102);
+    ctx.stroke();
+  }
+
+  tracePad();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.needsUpdate = true;
+  return tex;
+}

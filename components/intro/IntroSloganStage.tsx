@@ -1,14 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, Volume2 } from 'lucide-react';
 import { MAIN_NAV_ITEMS } from '@/lib/navigation';
 import type { IntroActDetail } from '@/lib/intro/actsConfig';
 import { cn } from '@/lib/utils';
+import { SceneBioBrief } from './SceneBioBrief';
 
 interface IntroSloganStageProps {
   act: IntroActDetail;
   contentDivRef: React.RefObject<HTMLDivElement | null>;
+  tone: 'light' | 'dark';
+  reducedMotion: boolean;
   voiceEnabled: boolean;
   onEnableVoice: () => void;
   onScrollToNext: () => void;
@@ -20,15 +24,19 @@ interface IntroSloganStageProps {
  * Three.js 3D WebGL world so foreground 3D wildflowers, fern fronds, ceramic mosaic
  * blocks, and glossy hexagonal columns genuinely occlude the typography in the real
  * GPU Z-buffer ("字在花丛后面"). An accessible sr-only <h1> stays synchronized for
- * assistive tech, while Act 01 CTAs and Act 12's full Editorial Portal render in native DOM.
+ * assistive tech, while an aligned hover/focus/tap trigger reveals each scene's subtle
+ * editorial bio brief directly beneath the title baseline.
  */
 export function IntroSloganStage({
   act,
   contentDivRef,
+  tone,
+  reducedMotion,
   voiceEnabled,
   onEnableVoice,
   onScrollToNext,
 }: IntroSloganStageProps) {
+  const [bioOpen, setBioOpen] = useState(false);
   const isOpeningAct = act.index === 0;
   const isPortalAct = act.index === 11;
 
@@ -44,25 +52,52 @@ export function IntroSloganStage({
           isPortalAct ? 'max-w-[920px]' : 'max-w-[940px] text-center'
         )}
       >
-        <h1
-          className={cn(
-            isPortalAct
-              ? 'font-serif text-left text-[clamp(2.5rem,4.8vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.025em] text-[#161B22] [text-wrap:balance]'
-              : 'sr-only'
-          )}
-        >
-          {act.referenceSlogan}
-        </h1>
+        {isPortalAct ? (
+          <SceneBioBrief
+            actIndex={act.index}
+            title={act.referenceSlogan}
+            bioTag={act.bioTag}
+            bioBrief={act.bioBrief}
+            tone={tone}
+            reducedMotion={reducedMotion}
+            variant="editorial"
+            onOpenChange={setBioOpen}
+          />
+        ) : (
+          <>
+            <h1 className="sr-only">{act.referenceSlogan}</h1>
+            <SceneBioBrief
+              actIndex={act.index}
+              title={act.referenceSlogan}
+              bioTag={act.bioTag}
+              bioBrief={act.bioBrief}
+              tone={tone}
+              reducedMotion={reducedMotion}
+              variant="overlay3d"
+              onOpenChange={setBioOpen}
+            />
+          </>
+        )}
 
         {isPortalAct && (
-          <p className="mt-4 max-w-xl text-left text-sm leading-relaxed text-ink-secondary sm:text-[0.9375rem]">
+          <p
+            className={cn(
+              'mt-4 max-w-xl text-left text-sm leading-relaxed text-ink-secondary transition-opacity duration-200 sm:text-[0.9375rem]',
+              bioOpen ? 'opacity-0 md:opacity-100' : 'opacity-100'
+            )}
+          >
             {act.subtitle}
           </p>
         )}
 
         {/* Act 01 interactive entry cue anchored cleanly beneath the 3D headline */}
         {isOpeningAct && (
-          <div className="pointer-events-auto mt-[28vh] flex flex-wrap items-center justify-center gap-3.5 sm:mt-[30vh]">
+          <div
+            className={cn(
+              'pointer-events-auto mt-[28vh] flex flex-wrap items-center justify-center gap-3.5 transition-opacity duration-200 sm:mt-[30vh]',
+              bioOpen ? 'opacity-0' : 'opacity-100'
+            )}
+          >
             {!voiceEnabled && (
               <button
                 type="button"
@@ -89,7 +124,10 @@ export function IntroSloganStage({
         {isPortalAct && (
           <nav
             aria-label="Enter CHORD AI main website"
-            className="pointer-events-auto mt-10 border-t border-border-hairline"
+            className={cn(
+              'pointer-events-auto mt-10 border-t border-border-hairline transition-opacity duration-200',
+              bioOpen ? 'opacity-15 md:opacity-100' : 'opacity-100'
+            )}
           >
             <ul className="divide-y divide-border-hairline border-b border-border-hairline">
               {MAIN_NAV_ITEMS.map((item, idx) => (

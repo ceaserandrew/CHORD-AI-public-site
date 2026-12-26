@@ -306,10 +306,12 @@ export function IntroExperience() {
       {/* Unified Real Three.js 3D World (z-10): Sunlit PBR Mosaic, 3D Wildflowers in Front of Text, Ferns, Spirals, Hexagonal Columns */}
       <IntroThreeStage frameRef={frameRef} profile={profile} />
 
-      {/* Semantic HTML Layer (z-20): Accessible <h1>, Act 01 CTAs, and Act 12 Editorial Portal */}
+      {/* Semantic HTML Layer (z-20): Accessible <h1>, Hover Bio Briefs, Act 01 CTAs, and Act 12 Editorial Portal */}
       <IntroSloganStage
         act={currentAct}
         contentDivRef={sloganContentRef}
+        tone={stage.uiTone}
+        reducedMotion={profile.reducedMotion}
         voiceEnabled={voiceEnabled}
         onEnableVoice={handleToggleVoice}
         onScrollToNext={() => scrollToAct(1)}
