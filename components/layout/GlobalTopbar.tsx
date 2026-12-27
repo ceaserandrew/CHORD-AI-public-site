@@ -36,9 +36,11 @@ interface GlobalTopbarProps {
    * 'overlay': Used on the "/" homepage so the bar floats cleanly over the
    * Act 01 3D Glazed Mosaic Hero at scrollY=0, then settles into crisp white on scroll.
    * 'sticky': Standard sticky topbar on archival editorial interior pages.
+   * 'white': Pure white (#FFFFFF) sticky gallery topbar for light flagship pages.
+   * 'navy': Deep twilight navy (#081F3D) fixed-to-white scroll-aware topbar for OpenAI-style Careers Hero.
    * 'dark': Obsidian pure-black sticky topbar for dark flagship showcases (e.g., Thylas).
    */
-  variant?: 'sticky' | 'overlay' | 'dark';
+  variant?: 'sticky' | 'overlay' | 'white' | 'navy' | 'dark';
   /** Optional single right-zone primary action link (e.g. "Try Thylas" on product showcases). */
   actionLink?: {
     label: string;
@@ -53,6 +55,7 @@ export function GlobalTopbar({
   const pathname = usePathname();
   const [state, dispatch] = useReducer(reduceTopbarState, INITIAL_TOPBAR_STATE);
   const [scrolled, setScrolled] = useState(false);
+  const [pastNavyHero, setPastNavyHero] = useState(false);
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
 
   const openTimerRef = useRef<number | null>(null);
@@ -75,11 +78,12 @@ export function GlobalTopbar({
     }
   }, []);
 
-  // Track subtle scroll depth for overlay-to-solid transition and auto-dismiss on scroll
+  // Track subtle scroll depth for overlay-to-solid and navy-to-white transitions
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
+      setPastNavyHero(y > 560);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -186,8 +190,10 @@ export function GlobalTopbar({
     setHoveredItemId(null);
   };
 
-  const isDark = variant === 'dark';
-  const isWide = variant === 'overlay' || isDark;
+  const isNavySurface = variant === 'navy' && !pastNavyHero;
+  const isDark = variant === 'dark' || isNavySurface;
+  const isWhite = variant === 'white' || (variant === 'navy' && pastNavyHero);
+  const isWide = variant === 'overlay' || isWhite || variant === 'navy' || variant === 'dark';
   const isOverlayHeroIdle =
     variant === 'overlay' && !scrolled && !isMegaOpen && !state.searchOpen;
 
@@ -204,23 +210,32 @@ export function GlobalTopbar({
         <header
           data-testid="global-topbar"
           data-mega-open={isMegaOpen ? 'true' : 'false'}
+          data-surface-tone={isNavySurface ? 'navy' : isDark ? 'dark' : isWhite ? 'white' : 'canvas'}
           className={cn(
             'h-14 lg:h-16 transition-colors duration-200',
-            isDark
+            isNavySurface
               ? isMegaOpen
-                ? 'border-b border-transparent bg-black'
+                ? 'border-b border-transparent bg-[#081F3D]'
                 : scrolled
-                  ? 'border-b border-white/10 bg-black/90 backdrop-blur-md'
-                  : 'border-b border-transparent bg-black/75 backdrop-blur-md'
-              : isMegaOpen
-                ? variant === 'overlay'
-                  ? 'border-b border-transparent bg-white'
-                  : 'border-b border-transparent bg-canvas'
-                : isOverlayHeroIdle
-                  ? 'border-b border-transparent bg-canvas/72 backdrop-blur-md'
-                  : variant === 'overlay'
-                    ? 'border-b border-[#ECECEF] bg-white/95 backdrop-blur-md'
-                    : 'border-b border-border-hairline/85 bg-canvas/94 backdrop-blur-md'
+                  ? 'border-b border-white/10 bg-[#081F3D]/95 backdrop-blur-md'
+                  : 'border-b border-transparent bg-[#081F3D]'
+              : isDark
+                ? isMegaOpen
+                  ? 'border-b border-transparent bg-black'
+                  : scrolled
+                    ? 'border-b border-white/10 bg-black/90 backdrop-blur-md'
+                    : 'border-b border-transparent bg-black/75 backdrop-blur-md'
+                : isMegaOpen
+                  ? variant === 'overlay' || isWhite
+                    ? 'border-b border-transparent bg-white'
+                    : 'border-b border-transparent bg-canvas'
+                  : isOverlayHeroIdle
+                    ? 'border-b border-transparent bg-canvas/72 backdrop-blur-md'
+                    : variant === 'overlay' || isWhite
+                      ? scrolled
+                        ? 'border-b border-[#ECECEF] bg-white/95 backdrop-blur-md'
+                        : 'border-b border-transparent bg-white/95 backdrop-blur-md'
+                      : 'border-b border-border-hairline/85 bg-canvas/94 backdrop-blur-md'
           )}
         >
           <PageContainer
@@ -392,11 +407,13 @@ export function GlobalTopbar({
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className={cn(
                 'hidden border-b lg:block',
-                isDark
-                  ? 'border-white/10 bg-[#09090B] text-white shadow-[0_24px_48px_rgba(0,0,0,0.65)]'
-                  : variant === 'overlay'
-                    ? 'border-[#ECECEF] bg-white shadow-[0_18px_40px_rgba(22,21,19,0.06)]'
-                    : 'border-border-hairline bg-canvas shadow-[0_18px_40px_rgba(22,21,19,0.06)]'
+                isNavySurface
+                  ? 'border-white/10 bg-[#081F3D] text-white shadow-[0_24px_48px_rgba(4,13,27,0.45)]'
+                  : isDark
+                    ? 'border-white/10 bg-[#09090B] text-white shadow-[0_24px_48px_rgba(0,0,0,0.65)]'
+                    : variant === 'overlay' || isWhite
+                      ? 'border-[#ECECEF] bg-white shadow-[0_18px_40px_rgba(22,21,19,0.06)]'
+                      : 'border-border-hairline bg-canvas shadow-[0_18px_40px_rgba(22,21,19,0.06)]'
               )}
             >
               <PageContainer

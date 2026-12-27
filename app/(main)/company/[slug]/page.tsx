@@ -8,7 +8,9 @@ interface PageProps {
 }
 
 export function generateStaticParams() {
-  return getSectionSlugs('company').map((slug) => ({ slug }));
+  return getSectionSlugs('company')
+    .filter((slug) => slug !== 'careers')
+    .map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
