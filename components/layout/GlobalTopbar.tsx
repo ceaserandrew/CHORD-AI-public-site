@@ -10,7 +10,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Menu, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu, Search } from 'lucide-react';
 import {
   NARRATIVE_ROUTE,
   TOPBAR_SECTIONS,
@@ -34,14 +34,22 @@ import { TopbarSearchModal } from './TopbarSearchModal';
 interface GlobalTopbarProps {
   /**
    * 'overlay': Used on the "/" homepage so the bar floats cleanly over the
-   * Act 01 3D Glazed Mosaic Hero at scrollY=0, then settles into solid archival
-   * canvas on scroll or mega-menu open.
-   * 'sticky': Standard sticky topbar on all editorial interior pages.
+   * Act 01 3D Glazed Mosaic Hero at scrollY=0, then settles into crisp white on scroll.
+   * 'sticky': Standard sticky topbar on archival editorial interior pages.
+   * 'dark': Obsidian pure-black sticky topbar for dark flagship showcases (e.g., Thylas).
    */
-  variant?: 'sticky' | 'overlay';
+  variant?: 'sticky' | 'overlay' | 'dark';
+  /** Optional single right-zone primary action link (e.g. "Try Thylas" on product showcases). */
+  actionLink?: {
+    label: string;
+    href: string;
+  };
 }
 
-export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
+export function GlobalTopbar({
+  variant = 'sticky',
+  actionLink,
+}: GlobalTopbarProps) {
   const pathname = usePathname();
   const [state, dispatch] = useReducer(reduceTopbarState, INITIAL_TOPBAR_STATE);
   const [scrolled, setScrolled] = useState(false);
@@ -178,6 +186,8 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
     setHoveredItemId(null);
   };
 
+  const isDark = variant === 'dark';
+  const isWide = variant === 'overlay' || isDark;
   const isOverlayHeroIdle =
     variant === 'overlay' && !scrolled && !isMegaOpen && !state.searchOpen;
 
@@ -196,17 +206,30 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
           data-mega-open={isMegaOpen ? 'true' : 'false'}
           className={cn(
             'h-14 lg:h-16 transition-colors duration-200',
-            isMegaOpen
-              ? 'border-b border-transparent bg-canvas'
-              : isOverlayHeroIdle
-                ? 'border-b border-transparent bg-canvas/72 backdrop-blur-md'
-                : 'border-b border-border-hairline/85 bg-canvas/94 backdrop-blur-md'
+            isDark
+              ? isMegaOpen
+                ? 'border-b border-transparent bg-black'
+                : scrolled
+                  ? 'border-b border-white/10 bg-black/90 backdrop-blur-md'
+                  : 'border-b border-transparent bg-black/75 backdrop-blur-md'
+              : isMegaOpen
+                ? variant === 'overlay'
+                  ? 'border-b border-transparent bg-white'
+                  : 'border-b border-transparent bg-canvas'
+                : isOverlayHeroIdle
+                  ? 'border-b border-transparent bg-canvas/72 backdrop-blur-md'
+                  : variant === 'overlay'
+                    ? 'border-b border-[#ECECEF] bg-white/95 backdrop-blur-md'
+                    : 'border-b border-border-hairline/85 bg-canvas/94 backdrop-blur-md'
           )}
         >
-          <PageContainer className="flex h-full items-center justify-between gap-8">
+          <PageContainer
+            width={isWide ? 'wide' : 'default'}
+            className="flex h-full items-center justify-between gap-8"
+          >
             {/* Left-anchored editorial cluster: Brand wordmark + 5 primary sections + minimal Search */}
             <div className="flex h-full items-center gap-10">
-              <ChordWordmark href="/" tone="dark" />
+              <ChordWordmark href="/" tone={isDark ? 'light' : 'dark'} />
 
               <nav
                 aria-label="Primary navigation"
@@ -246,19 +269,26 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                         handleTriggerKeyDown(event, idx, section.id)
                       }
                       className={cn(
-                        'relative inline-flex h-full items-center text-[0.9375rem] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:text-ink',
-                        isEmphasized
-                          ? 'font-medium text-ink'
-                          : isDimmed
-                            ? 'text-ink-muted hover:text-ink'
-                            : 'text-ink-secondary hover:text-ink'
+                        'relative inline-flex h-full items-center text-[0.9375rem] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none',
+                        isDark
+                          ? isEmphasized
+                            ? 'font-medium text-white'
+                            : isDimmed
+                              ? 'text-white/40 hover:text-white'
+                              : 'text-white/75 hover:text-white'
+                          : isEmphasized
+                            ? 'font-medium text-ink'
+                            : isDimmed
+                              ? 'text-ink-muted hover:text-ink'
+                              : 'text-ink-secondary hover:text-ink'
                       )}
                     >
                       {section.label}
                       <span
                         aria-hidden="true"
                         className={cn(
-                          'absolute inset-x-0 bottom-0 h-[1.5px] bg-ink transition-opacity duration-200',
+                          'absolute inset-x-0 bottom-0 h-[1.5px] transition-opacity duration-200',
+                          isDark ? 'bg-white' : 'bg-ink',
                           isSectionOpen || isCurrentRoute
                             ? 'opacity-100'
                             : 'opacity-0'
@@ -276,12 +306,35 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                   }}
                   aria-label="Search CHORD AI"
                   aria-expanded={state.searchOpen}
-                  className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-secondary transition-colors duration-150 hover:bg-surface-subtle/80 hover:text-ink"
+                  className={cn(
+                    'ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors duration-150',
+                    isDark
+                      ? 'text-white/75 hover:bg-white/10 hover:text-white'
+                      : 'text-ink-secondary hover:bg-surface-subtle/80 hover:text-ink'
+                  )}
                 >
                   <Search className="h-[17px] w-[17px]" aria-hidden="true" />
                 </button>
               </nav>
             </div>
+
+            {/* Optional Desktop Right Primary Action (single focal CTA on dark showcases) */}
+            {actionLink && (
+              <div className="hidden items-center shrink-0 lg:flex">
+                <Link
+                  href={actionLink.href}
+                  className={cn(
+                    'inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 font-sans text-[13px] font-medium whitespace-nowrap transition-colors duration-150',
+                    isDark
+                      ? 'bg-white text-black hover:bg-white/90'
+                      : 'bg-ink text-canvas hover:bg-accent'
+                  )}
+                >
+                  <span>{actionLink.label}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
 
             {/* Mobile right utility zone: Search icon + mobile menu button */}
             <div className="flex items-center gap-1 shrink-0 lg:hidden">
@@ -293,7 +346,12 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                 }}
                 aria-label="Search CHORD AI"
                 aria-expanded={state.searchOpen}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary transition-colors duration-150 hover:bg-surface-subtle/80 hover:text-ink"
+                className={cn(
+                  'inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-150',
+                  isDark
+                    ? 'text-white/80 hover:bg-white/10 hover:text-white'
+                    : 'text-ink-secondary hover:bg-surface-subtle/80 hover:text-ink'
+                )}
               >
                 <Search className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
@@ -306,7 +364,12 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                 }}
                 aria-label="Open navigation menu"
                 aria-expanded={state.mobileOpen}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-subtle"
+                className={cn(
+                  'inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors',
+                  isDark
+                    ? 'text-white hover:bg-white/10'
+                    : 'text-ink hover:bg-surface-subtle'
+                )}
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -327,13 +390,28 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="hidden border-b border-border-hairline bg-canvas shadow-[0_18px_40px_rgba(22,21,19,0.06)] lg:block"
+              className={cn(
+                'hidden border-b lg:block',
+                isDark
+                  ? 'border-white/10 bg-[#09090B] text-white shadow-[0_24px_48px_rgba(0,0,0,0.65)]'
+                  : variant === 'overlay'
+                    ? 'border-[#ECECEF] bg-white shadow-[0_18px_40px_rgba(22,21,19,0.06)]'
+                    : 'border-border-hairline bg-canvas shadow-[0_18px_40px_rgba(22,21,19,0.06)]'
+              )}
             >
-              <PageContainer className="pt-8 pb-12">
+              <PageContainer
+                width={isWide ? 'wide' : 'default'}
+                className="pt-8 pb-12"
+              >
                 <div className="grid grid-cols-12 gap-10">
                   {/* Left Primary Column — Large-Scale Editorial Navigation Links */}
                   <div className="col-span-5">
-                    <p className="text-xs text-ink-muted">
+                    <p
+                      className={cn(
+                        'text-xs',
+                        isDark ? 'text-white/50' : 'text-ink-muted'
+                      )}
+                    >
                       {activeSection.exploreHeading}
                     </p>
                     <ul
@@ -356,7 +434,13 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                               onFocus={() => setHoveredItemId(item.id)}
                               className={cn(
                                 'inline-block font-sans text-[1.75rem] font-medium leading-[1.2] tracking-[-0.025em] transition-opacity duration-150 xl:text-[1.95rem]',
-                                isCurrentSub ? 'text-accent' : 'text-ink',
+                                isDark
+                                  ? isCurrentSub
+                                    ? 'text-[#7DD3FC]'
+                                    : 'text-white'
+                                  : isCurrentSub
+                                    ? 'text-accent'
+                                    : 'text-ink',
                                 isMuted ? 'opacity-35' : 'opacity-100'
                               )}
                             >
@@ -370,7 +454,12 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
 
                   {/* Right Contextual Column — Concise Non-Redundant Positioning Lines */}
                   <div className="col-span-6 col-start-6">
-                    <p className="text-xs text-ink-muted">
+                    <p
+                      className={cn(
+                        'text-xs',
+                        isDark ? 'text-white/50' : 'text-ink-muted'
+                      )}
+                    >
                       {activeSection.contextHeading}
                     </p>
                     <ul
@@ -390,11 +479,17 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                               onFocus={() => setHoveredItemId(item.id)}
                               className={cn(
                                 'inline-block text-[0.9375rem] font-medium leading-[1.45] transition-all duration-150',
-                                isHighlighted
-                                  ? 'text-ink'
-                                  : isDimmed
-                                    ? 'text-ink-muted opacity-55'
-                                    : 'text-ink/85 hover:text-ink'
+                                isDark
+                                  ? isHighlighted
+                                    ? 'text-white'
+                                    : isDimmed
+                                      ? 'text-white/35'
+                                      : 'text-white/80 hover:text-white'
+                                  : isHighlighted
+                                    ? 'text-ink'
+                                    : isDimmed
+                                      ? 'text-ink-muted opacity-55'
+                                      : 'text-ink/85 hover:text-ink'
                               )}
                             >
                               {item.positioning}
@@ -405,11 +500,21 @@ export function GlobalTopbar({ variant = 'sticky' }: GlobalTopbarProps) {
                     </ul>
 
                     {activeSection.id === 'company' && (
-                      <div className="mt-7 border-t border-border-hairline pt-5">
+                      <div
+                        className={cn(
+                          'mt-7 border-t pt-5',
+                          isDark ? 'border-white/10' : 'border-border-hairline'
+                        )}
+                      >
                         <Link
                           href={NARRATIVE_ROUTE}
                           onClick={handleLinkClick}
-                          className="group inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-accent"
+                          className={cn(
+                            'group inline-flex items-center gap-2 text-sm font-medium transition-colors',
+                            isDark
+                              ? 'text-white hover:text-[#7DD3FC]'
+                              : 'text-ink hover:text-accent'
+                          )}
                         >
                           <span>Enter the Narrative</span>
                           <ArrowRight

@@ -5,13 +5,13 @@ import { HomeEditorialSections } from '@/components/home/HomeEditorialSections';
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+    <div className="flex min-h-dvh flex-col bg-white text-[#0D0D0D]">
       <GlobalTopbar variant="overlay" />
       <main id="main-content" className="flex-1">
         <HomeHeroMosaic />
         <HomeEditorialSections />
       </main>
-      <Footer />
+      <Footer surface="white" />
     </div>
   );
 }
