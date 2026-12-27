@@ -1,11 +1,16 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
-import { RotateCcw, X } from 'lucide-react';
-import { MAIN_NAV_ITEMS, isRouteActive } from '@/lib/navigation';
+import { ArrowRight, ChevronDown, X } from 'lucide-react';
+import {
+  NARRATIVE_ROUTE,
+  TOPBAR_SECTIONS,
+  isTopbarSectionActive,
+  type TopbarSection,
+} from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { ChordWordmark } from '@/components/brand/ChordWordmark';
 
@@ -16,6 +21,9 @@ interface MobileNavigationProps {
 
 export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
   const pathname = usePathname();
+  const [expandedId, setExpandedId] = useState<TopbarSection['id'] | null>(
+    'research'
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -47,9 +55,9 @@ export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 flex flex-col bg-canvas md:hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-canvas lg:hidden"
         >
-          <div className="flex h-16 items-center justify-between border-b border-border-hairline px-5">
+          <div className="flex h-14 items-center justify-between border-b border-border-hairline px-5">
             <ChordWordmark href="/" tone="dark" />
             <button
               type="button"
@@ -63,44 +71,73 @@ export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
 
           <nav
             aria-label="Mobile primary navigation"
-            className="flex flex-1 flex-col justify-between overflow-y-auto px-6 py-8"
+            className="flex flex-1 flex-col overflow-y-auto px-5 py-6"
           >
             <ul className="divide-y divide-border-hairline border-b border-border-hairline">
-              {MAIN_NAV_ITEMS.map((item) => {
-                const active = isRouteActive(pathname, item.href);
+              {TOPBAR_SECTIONS.map((section) => {
+                const isExpanded = expandedId === section.id;
+                const isCurrent = isTopbarSectionActive(pathname, section);
+
                 return (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      onClick={onClose}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'flex min-h-[56px] items-center justify-between py-4 font-serif text-2xl transition-colors',
-                        active
-                          ? 'text-accent font-medium'
-                          : 'text-ink hover:text-accent'
-                      )}
+                  <li key={section.id}>
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setExpandedId(isExpanded ? null : section.id)
+                      }
+                      className="flex min-h-[54px] w-full items-center justify-between py-3.5 text-left"
                     >
-                      <span>{item.label}</span>
-                      {active && (
-                        <span className="font-sans text-xs text-ink-muted">
-                          Current
-                        </span>
-                      )}
-                    </Link>
+                      <span
+                        className={cn(
+                          'font-sans text-xl font-medium tracking-[-0.015em]',
+                          isCurrent ? 'text-accent' : 'text-ink'
+                        )}
+                      >
+                        {section.label}
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 text-ink-muted transition-transform duration-200',
+                          isExpanded ? 'rotate-180 text-ink' : ''
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {isExpanded && (
+                      <ul className="space-y-1 pb-5 pl-1">
+                        {section.items.map((item) => (
+                          <li key={item.id}>
+                            <Link
+                              href={item.href}
+                              onClick={onClose}
+                              className="flex flex-col py-2 text-ink transition-colors hover:text-accent"
+                            >
+                              <span className="text-[0.9375rem] font-medium">
+                                {item.label}
+                              </span>
+                              <span className="text-xs text-ink-muted">
+                                {item.positioning}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 );
               })}
             </ul>
 
-            <div className="mt-10 border-t border-border-hairline pt-6">
+            <div className="mt-6 pt-2">
               <Link
-                href="/?replay=1"
+                href={NARRATIVE_ROUTE}
                 onClick={onClose}
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-ink"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Replay Intro</span>
+                <span>Enter the Narrative</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </nav>

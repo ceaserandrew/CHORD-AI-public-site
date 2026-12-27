@@ -10,12 +10,22 @@ import {
   isZoneVisibleForCamera,
 } from '@/lib/intro/scene3d/cameraFlight';
 import { buildIntro3DWorld } from '@/lib/intro/scene3d/worldBuilders';
+import {
+  buildNarrativeArrow3D,
+  type NarrativeArrow3DHandle,
+} from '@/lib/intro/scene3d/narrativeArrow3d';
+import { createCeramicBumpTexture } from '@/lib/intro/scene3d/proceduralTextures';
 import type { DevicePerformanceProfile } from '@/lib/intro/softwareGl';
 import type { SharedIntroFrameRef } from './IntroShaderLayer';
 
 interface IntroThreeStageProps {
   frameRef: React.RefObject<SharedIntroFrameRef>;
   profile: DevicePerformanceProfile;
+  positioned?: 'fixed' | 'absolute';
+  active?: boolean;
+  showNarrativeArrow?: boolean;
+  narrativeArrowHoveredRef?: React.RefObject<boolean>;
+  narrativeArrowOverlayRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const _skyColor = new THREE.Color();
@@ -23,6 +33,7 @@ const _targetCamPos = new THREE.Vector3();
 const _currentCamPos = new THREE.Vector3(0, 0.55, 14.5);
 const _targetLookAt = new THREE.Vector3();
 const _currentLookAt = new THREE.Vector3(0, 0.25, -1.5);
+const _arrowProjVec = new THREE.Vector3();
 
 function resolveSerifFontFamily(): string {
   if (typeof window === 'undefined') {
@@ -37,13 +48,36 @@ function resolveSerifFontFamily(): string {
   return '"Source Serif 4", Georgia, serif';
 }
 
-export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
+export function IntroThreeStage({
+  frameRef,
+  profile,
+  positioned = 'fixed',
+  active = true,
+  showNarrativeArrow = false,
+  narrativeArrowHoveredRef,
+  narrativeArrowOverlayRef,
+}: IntroThreeStageProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef(profile);
+  const activeRef = useRef(active);
+  const arrowHoveredPropRef = useRef(narrativeArrowHoveredRef);
+  const arrowOverlayPropRef = useRef(narrativeArrowOverlayRef);
 
   useEffect(() => {
     profileRef.current = profile;
   }, [profile]);
+
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  useEffect(() => {
+    arrowHoveredPropRef.current = narrativeArrowHoveredRef;
+  }, [narrativeArrowHoveredRef]);
+
+  useEffect(() => {
+    arrowOverlayPropRef.current = narrativeArrowOverlayRef;
+  }, [narrativeArrowOverlayRef]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -126,6 +160,15 @@ export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
       initialFontFamily: initialFont,
     });
 
+    // Optional sculpted 3D crimson ceramic entry arrow embedded inside Act 01 (homepage hero only)
+    let arrowBump: THREE.CanvasTexture | null = null;
+    let narrativeArrow: NarrativeArrow3DHandle | null = null;
+    if (showNarrativeArrow && world.zones[0]) {
+      arrowBump = createCeramicBumpTexture(maxAniso);
+      narrativeArrow = buildNarrativeArrow3D({ ceramicBump: arrowBump });
+      world.zones[0].group.add(narrativeArrow.root);
+    }
+
     // Redraw 3D Anthropic Serif slogan textures cleanly once web fonts finish loading
     let disposed = false;
     if (document.fonts && document.fonts.ready) {
@@ -159,6 +202,9 @@ export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
         if (sm) {
           sm.scale.setScalar(sloganScale);
         }
+      }
+      if (narrativeArrow) {
+        narrativeArrow.setResponsiveScale(Math.max(0.7, sloganScale * 0.98));
       }
 
       renderer.setPixelRatio(
@@ -208,7 +254,7 @@ export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
 
     function tick() {
       if (disposed) return;
-      if (document.hidden) {
+      if (document.hidden || !activeRef.current) {
         isTimeout = true;
         frameId = window.setTimeout(tick, 180);
         return;
@@ -300,6 +346,26 @@ export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
         world.pollenPoints.position.y = Math.sin(elapsed * 0.45) * 0.25;
       }
 
+      // Update in-scene 3D narrative arrow kinematics & project its screen anchor with zero React re-renders
+      if (narrativeArrow) {
+        const targetHover = arrowHoveredPropRef.current?.current ? 1 : 0;
+        narrativeArrow.update(elapsed, dt, targetHover, profileRef.current.reducedMotion);
+
+        const overlayEl = arrowOverlayPropRef.current?.current;
+        if (overlayEl) {
+          narrativeArrow.root.updateWorldMatrix(true, false);
+          narrativeArrow.root.getWorldPosition(_arrowProjVec);
+          camera.updateMatrixWorld();
+          _arrowProjVec.project(camera);
+          const rectW = mount?.clientWidth || vw;
+          const rectH = mount?.clientHeight || vh;
+          const sx = (_arrowProjVec.x * 0.5 + 0.5) * rectW;
+          const sy = (-_arrowProjVec.y * 0.5 + 0.5) * rectH;
+          overlayEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          overlayEl.style.opacity = '1';
+        }
+      }
+
       // Fade 3D canvas cleanly away into pure #FAF9F6 during Act 12 Editorial Portal
       const portalFade = 1 - rig.portalClearAlpha;
       if (mount) {
@@ -323,6 +389,8 @@ export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
         window.cancelAnimationFrame(frameId);
       }
       window.removeEventListener('resize', onResize);
+      narrativeArrow?.dispose();
+      arrowBump?.dispose();
       world.dispose();
       envTarget.dispose();
       renderer.dispose();
@@ -330,14 +398,18 @@ export function IntroThreeStage({ frameRef, profile }: IntroThreeStageProps) {
         mount.removeChild(canvas);
       }
     };
-  }, [frameRef]);
+  }, [frameRef, showNarrativeArrow]);
 
   return (
     <div
       ref={mountRef}
       data-testid="intro-3d-canvas"
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 overflow-hidden bg-[#FAF6EE]"
+      className={
+        positioned === 'absolute'
+          ? 'pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#FAF6EE]'
+          : 'pointer-events-none fixed inset-0 z-10 overflow-hidden bg-[#FAF6EE]'
+      }
     />
   );
 }

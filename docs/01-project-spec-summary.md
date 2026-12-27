@@ -125,4 +125,6 @@
 | **推进交互方式** | **用户滚动推进（Scroll-Driven）** | 原生滚轮/触控双向可控，配合每幕柔和阅读平台与右侧 12 幕刻度直达，不强行自动劫持 |
 | **语音朗读** | **随幕语音朗读（Voiceover）** | 用户主动开启后随滚动进入每幕焦点区自动朗读；带防快滚防抖、平滑交叉打断与背景音自动闪避；支持录音 / 服务端 Gemini TTS / 本地兜底三层音源 |
 | **核心字体** | **Anthropic Serif 风格体系** | 预留 `next/font/local` 挂载正版私有 `.woff2`；未提供私有文件前以开源可变光学衬线 `Source Serif 4`（+ `Noto Serif SC`）高还原落地 |
+| **首页进入流与 Narrative 触发（ADR-01）** | **首屏 `"Discover the Patterns."` → 下滚进常规介绍页；点击才进 Narrative Onboarding** | 打开 `/` 首屏依然呈现 `"Discover the Patterns."`，此时用户 `scroll down` 直接进入 OpenAI / Claude.ai 风格的常规极简编辑介绍主页；只有用户主动点击叙事入口，才进入以 12 幕 Narrative 为主的沉浸式 Onboarding 阶段（详见 `05-homepage-flow-and-topbar-design.md`） |
+| **全局顶栏导航结构** | **5 大一级栏目 + 23 个二级选项（OpenAI 式大字号双栏 Mega-Menu）** | 一级栏目升级为 `Research` · `Products` · `Developers` · `Enterprise` · `Company`，展开全宽极简双栏编辑式抽屉（详见 `05-homepage-flow-and-topbar-design.md`） |
 

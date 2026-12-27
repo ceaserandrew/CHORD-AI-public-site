@@ -1,12 +1,65 @@
 export type VisualIntensity = 'very-high' | 'moderate' | 'low-to-moderate' | 'low';
 
+export type TopbarSectionId =
+  | 'research'
+  | 'products'
+  | 'developers'
+  | 'enterprise'
+  | 'company';
+
 export interface NavItem {
-  id: string;
+  id: TopbarSectionId;
   label: string;
   href: string;
   description: string;
   intensity: VisualIntensity;
   zone: 'middle' | 'right';
+}
+
+export interface TopbarSubItem {
+  id: string;
+  label: string;
+  href: string;
+  positioning: string;
+  external?: boolean;
+}
+
+export interface TopbarSection {
+  id: TopbarSectionId;
+  label: string;
+  href: string;
+  exploreHeading: string;
+  contextHeading: string;
+  matchPaths: readonly string[];
+  items: readonly TopbarSubItem[];
+}
+
+export interface DirectorySearchResult {
+  id: string;
+  sectionLabel: string;
+  label: string;
+  href: string;
+  positioning: string;
+  external?: boolean;
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href: string;
+  isCurrent: boolean;
+}
+
+export interface SectionSubNavItem {
+  id: string;
+  label: string;
+  href: string;
+  isActive: boolean;
+}
+
+export interface LegacyRedirectSpec {
+  source: string;
+  destination: string;
+  permanent: true;
 }
 
 export interface IntroActSpec {
@@ -18,12 +71,220 @@ export interface IntroActSpec {
   tone: 'light' | 'dark';
 }
 
+export const NARRATIVE_ROUTE = '/narrative';
+
+/**
+ * Permanent HTTP 308 redirects preserving legacy bookmarks and design-doc aliases.
+ */
+export const LEGACY_ROUTE_REDIRECTS: readonly LegacyRedirectSpec[] = [
+  { source: '/about', destination: '/company/about', permanent: true },
+  { source: '/organization', destination: '/company/mission', permanent: true },
+  { source: '/collaborate', destination: '/company/contact', permanent: true },
+  { source: '/intro', destination: '/narrative', permanent: true },
+  { source: '/journey', destination: '/narrative', permanent: true },
+] as const;
+
+/**
+ * Pure-English 5-section Topbar Navigation Structure with 23 canonical nested routes.
+ * Single source of truth for Topbar, Mega-Menu, Mobile Drawer, Footer, Search, Breadcrumbs, and Sub-Nav.
+ */
+export const TOPBAR_SECTIONS: readonly TopbarSection[] = [
+  {
+    id: 'research',
+    label: 'Research',
+    href: '/research',
+    exploreHeading: 'Explore Research',
+    contextHeading: 'Focus Areas',
+    matchPaths: ['/research'],
+    items: [
+      {
+        id: 'research-overview',
+        label: 'Research Overview',
+        href: '/research',
+        positioning: 'Overall research philosophy and direction',
+      },
+      {
+        id: 'research-areas',
+        label: 'Research Areas',
+        href: '/research/areas',
+        positioning: 'Core technical research domains',
+      },
+      {
+        id: 'technical-reports',
+        label: 'Technical Reports',
+        href: '/research/reports',
+        positioning: 'Papers, whitepapers, and technical reports',
+      },
+      {
+        id: 'safety-reliability',
+        label: 'Safety & Reliability',
+        href: '/research/safety',
+        positioning: 'AI safety and system reliability',
+      },
+    ],
+  },
+  {
+    id: 'products',
+    label: 'Products',
+    href: '/products',
+    exploreHeading: 'Explore Products',
+    contextHeading: 'Core Architecture',
+    matchPaths: ['/products'],
+    items: [
+      {
+        id: 'thylas',
+        label: 'Thylas',
+        href: '/products/thylas',
+        positioning: 'AI Dialogue System',
+      },
+      {
+        id: 'gsc',
+        label: 'GSC',
+        href: '/products/gsc',
+        positioning: 'Persistent Context Infrastructure',
+      },
+      {
+        id: 'wam',
+        label: 'WAM',
+        href: '/products/wam',
+        positioning: 'Agent Framework & Orchestration',
+      },
+      {
+        id: 'chord-ecosystem',
+        label: 'CHORD Ecosystem',
+        href: '/products/ecosystem',
+        positioning: 'Product ecosystem and technical architecture',
+      },
+    ],
+  },
+  {
+    id: 'developers',
+    label: 'Developers',
+    href: '/developers',
+    exploreHeading: 'Explore Developers',
+    contextHeading: 'Build with CHORD',
+    matchPaths: ['/developers'],
+    items: [
+      {
+        id: 'documentation',
+        label: 'Documentation',
+        href: '/developers/docs',
+        positioning: 'Technical documentation',
+      },
+      {
+        id: 'api-reference',
+        label: 'API Reference',
+        href: '/developers/api',
+        positioning: 'API interface specifications',
+      },
+      {
+        id: 'github',
+        label: 'GitHub',
+        href: '/developers/open-source',
+        positioning: 'Open-source projects',
+      },
+      {
+        id: 'quickstart',
+        label: 'Quickstart',
+        href: '/developers/quickstart',
+        positioning: 'Integration and onboarding guides',
+      },
+      {
+        id: 'community',
+        label: 'Community',
+        href: '/developers/community',
+        positioning: 'Developer community',
+      },
+    ],
+  },
+  {
+    id: 'enterprise',
+    label: 'Enterprise',
+    href: '/enterprise',
+    exploreHeading: 'Explore Enterprise',
+    contextHeading: 'Deployment & Partnerships',
+    matchPaths: ['/enterprise'],
+    items: [
+      {
+        id: 'solutions',
+        label: 'Solutions',
+        href: '/enterprise/solutions',
+        positioning: 'Enterprise AI solutions',
+      },
+      {
+        id: 'agent-infrastructure',
+        label: 'Agent Infrastructure',
+        href: '/enterprise/infrastructure',
+        positioning: 'Enterprise agent infrastructure',
+      },
+      {
+        id: 'custom-deployment',
+        label: 'Custom Deployment',
+        href: '/enterprise/deployment',
+        positioning: 'Private and custom deployment',
+      },
+      {
+        id: 'partners',
+        label: 'Partners',
+        href: '/enterprise/partners',
+        positioning: 'Strategic and technical partnerships',
+      },
+      {
+        id: 'contact-sales',
+        label: 'Contact Sales',
+        href: '/enterprise/contact',
+        positioning: 'Commercial inquiries',
+      },
+    ],
+  },
+  {
+    id: 'company',
+    label: 'Company',
+    href: '/company',
+    exploreHeading: 'Explore Company',
+    contextHeading: 'Organization',
+    matchPaths: ['/company'],
+    items: [
+      {
+        id: 'about',
+        label: 'About',
+        href: '/company/about',
+        positioning: 'Company overview',
+      },
+      {
+        id: 'mission-vision',
+        label: 'Mission & Vision',
+        href: '/company/mission',
+        positioning: 'Long-term goals and philosophy',
+      },
+      {
+        id: 'news',
+        label: 'News',
+        href: '/company/news',
+        positioning: 'Company and product updates',
+      },
+      {
+        id: 'careers',
+        label: 'Careers',
+        href: '/company/careers',
+        positioning: 'Join the team',
+      },
+      {
+        id: 'contact',
+        label: 'Contact',
+        href: '/company/contact',
+        positioning: 'Get in touch',
+      },
+    ],
+  },
+] as const;
+
 export const MAIN_NAV_ITEMS: readonly NavItem[] = [
   {
     id: 'research',
     label: 'Research',
     href: '/research',
-    description: 'Research directions, foundational questions, projects, and explorations.',
+    description: 'Research overview, core technical areas, technical reports, and safety.',
     intensity: 'moderate',
     zone: 'middle',
   },
@@ -31,31 +292,31 @@ export const MAIN_NAV_ITEMS: readonly NavItem[] = [
     id: 'products',
     label: 'Products',
     href: '/products',
-    description: 'Systems, capabilities, design principles, and product experiences.',
+    description: 'Thylas, GSC, WAM, and the broader CHORD Ecosystem.',
     intensity: 'low-to-moderate',
     zone: 'middle',
   },
   {
-    id: 'organization',
-    label: 'Organization',
-    href: '/organization',
-    description: 'Multi-threaded, interconnected organizational philosophy and structure.',
-    intensity: 'moderate',
-    zone: 'middle',
-  },
-  {
-    id: 'about',
-    label: 'About',
-    href: '/about',
-    description: 'Vision, foundational principles, long-term ambitions, and story.',
+    id: 'developers',
+    label: 'Developers',
+    href: '/developers',
+    description: 'Documentation, API reference, open-source work, quickstart, and community.',
     intensity: 'low-to-moderate',
     zone: 'middle',
   },
   {
-    id: 'collaborate',
-    label: 'Collaborate',
-    href: '/collaborate',
-    description: 'Entry point for researchers, engineers, independent groups, and institutions.',
+    id: 'enterprise',
+    label: 'Enterprise',
+    href: '/enterprise',
+    description: 'Enterprise AI solutions, agent infrastructure, custom deployment, and partners.',
+    intensity: 'low-to-moderate',
+    zone: 'middle',
+  },
+  {
+    id: 'company',
+    label: 'Company',
+    href: '/company',
+    description: 'About CHORD AI, mission and vision, news, careers, and contact.',
     intensity: 'low',
     zone: 'right',
   },
@@ -188,6 +449,182 @@ export function isRouteActive(currentPathname: string, targetHref: string): bool
   return current === target || current.startsWith(`${target}/`);
 }
 
+export function isExactRouteActive(
+  currentPathname: string,
+  targetHref: string
+): boolean {
+  return normalizePathname(currentPathname) === normalizePathname(targetHref);
+}
+
+export function isTopbarSectionActive(
+  currentPathname: string,
+  section: TopbarSection
+): boolean {
+  return section.matchPaths.some((path) => isRouteActive(currentPathname, path));
+}
+
+export function getTopbarSectionById(
+  sectionId: TopbarSectionId
+): TopbarSection {
+  return TOPBAR_SECTIONS.find((section) => section.id === sectionId)!;
+}
+
+export function getTopbarSectionByPathname(
+  pathname: string
+): TopbarSection | undefined {
+  return TOPBAR_SECTIONS.find((section) =>
+    isTopbarSectionActive(pathname, section)
+  );
+}
+
 export function getNavItemByPathname(pathname: string): NavItem | undefined {
-  return MAIN_NAV_ITEMS.find((item) => isRouteActive(pathname, item.href));
+  const section = getTopbarSectionByPathname(pathname);
+  if (!section) return undefined;
+  return MAIN_NAV_ITEMS.find((item) => item.id === section.id);
+}
+
+/**
+ * Resolves the editorial breadcrumb trail for any canonical section or nested sub-route.
+ */
+export function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
+  const normalized = normalizePathname(pathname);
+  const section = getTopbarSectionByPathname(normalized);
+  if (!section) {
+    return [{ label: 'Home', href: '/', isCurrent: normalized === '/' }];
+  }
+
+  const crumbs: BreadcrumbItem[] = [
+    { label: 'Home', href: '/', isCurrent: false },
+  ];
+
+  const matchedSub = section.items.find(
+    (item) => normalizePathname(item.href) === normalized
+  );
+
+  if (normalized === normalizePathname(section.href)) {
+    crumbs.push({
+      label: section.label,
+      href: section.href,
+      isCurrent: true,
+    });
+    return crumbs;
+  }
+
+  crumbs.push({
+    label: section.label,
+    href: section.href,
+    isCurrent: false,
+  });
+
+  if (matchedSub) {
+    crumbs.push({
+      label: matchedSub.label,
+      href: matchedSub.href,
+      isCurrent: true,
+    });
+  }
+
+  return crumbs;
+}
+
+/**
+ * Generates the horizontal sibling sub-navigation rail for a given top-level section.
+ * Uses exact matching so the section root never falsely highlights while viewing a nested slug.
+ */
+export function resolveSectionSubNav(
+  sectionId: TopbarSectionId,
+  currentPathname: string
+): SectionSubNavItem[] {
+  const section = getTopbarSectionById(sectionId);
+  const normalized = normalizePathname(currentPathname);
+  const hasRootItem = section.items.some(
+    (item) => normalizePathname(item.href) === normalizePathname(section.href)
+  );
+
+  const items: SectionSubNavItem[] = [];
+
+  if (!hasRootItem) {
+    items.push({
+      id: `${section.id}-overview`,
+      label: 'Overview',
+      href: section.href,
+      isActive: normalized === normalizePathname(section.href),
+    });
+  }
+
+  for (const item of section.items) {
+    items.push({
+      id: item.id,
+      label: item.label,
+      href: item.href,
+      isActive: normalized === normalizePathname(item.href),
+    });
+  }
+
+  return items;
+}
+
+/**
+ * Computes previous and next sibling pages within a top-level section for sequential reading.
+ */
+export function resolveAdjacentPages(
+  sectionId: TopbarSectionId,
+  currentPathname: string
+): { prev: TopbarSubItem | null; next: TopbarSubItem | null } {
+  const section = getTopbarSectionById(sectionId);
+  const normalized = normalizePathname(currentPathname);
+  const idx = section.items.findIndex(
+    (item) => normalizePathname(item.href) === normalized
+  );
+
+  if (idx === -1) {
+    return { prev: null, next: null };
+  }
+
+  return {
+    prev: idx > 0 ? section.items[idx - 1] : null,
+    next: idx < section.items.length - 1 ? section.items[idx + 1] : null,
+  };
+}
+
+const ALL_DIRECTORY_RESULTS: readonly DirectorySearchResult[] = [
+  ...TOPBAR_SECTIONS.flatMap((section) =>
+    section.items.map((item) => ({
+      id: item.id,
+      sectionLabel: section.label,
+      label: item.label,
+      href: item.href,
+      positioning: item.positioning,
+      external: item.external,
+    }))
+  ),
+  {
+    id: 'enter-narrative',
+    sectionLabel: 'Narrative',
+    label: 'Enter the Narrative',
+    href: NARRATIVE_ROUTE,
+    positioning: 'Twelve-scene interactive 3D brand onboarding experience',
+  },
+];
+
+export function searchSiteDirectory(rawQuery: string): DirectorySearchResult[] {
+  const query = rawQuery.trim().toLowerCase();
+  if (!query) {
+    return [
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'research-overview')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'thylas')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'gsc')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'wam')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'documentation')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'solutions')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'enter-narrative')!,
+    ];
+  }
+
+  const tokens = query.split(/\s+/).filter(Boolean);
+  return ALL_DIRECTORY_RESULTS.filter((entry) => {
+    const haystack =
+      `${entry.sectionLabel} ${entry.label} ${entry.positioning} ${entry.href.replace(/[/-]/g, ' ')}`.toLowerCase();
+    return tokens.every((token) => haystack.includes(token));
+  });
 }

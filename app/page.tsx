@@ -1,14 +1,17 @@
-import { Suspense } from 'react';
-import { IntroLayout } from '@/components/intro/IntroLayout';
+import { GlobalTopbar } from '@/components/layout/GlobalTopbar';
+import { Footer } from '@/components/layout/Footer';
+import { HomeHeroMosaic } from '@/components/home/HomeHeroMosaic';
+import { HomeEditorialSections } from '@/components/home/HomeEditorialSections';
 
-export default function IntroPage() {
+export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-dvh bg-intro-obsidian text-intro-ivory" />
-      }
-    >
-      <IntroLayout />
-    </Suspense>
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+      <GlobalTopbar variant="overlay" />
+      <main id="main-content" className="flex-1">
+        <HomeHeroMosaic />
+        <HomeEditorialSections />
+      </main>
+      <Footer />
+    </div>
   );
 }

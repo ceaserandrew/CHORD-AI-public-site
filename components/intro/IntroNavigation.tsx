@@ -59,7 +59,7 @@ export function IntroNavigation({
 
         <div className="pointer-events-auto flex items-center gap-5">
           <Link
-            href="/research"
+            href="/"
             className={cn(
               'text-sm font-medium whitespace-nowrap transition-colors duration-200',
               isDarkSurface
@@ -67,7 +67,7 @@ export function IntroNavigation({
                 : 'text-ink/85 hover:text-ink'
             )}
           >
-            Skip Intro
+            Back to Home
           </Link>
 
           <button
