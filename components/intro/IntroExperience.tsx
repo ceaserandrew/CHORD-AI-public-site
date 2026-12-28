@@ -1,13 +1,8 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { motion } from 'motion/react';
 import { INTRO_ACTS_CONFIG, MAX_INTRO_PROGRESS } from '@/lib/intro/actsConfig';
 import {
   IntroAudioEngine,
@@ -22,46 +17,14 @@ import {
   mapScrollToProgress,
   shouldTriggerVoiceDwell,
 } from '@/lib/intro/scrollMath';
-import {
-  getPerformanceProfile,
-  type DevicePerformanceProfile,
-} from '@/lib/intro/softwareGl';
 import { IntroAudioControls } from './IntroAudioControls';
 import { IntroNavigation } from './IntroNavigation';
-import type { SharedIntroFrameRef } from './IntroShaderLayer';
 import { IntroSloganStage } from './IntroSloganStage';
-import { IntroThreeStage } from './IntroThreeStage';
+import { useSharedNarrativeStage } from './SharedNarrativeStageProvider';
 
 interface CoarseStageState {
   nearestAct: number;
   uiTone: 'light' | 'dark';
-}
-
-const SERVER_PROFILE: DevicePerformanceProfile = {
-  isSoftwareGl: true,
-  isMobile: false,
-  reducedMotion: false,
-  dpr: 1,
-  particleScale: 0.65,
-};
-
-let cachedClientProfile: DevicePerformanceProfile | null = null;
-function subscribeProfile(onStoreChange: () => void) {
-  const onResize = () => {
-    cachedClientProfile = getPerformanceProfile();
-    onStoreChange();
-  };
-  window.addEventListener('resize', onResize);
-  return () => window.removeEventListener('resize', onResize);
-}
-function getClientProfileSnapshot(): DevicePerformanceProfile {
-  if (!cachedClientProfile) {
-    cachedClientProfile = getPerformanceProfile();
-  }
-  return cachedClientProfile;
-}
-function getServerProfileSnapshot(): DevicePerformanceProfile {
-  return SERVER_PROFILE;
 }
 
 const INITIAL_THEME = interpolateActTheme(0);
@@ -69,14 +32,11 @@ const INITIAL_THEME = interpolateActTheme(0);
 export function IntroExperience() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { profile, frameRef, transitionPhase, navigateSeamlessly } =
+    useSharedNarrativeStage();
+
   const trackRef = useRef<HTMLDivElement | null>(null);
   const sloganContentRef = useRef<HTMLDivElement | null>(null);
-
-  const profile = useSyncExternalStore(
-    subscribeProfile,
-    getClientProfileSnapshot,
-    getServerProfileSnapshot
-  );
 
   const [stage, setStage] = useState<CoarseStageState>({
     nearestAct: INITIAL_THEME.nearestAct,
@@ -85,17 +45,6 @@ export function IntroExperience() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<VoiceEngineStatus>('off');
 
-  const frameRef = useRef<SharedIntroFrameRef>({
-    progress: 0,
-    velocity: 0,
-    pointerX: 720,
-    pointerY: 450,
-    pointerActive: false,
-    voiceEnergy: 0,
-    stutterOffset: 0,
-    stutterDesaturate: 0,
-  });
-
   const audioRef = useRef<IntroAudioEngine | null>(null);
   const voiceEnabledRef = useRef(false);
   const lastSpokenActRef = useRef<number | null>(null);
@@ -103,6 +52,8 @@ export function IntroExperience() {
   const dwellMsRef = useRef<number>(0);
   const coarseStageRef = useRef<CoarseStageState>(stage);
   const hasInitializedDomRef = useRef(false);
+
+  const isExitingToHome = transitionPhase === 'exiting-to-home';
 
   useEffect(() => {
     if (searchParams.get('autostart') === '1') {
@@ -158,7 +109,7 @@ export function IntroExperience() {
       lastSpokenActRef.current = currentAct;
       void engine.speakAct(currentAct);
     }
-  }, []);
+  }, [frameRef]);
 
   const handleReplayActVoice = useCallback(() => {
     const engine = audioRef.current;
@@ -166,21 +117,19 @@ export function IntroExperience() {
     const currentAct = Math.round(frameRef.current.progress);
     lastSpokenActRef.current = currentAct;
     void engine.speakAct(currentAct);
-  }, []);
+  }, [frameRef]);
+
+  const handleBackToHome = useCallback(
+    (event: React.MouseEvent<HTMLAnchorElement>) => {
+      audioRef.current?.disable();
+      navigateSeamlessly('/', event);
+    },
+    [navigateSeamlessly]
+  );
 
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
-
-    const onPointerMove = (event: PointerEvent) => {
-      frameRef.current.pointerX = event.clientX;
-      frameRef.current.pointerY = event.clientY;
-      frameRef.current.pointerActive = true;
-    };
-
-    const onPointerLeave = () => {
-      frameRef.current.pointerActive = false;
-    };
 
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -198,8 +147,6 @@ export function IntroExperience() {
       }
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('keydown', onKeyDown);
 
     const tick = (now: number) => {
@@ -246,7 +193,6 @@ export function IntroExperience() {
         }
       }
 
-      // Evaluate voiceover dwell gate
       if (theme.nearestAct !== dwellActRef.current) {
         dwellActRef.current = theme.nearestAct;
         dwellMsRef.current = 0;
@@ -285,11 +231,9 @@ export function IntroExperience() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [getMaxScrollableHeight, profile.reducedMotion, scrollToAct]);
+  }, [frameRef, getMaxScrollableHeight, profile.reducedMotion, scrollToAct]);
 
   const currentAct = INTRO_ACTS_CONFIG[stage.nearestAct] ?? INTRO_ACTS_CONFIG[0];
 
@@ -303,37 +247,41 @@ export function IntroExperience() {
       className="relative w-full bg-[#FAF9F6]"
       style={{ height: '2100vh' }}
     >
-      {/* Unified Real Three.js 3D World (z-10): Sunlit PBR Mosaic, 3D Wildflowers in Front of Text, Ferns, Spirals, Hexagonal Columns */}
-      <IntroThreeStage frameRef={frameRef} profile={profile} />
+      <motion.div
+        initial={profile.reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: isExitingToHome ? 0 : 1 }}
+        transition={{
+          duration: profile.reducedMotion ? 0 : isExitingToHome ? 0.16 : 0.3,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+      >
+        <IntroSloganStage
+          act={currentAct}
+          contentDivRef={sloganContentRef}
+          tone={stage.uiTone}
+          reducedMotion={profile.reducedMotion}
+          voiceEnabled={voiceEnabled}
+          onEnableVoice={handleToggleVoice}
+          onScrollToNext={() => scrollToAct(1)}
+        />
 
-      {/* Semantic HTML Layer (z-20): Accessible <h1>, Hover Bio Briefs, Act 01 CTAs, and Act 12 Editorial Portal */}
-      <IntroSloganStage
-        act={currentAct}
-        contentDivRef={sloganContentRef}
-        tone={stage.uiTone}
-        reducedMotion={profile.reducedMotion}
-        voiceEnabled={voiceEnabled}
-        onEnableVoice={handleToggleVoice}
-        onScrollToNext={() => scrollToAct(1)}
-      />
+        <IntroNavigation
+          activeActIndex={stage.nearestAct}
+          onSelectAct={scrollToAct}
+          onBackToHome={handleBackToHome}
+          tone={stage.uiTone}
+        />
 
-      {/* Discreet 4-Corner Navigation + 12-Act Vertical Chapter Ruler (z-30) */}
-      <IntroNavigation
-        activeActIndex={stage.nearestAct}
-        onSelectAct={scrollToAct}
-        tone={stage.uiTone}
-      />
-
-      {/* Bottom-Right Voiceover Narration & Act Counter (z-30) */}
-      <IntroAudioControls
-        voiceEnabled={voiceEnabled}
-        voiceStatus={voiceStatus}
-        tone={stage.uiTone}
-        actCode={currentAct.code}
-        actTitle={currentAct.title}
-        onToggleVoice={handleToggleVoice}
-        onReplayActVoice={handleReplayActVoice}
-      />
+        <IntroAudioControls
+          voiceEnabled={voiceEnabled}
+          voiceStatus={voiceStatus}
+          tone={stage.uiTone}
+          actCode={currentAct.code}
+          actTitle={currentAct.title}
+          onToggleVoice={handleToggleVoice}
+          onReplayActVoice={handleReplayActVoice}
+        />
+      </motion.div>
     </div>
   );
 }

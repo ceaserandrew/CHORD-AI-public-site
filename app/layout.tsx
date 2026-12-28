@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { fontVariableClasses } from '@/lib/fonts';
+import { SharedNarrativeStageProvider } from '@/components/intro/SharedNarrativeStageProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={fontVariableClasses}>
       <body suppressHydrationWarning className="font-sans antialiased selection:bg-[#1f3a52]/15 selection:text-[#161513]">
-        {children}
+        <SharedNarrativeStageProvider>{children}</SharedNarrativeStageProvider>
       </body>
     </html>
   );

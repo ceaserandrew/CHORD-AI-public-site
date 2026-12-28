@@ -56,7 +56,11 @@ export function Footer({ surface = 'canvas' }: FooterProps) {
       : 'text-ink-muted';
 
   return (
-    <footer data-testid="unified-footer" data-surface={surface} className={shellClass}>
+    <footer
+      data-testid="unified-footer"
+      data-surface={surface}
+      className={cn('relative z-20', shellClass)}
+    >
       <PageContainer
         width={isDark || isWhite ? 'wide' : 'default'}
         className="pb-12 pt-16 sm:pb-14 sm:pt-20 lg:pt-24"

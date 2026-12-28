@@ -11,12 +11,14 @@ import { ChordWordmark } from '@/components/brand/ChordWordmark';
 interface IntroNavigationProps {
   activeActIndex: number;
   onSelectAct: (index: number) => void;
+  onBackToHome?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   tone?: 'light' | 'dark';
 }
 
 export function IntroNavigation({
   activeActIndex,
   onSelectAct,
+  onBackToHome,
   tone = 'dark',
 }: IntroNavigationProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,12 +56,18 @@ export function IntroNavigation({
         )}
       >
         <div className="pointer-events-auto">
-          <ChordWordmark href="/" tone={isDarkSurface ? 'light' : 'dark'} />
+          <ChordWordmark
+            href="/"
+            onClick={onBackToHome}
+            tone={isDarkSurface ? 'light' : 'dark'}
+          />
         </div>
 
         <div className="pointer-events-auto flex items-center gap-5">
           <Link
             href="/"
+            onClick={onBackToHome}
+            data-testid="intro-back-to-home"
             className={cn(
               'text-sm font-medium whitespace-nowrap transition-colors duration-200',
               isDarkSurface
@@ -169,7 +177,14 @@ export function IntroNavigation({
             className="fixed inset-0 z-50 flex flex-col justify-between bg-intro-obsidian px-6 py-6 text-intro-ivory sm:px-10 sm:py-8"
           >
             <div className="flex items-center justify-between">
-              <ChordWordmark href="/" tone="light" />
+              <ChordWordmark
+                href="/"
+                onClick={(event) => {
+                  setMenuOpen(false);
+                  onBackToHome?.(event);
+                }}
+                tone="light"
+              />
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}

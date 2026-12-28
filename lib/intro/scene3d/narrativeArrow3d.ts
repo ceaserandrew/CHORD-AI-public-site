@@ -129,7 +129,13 @@ function createArrowExtrudeGeometry(
 export interface NarrativeArrow3DHandle {
   root: THREE.Group;
   hitProxy: THREE.Mesh;
-  update: (time: number, dt: number, targetHover: number, reducedMotion: boolean) => void;
+  update: (
+    time: number,
+    dt: number,
+    targetHover: number,
+    reducedMotion: boolean,
+    visibility?: number
+  ) => void;
   setResponsiveScale: (scale: number) => void;
   dispose: () => void;
 }
@@ -254,25 +260,43 @@ export function buildNarrativeArrow3D(params: {
     time: number,
     dt: number,
     targetHover: number,
-    reducedMotion: boolean
+    reducedMotion: boolean,
+    visibility = 1
   ) => {
+    const v = Math.max(0, Math.min(1, visibility));
+    if (v <= 0.012) {
+      root.visible = false;
+      hoverState = 0;
+      return;
+    }
+
+    root.visible = true;
+    const eased = 1 - Math.pow(1 - v, 3);
     const k = computeArrowHoverKinematics({
       currentHover: hoverState,
-      targetHover,
+      targetHover: v > 0.5 ? targetHover : 0,
       time,
       dt,
       reducedMotion,
     });
     hoverState = k.hover;
 
-    sculpture.position.set(k.offsetX, k.offsetY, k.offsetZ);
-    sculpture.rotation.set(k.rotX, k.rotY, k.rotZ);
-    sculpture.scale.setScalar(k.scale * responsiveScale);
-    primaryMat.emissiveIntensity = k.emissiveIntensity;
+    const exitProgress = 1 - eased;
+    const scaleFactor = Math.max(0.001, eased * k.scale * responsiveScale);
 
-    // Subtle shadow breathing tied inversely to hover lift
-    shadowMesh.scale.setScalar((1 - k.hover * 0.08) * responsiveScale);
-    shadowMat.opacity = 0.65 - k.hover * 0.14;
+    sculpture.position.set(
+      k.offsetX + exitProgress * 0.72,
+      k.offsetY - exitProgress * 0.14,
+      k.offsetZ + exitProgress * 0.45
+    );
+    sculpture.rotation.set(k.rotX, k.rotY + exitProgress * 0.18, k.rotZ);
+    sculpture.scale.setScalar(scaleFactor);
+    primaryMat.emissiveIntensity = k.emissiveIntensity * eased;
+
+    shadowMesh.scale.setScalar(
+      Math.max(0.001, (1 - k.hover * 0.08) * responsiveScale * eased)
+    );
+    shadowMat.opacity = (0.65 - k.hover * 0.14) * eased;
   };
 
   const setResponsiveScale = (scale: number) => {

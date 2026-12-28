@@ -60,7 +60,7 @@ export function HomeEditorialSections() {
   return (
     <div
       id="overview"
-      className="bg-white font-sans text-[#0D0D0D] pb-20 pt-14 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24"
+      className="relative z-20 bg-white font-sans text-[#0D0D0D] pb-20 pt-14 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24"
     >
       <PageContainer width="wide" className="space-y-20 sm:space-y-24 lg:space-y-28">
         {/* Band 1: Asymmetric Featured Split (8 cols left + 4 cols right) */}

@@ -12,6 +12,8 @@ export interface SharedIntroFrameRef {
   voiceEnergy: number;
   stutterOffset: number;
   stutterDesaturate: number;
+  transitionImpulseZ?: number;
+  snapCameraNextFrame?: boolean;
 }
 
 interface IntroShaderLayerProps {

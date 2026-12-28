@@ -16,6 +16,12 @@ import {
 } from '@/lib/intro/scene3d/narrativeArrow3d';
 import { createCeramicBumpTexture } from '@/lib/intro/scene3d/proceduralTextures';
 import type { DevicePerformanceProfile } from '@/lib/intro/softwareGl';
+import {
+  decayTransitionImpulse,
+  stepArrowVisibility,
+  type SeamlessTransitionPhase,
+  type SharedStageMode,
+} from '@/lib/intro/transitionState';
 import type { SharedIntroFrameRef } from './IntroShaderLayer';
 
 interface IntroThreeStageProps {
@@ -23,9 +29,13 @@ interface IntroThreeStageProps {
   profile: DevicePerformanceProfile;
   positioned?: 'fixed' | 'absolute';
   active?: boolean;
+  activeRefOverride?: React.RefObject<boolean>;
   showNarrativeArrow?: boolean;
   narrativeArrowHoveredRef?: React.RefObject<boolean>;
   narrativeArrowOverlayRef?: React.RefObject<HTMLDivElement | null>;
+  stageWrapperRef?: React.RefObject<HTMLDivElement | null>;
+  stageMode?: SharedStageMode;
+  transitionPhase?: SeamlessTransitionPhase;
 }
 
 const _skyColor = new THREE.Color();
@@ -34,6 +44,8 @@ const _currentCamPos = new THREE.Vector3(0, 0.55, 14.5);
 const _targetLookAt = new THREE.Vector3();
 const _currentLookAt = new THREE.Vector3(0, 0.25, -1.5);
 const _arrowProjVec = new THREE.Vector3();
+
+let nextStageInstanceCounter = 0;
 
 function resolveSerifFontFamily(): string {
   if (typeof window === 'undefined') {
@@ -53,13 +65,19 @@ export function IntroThreeStage({
   profile,
   positioned = 'fixed',
   active = true,
+  activeRefOverride,
   showNarrativeArrow = false,
   narrativeArrowHoveredRef,
   narrativeArrowOverlayRef,
+  stageWrapperRef,
+  stageMode = 'narrative',
+  transitionPhase = 'idle',
 }: IntroThreeStageProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef(profile);
   const activeRef = useRef(active);
+  const activeRefOverrideRef = useRef(activeRefOverride);
+  const showNarrativeArrowRef = useRef(showNarrativeArrow);
   const arrowHoveredPropRef = useRef(narrativeArrowHoveredRef);
   const arrowOverlayPropRef = useRef(narrativeArrowOverlayRef);
 
@@ -70,6 +88,14 @@ export function IntroThreeStage({
   useEffect(() => {
     activeRef.current = active;
   }, [active]);
+
+  useEffect(() => {
+    activeRefOverrideRef.current = activeRefOverride;
+  }, [activeRefOverride]);
+
+  useEffect(() => {
+    showNarrativeArrowRef.current = showNarrativeArrow;
+  }, [showNarrativeArrow]);
 
   useEffect(() => {
     arrowHoveredPropRef.current = narrativeArrowHoveredRef;
@@ -106,13 +132,16 @@ export function IntroThreeStage({
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.display = 'block';
+    nextStageInstanceCounter += 1;
+    const instanceId = String(nextStageInstanceCounter);
+    mount.dataset.stageInstanceId = instanceId;
+    canvas.dataset.stageInstanceId = instanceId;
     mount.appendChild(canvas);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#FAF6EE');
     scene.fog = new THREE.Fog('#FAF6EE', 19, 32);
 
-    // Mandatory studio environment map for realistic glossy clearcoat ceramic & crystal reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envTarget.texture;
@@ -123,7 +152,6 @@ export function IntroThreeStage({
     camera.position.set(0, 0.55, 14.5);
     camera.lookAt(0, 0.25, -1.5);
 
-    // Warm/Cool 3-point sunlit daylight lighting rig (follows camera along Z corridor)
     const hemiLight = new THREE.HemisphereLight(0xf2fbff, 0xe8d0a8, 0.85);
     scene.add(hemiLight);
 
@@ -160,16 +188,15 @@ export function IntroThreeStage({
       initialFontFamily: initialFont,
     });
 
-    // Optional sculpted 3D crimson ceramic entry arrow embedded inside Act 01 (homepage hero only)
     let arrowBump: THREE.CanvasTexture | null = null;
     let narrativeArrow: NarrativeArrow3DHandle | null = null;
-    if (showNarrativeArrow && world.zones[0]) {
+    if (world.zones[0]) {
       arrowBump = createCeramicBumpTexture(maxAniso);
       narrativeArrow = buildNarrativeArrow3D({ ceramicBump: arrowBump });
+      narrativeArrow.root.visible = showNarrativeArrowRef.current;
       world.zones[0].group.add(narrativeArrow.root);
     }
 
-    // Redraw 3D Anthropic Serif slogan textures cleanly once web fonts finish loading
     let disposed = false;
     if (document.fonts && document.fonts.ready) {
       void document.fonts.ready.then(() => {
@@ -189,11 +216,9 @@ export function IntroThreeStage({
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
       camera.aspect = w / h;
-      // Widen vertical FOV slightly on narrow portrait viewports so full 3D composition breathes cleanly
       camera.fov = w < 640 ? 60 : w < 1024 ? 50 : 44;
       camera.updateProjectionMatrix();
 
-      // Fit world-space 3D slogan planes safely inside horizontal frustum on narrow portrait screens
       const frustumWidth =
         2 * 14.5 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.aspect;
       const sloganScale = Math.min(1, Math.max(0.45, (frustumWidth * 0.92) / 11.4));
@@ -220,8 +245,8 @@ export function IntroThreeStage({
     let lastNow = performance.now();
     const startNow = lastNow;
     let initializedCamera = false;
+    let arrowVisibility = showNarrativeArrowRef.current ? 1 : 0;
 
-    // Software-WebGL fence-sync breather per threejs skill Rule 2.3
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -254,7 +279,12 @@ export function IntroThreeStage({
 
     function tick() {
       if (disposed) return;
-      if (document.hidden || !activeRef.current) {
+      const isStageActive =
+        activeRefOverrideRef.current !== undefined
+          ? activeRefOverrideRef.current.current
+          : activeRef.current;
+
+      if (document.hidden || !isStageActive) {
         isTimeout = true;
         frameId = window.setTimeout(tick, 180);
         return;
@@ -275,6 +305,14 @@ export function IntroThreeStage({
         Math.min(MAX_INTRO_PROGRESS, f.progress + f.stutterOffset)
       );
 
+      const currentImpulseZ = f.transitionImpulseZ ?? 0;
+      const nextImpulseZ = decayTransitionImpulse({
+        current: currentImpulseZ,
+        dt,
+        reducedMotion: profileRef.current.reducedMotion,
+      });
+      f.transitionImpulseZ = nextImpulseZ;
+
       const rig = computeCameraRig({
         progress: effProgress,
         pointerNormX,
@@ -283,10 +321,24 @@ export function IntroThreeStage({
         reducedMotion: profileRef.current.reducedMotion,
       });
 
-      _targetCamPos.set(rig.cameraPos[0], rig.cameraPos[1], rig.cameraPos[2]);
+      _targetCamPos.set(
+        rig.cameraPos[0],
+        rig.cameraPos[1],
+        rig.cameraPos[2] + nextImpulseZ
+      );
       _targetLookAt.set(rig.lookAt[0], rig.lookAt[1], rig.lookAt[2]);
 
-      if (!initializedCamera || profileRef.current.reducedMotion || isSoftwareGl) {
+      const shouldSnap = Boolean(f.snapCameraNextFrame);
+      if (shouldSnap) {
+        f.snapCameraNextFrame = false;
+      }
+
+      if (
+        !initializedCamera ||
+        shouldSnap ||
+        profileRef.current.reducedMotion ||
+        isSoftwareGl
+      ) {
         _currentCamPos.copy(_targetCamPos);
         _currentLookAt.copy(_targetLookAt);
         initializedCamera = true;
@@ -299,7 +351,6 @@ export function IntroThreeStage({
       camera.position.copy(_currentCamPos);
       camera.lookAt(_currentLookAt);
 
-      // Keep sunlit directional key/rim lights anchored to the active corridor slice
       keyLight.position.set(
         _currentCamPos.x + 10,
         _currentCamPos.y + 13,
@@ -313,7 +364,6 @@ export function IntroThreeStage({
       );
       rimLight.target.position.set(0, 0, rig.focalZ);
 
-      // Update bright sunlit sky & matching fog color seamlessly
       _skyColor.setRGB(
         rig.skyRgb[0] / 255,
         rig.skyRgb[1] / 255,
@@ -326,19 +376,17 @@ export function IntroThreeStage({
         scene.fog.far = rig.fogFar;
       }
 
-      // Cull distant zones & smoothly fade each act's world-space 3D Anthropic Serif slogan
       for (let i = 0; i < world.zones.length; i++) {
         const z = world.zones[i];
-        const active = isZoneVisibleForCamera(z.worldZ, camera.position.z);
-        z.group.visible = active;
-        if (active && z.sloganMesh && z.sloganMaterial) {
+        const zoneActive = isZoneVisibleForCamera(z.worldZ, camera.position.z);
+        z.group.visible = zoneActive;
+        if (zoneActive && z.sloganMesh && z.sloganMaterial) {
           const op = computeWorldSloganOpacity(z.actIndex, effProgress);
           z.sloganMesh.visible = op > 0.01;
           z.sloganMaterial.opacity = op;
         }
       }
 
-      // Animate organic 3D wind sway, floating mosaic tiles, spiral rotation, and water ripples
       if (!profileRef.current.reducedMotion) {
         for (let i = 0; i < world.animated.length; i++) {
           world.animated[i].update(elapsed, f.voiceEnergy, effProgress);
@@ -346,27 +394,44 @@ export function IntroThreeStage({
         world.pollenPoints.position.y = Math.sin(elapsed * 0.45) * 0.25;
       }
 
-      // Update in-scene 3D narrative arrow kinematics & project its screen anchor with zero React re-renders
       if (narrativeArrow) {
+        const targetArrowVis =
+          showNarrativeArrowRef.current && effProgress < 0.35 ? 1 : 0;
+        arrowVisibility = stepArrowVisibility({
+          current: arrowVisibility,
+          target: targetArrowVis,
+          dt,
+          reducedMotion: profileRef.current.reducedMotion || isSoftwareGl,
+        });
+
         const targetHover = arrowHoveredPropRef.current?.current ? 1 : 0;
-        narrativeArrow.update(elapsed, dt, targetHover, profileRef.current.reducedMotion);
+        narrativeArrow.update(
+          elapsed,
+          dt,
+          targetHover,
+          profileRef.current.reducedMotion,
+          arrowVisibility
+        );
 
         const overlayEl = arrowOverlayPropRef.current?.current;
         if (overlayEl) {
-          narrativeArrow.root.updateWorldMatrix(true, false);
-          narrativeArrow.root.getWorldPosition(_arrowProjVec);
-          camera.updateMatrixWorld();
-          _arrowProjVec.project(camera);
-          const rectW = mount?.clientWidth || vw;
-          const rectH = mount?.clientHeight || vh;
-          const sx = (_arrowProjVec.x * 0.5 + 0.5) * rectW;
-          const sy = (-_arrowProjVec.y * 0.5 + 0.5) * rectH;
-          overlayEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          overlayEl.style.opacity = '1';
+          if (arrowVisibility > 0.02) {
+            narrativeArrow.root.updateWorldMatrix(true, false);
+            narrativeArrow.root.getWorldPosition(_arrowProjVec);
+            camera.updateMatrixWorld();
+            _arrowProjVec.project(camera);
+            const rectW = mount?.clientWidth || vw;
+            const rectH = mount?.clientHeight || vh;
+            const sx = (_arrowProjVec.x * 0.5 + 0.5) * rectW;
+            const sy = (-_arrowProjVec.y * 0.5 + 0.5) * rectH;
+            overlayEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            overlayEl.style.opacity = arrowVisibility.toFixed(3);
+          } else {
+            overlayEl.style.opacity = '0';
+          }
         }
       }
 
-      // Fade 3D canvas cleanly away into pure #FAF9F6 during Act 12 Editorial Portal
       const portalFade = 1 - rig.portalClearAlpha;
       if (mount) {
         mount.style.opacity = portalFade.toFixed(3);
@@ -398,18 +463,26 @@ export function IntroThreeStage({
         mount.removeChild(canvas);
       }
     };
-  }, [frameRef, showNarrativeArrow]);
+  }, [frameRef]);
 
   return (
     <div
-      ref={mountRef}
-      data-testid="intro-3d-canvas"
+      ref={stageWrapperRef}
+      data-testid="intro-3d-stage-shell"
+      data-stage-mode={stageMode}
+      data-transition-phase={transitionPhase}
       aria-hidden="true"
       className={
         positioned === 'absolute'
           ? 'pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#FAF6EE]'
-          : 'pointer-events-none fixed inset-0 z-10 overflow-hidden bg-[#FAF6EE]'
+          : 'pointer-events-none fixed inset-0 z-10 overflow-hidden bg-[#FAF6EE] will-change-transform'
       }
-    />
+    >
+      <div
+        ref={mountRef}
+        data-testid="intro-3d-canvas"
+        className="h-full w-full"
+      />
+    </div>
   );
 }

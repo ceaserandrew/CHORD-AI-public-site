@@ -27,6 +27,7 @@ import {
 } from '@/lib/topbarState';
 import { cn } from '@/lib/utils';
 import { ChordWordmark } from '@/components/brand/ChordWordmark';
+import { useOptionalSharedNarrativeStage } from '@/components/intro/SharedNarrativeStageProvider';
 import { PageContainer } from './PageContainer';
 import { MobileNavigation } from './MobileNavigation';
 import { TopbarSearchModal } from './TopbarSearchModal';
@@ -53,6 +54,7 @@ export function GlobalTopbar({
   actionLink,
 }: GlobalTopbarProps) {
   const pathname = usePathname();
+  const sharedStage = useOptionalSharedNarrativeStage();
   const [state, dispatch] = useReducer(reduceTopbarState, INITIAL_TOPBAR_STATE);
   const [scrolled, setScrolled] = useState(false);
   const [pastNavyHero, setPastNavyHero] = useState(false);
@@ -196,6 +198,9 @@ export function GlobalTopbar({
   const isWide = variant === 'overlay' || isWhite || variant === 'navy' || variant === 'dark';
   const isOverlayHeroIdle =
     variant === 'overlay' && !scrolled && !isMegaOpen && !state.searchOpen;
+  const isExitingToNarrative =
+    variant === 'overlay' &&
+    sharedStage?.transitionPhase === 'exiting-to-narrative';
 
   return (
     <>
@@ -203,8 +208,11 @@ export function GlobalTopbar({
         onPointerEnter={handleBarAreaPointerEnter}
         onPointerLeave={handleBarAreaPointerLeave}
         className={cn(
-          'inset-x-0 top-0 z-50',
-          variant === 'overlay' ? 'fixed' : 'sticky'
+          'inset-x-0 top-0 z-50 transition-all duration-200 ease-out',
+          variant === 'overlay' ? 'fixed' : 'sticky',
+          isExitingToNarrative
+            ? 'pointer-events-none -translate-y-2 opacity-0'
+            : 'translate-y-0 opacity-100'
         )}
       >
         <header
@@ -525,7 +533,10 @@ export function GlobalTopbar({
                       >
                         <Link
                           href={NARRATIVE_ROUTE}
-                          onClick={handleLinkClick}
+                          onClick={(event) => {
+                            handleLinkClick();
+                            sharedStage?.navigateSeamlessly(NARRATIVE_ROUTE, event);
+                          }}
                           className={cn(
                             'group inline-flex items-center gap-2 text-sm font-medium transition-colors',
                             isDark

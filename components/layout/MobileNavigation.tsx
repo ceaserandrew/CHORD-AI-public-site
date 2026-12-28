@@ -13,6 +13,7 @@ import {
 } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { ChordWordmark } from '@/components/brand/ChordWordmark';
+import { useOptionalSharedNarrativeStage } from '@/components/intro/SharedNarrativeStageProvider';
 
 interface MobileNavigationProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ interface MobileNavigationProps {
 
 export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
   const pathname = usePathname();
+  const sharedStage = useOptionalSharedNarrativeStage();
   const [expandedId, setExpandedId] = useState<TopbarSection['id'] | null>(
     'research'
   );
@@ -133,7 +135,10 @@ export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
             <div className="mt-6 pt-2">
               <Link
                 href={NARRATIVE_ROUTE}
-                onClick={onClose}
+                onClick={(event) => {
+                  onClose();
+                  sharedStage?.navigateSeamlessly(NARRATIVE_ROUTE, event);
+                }}
                 className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
                 <span>Enter the Narrative</span>
