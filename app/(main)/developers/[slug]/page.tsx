@@ -8,7 +8,9 @@ interface PageProps {
 }
 
 export function generateStaticParams() {
-  return getSectionSlugs('developers').map((slug) => ({ slug }));
+  return getSectionSlugs('developers')
+    .filter((slug) => slug !== 'open-source')
+    .map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

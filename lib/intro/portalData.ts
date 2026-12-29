@@ -71,6 +71,15 @@ export const PORTAL_LIVE_DESTINATIONS: readonly PortalLiveDestination[] = [
       'Five founding roles across Remote and Chengdu under our founding equity-pool stage.',
     href: '/company/careers',
   },
+  {
+    id: 'github',
+    index: '06',
+    category: 'Open Source',
+    title: 'GitHub',
+    description:
+      'Live public index of CHORD-ai-org repositories across Thylas, GSC, reusable agent skills, and Rym.',
+    href: '/developers/open-source',
+  },
 ] as const;
 
 export const PORTAL_UPCOMING_SURFACES: readonly PortalUpcomingSurface[] = [

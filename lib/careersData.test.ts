@@ -94,47 +94,76 @@ test('isAllowedCareerRoleId and resolveCareerRoleTitle enforce role allowlist', 
   assert.equal(resolveCareerRoleTitle('unknown-role'), null);
 });
 
-test('validateApplicationInput rejects empty, overlong, or unsafe URL inputs', () => {
+test('validateApplicationInput enforces required fields, optional URLs, and resume file constraints', () => {
   const emptyResult = validateApplicationInput({
     fullName: '',
     email: '',
-    locationTimezone: '',
-    portfolioUrl: '',
-    note: 'short',
+    personalWebsite: '',
+    githubUrl: '',
+    otherProfiles: '',
+    experience: 'short',
+    personalPortrait: 'short',
+    resumeFile: null,
   });
   assert.equal(emptyResult.valid, false);
   assert.ok(emptyResult.errors.fullName);
   assert.ok(emptyResult.errors.email);
-  assert.ok(emptyResult.errors.note);
-  assert.equal(emptyResult.errors.portfolioUrl, undefined);
+  assert.ok(emptyResult.errors.experience);
+  assert.ok(emptyResult.errors.personalPortrait);
+  assert.equal(emptyResult.errors.personalWebsite, undefined);
+  assert.equal(emptyResult.errors.githubUrl, undefined);
+  assert.equal(emptyResult.errors.otherProfiles, undefined);
+  assert.equal(emptyResult.errors.resumeFile, undefined);
 
-  const unsafeUrlResult = validateApplicationInput({
+  const unsafeResult = validateApplicationInput({
     fullName: 'Lin Wei',
     email: 'lin@example.org',
-    locationTimezone: 'Chengdu (UTC+8)',
-    portfolioUrl: 'javascript:alert(1)',
-    note: 'Excited to contribute to convergence research and agent protocols.',
+    personalWebsite: 'javascript:alert(1)',
+    githubUrl: 'data:text/html,evil',
+    otherProfiles: 'javascript:alert(2)',
+    experience: 'Built distributed agent runtimes and open-source developer tools.',
+    personalPortrait: 'A systems thinker who bridges clean architecture with quiet craft.',
+    resumeFile: {
+      name: '../../payload.exe',
+      size: 6 * 1024 * 1024,
+      type: 'application/octet-stream',
+    },
   });
-  assert.equal(unsafeUrlResult.valid, false);
-  assert.ok(unsafeUrlResult.errors.portfolioUrl);
+  assert.equal(unsafeResult.valid, false);
+  assert.ok(unsafeResult.errors.personalWebsite);
+  assert.ok(unsafeResult.errors.githubUrl);
+  assert.ok(unsafeResult.errors.otherProfiles);
+  assert.ok(unsafeResult.errors.resumeFile);
 
-  assert.equal(isValidOptionalUrl('https://github.com/chord-ai'), true);
-  assert.equal(isValidOptionalUrl('github.com/chord-ai'), true);
+  assert.equal(isValidOptionalUrl('https://github.com/CHORD-ai-org'), true);
+  assert.equal(isValidOptionalUrl('github.com/CHORD-ai-org'), true);
   assert.equal(isValidOptionalUrl('javascript:alert(1)'), false);
   assert.equal(isValidOptionalUrl('data:text/html,<script>'), false);
   assert.equal(isValidOptionalUrl('bad url'), false);
 });
 
-test('buildApplicationEmailPayload and mailto builder target zhaoceaser@gmail.com and strip header CRLF', () => {
+test('buildApplicationEmailPayload and mailto builder target zhaoceaser@gmail.com and include all 8 fields cleanly', () => {
   assert.equal(CAREERS_RECIPIENT_EMAIL, 'zhaoceaser@gmail.com');
-  assert.equal(sanitizeSingleLineHeader('Ada\r\nBcc: evil@attacker.com'), 'Ada Bcc: evil@attacker.com');
+  assert.equal(
+    sanitizeSingleLineHeader('Ada\r\nBcc: evil@attacker.com'),
+    'Ada Bcc: evil@attacker.com'
+  );
 
   const input = {
     fullName: 'Ada\r\nLovelace',
     email: 'ada@analytical.org',
-    locationTimezone: 'Chengdu / UTC+8',
-    portfolioUrl: 'https://github.com/adalovelace',
-    note: 'I have spent five years researching convergence design and collaborative systems.',
+    personalWebsite: 'https://analytical.org',
+    githubUrl: 'https://github.com/adalovelace',
+    otherProfiles: 'X: @adalovelace, LinkedIn: linkedin.com/in/adalovelace',
+    experience:
+      'I have spent five years researching convergence design and collaborative systems.',
+    personalPortrait:
+      'An independent researcher drawn to structural patterns between mathematics and human dialogue.',
+    resumeFile: {
+      name: '../Ada_Lovelace_CV.pdf',
+      size: 245_760,
+      type: 'application/pdf',
+    },
   };
 
   const validation = validateApplicationInput(input);
@@ -147,15 +176,19 @@ test('buildApplicationEmailPayload and mailto builder target zhaoceaser@gmail.co
     roleTitle: 'Convergence Researcher',
     referenceCode: ref,
     input,
-    submittedAt: '2026-12-28T00:00:00.000Z',
+    submittedAt: '2026-12-29T00:00:00.000Z',
   });
 
   assert.equal(payload.recipient, 'zhaoceaser@gmail.com');
   assert.equal(payload.subject.includes('\r'), false);
   assert.equal(payload.subject.includes('\n'), false);
   assert.match(payload.subject, /Convergence Researcher/);
-  assert.match(payload.text, /Chengdu \/ UTC\+8/);
-  assert.match(payload.text, /Equity Pool/);
+  assert.match(payload.text, /Personal Website: https:\/\/analytical\.org/);
+  assert.match(payload.text, /GitHub: https:\/\/github\.com\/adalovelace/);
+  assert.match(payload.text, /Other Profiles: X: @adalovelace/);
+  assert.match(payload.text, /Resume: Ada_Lovelace_CV\.pdf/);
+  assert.match(payload.text, /1\. Brief Experience:/);
+  assert.match(payload.text, /2\. Personal Portrait:/);
 
   const mailto = buildApplicationMailtoHref(payload);
   assert.ok(mailto.startsWith('mailto:zhaoceaser@gmail.com?subject='));

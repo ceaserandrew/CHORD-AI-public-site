@@ -83,20 +83,42 @@ export interface RoleTeamGroup {
   roles: CareerRole[];
 }
 
+export const RESUME_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export const ALLOWED_RESUME_EXTENSIONS = [
+  '.pdf',
+  '.doc',
+  '.docx',
+  '.txt',
+  '.md',
+] as const;
+
+export interface ResumeFileMeta {
+  name: string;
+  size: number;
+  type: string;
+}
+
 export interface ApplicationFormInput {
   fullName: string;
   email: string;
-  locationTimezone: string;
-  portfolioUrl: string;
-  note: string;
+  personalWebsite: string;
+  githubUrl: string;
+  otherProfiles: string;
+  experience: string;
+  personalPortrait: string;
+  resumeFile?: ResumeFileMeta | null;
 }
 
 export interface ApplicationFieldErrors {
   fullName?: string;
   email?: string;
-  locationTimezone?: string;
-  portfolioUrl?: string;
-  note?: string;
+  personalWebsite?: string;
+  githubUrl?: string;
+  otherProfiles?: string;
+  experience?: string;
+  personalPortrait?: string;
+  resumeFile?: string;
 }
 
 export interface ApplicationValidationResult {
@@ -530,6 +552,49 @@ export function isValidOptionalUrl(raw: string): boolean {
   }
 }
 
+const UNSAFE_SCHEME_IN_TEXT = /\b(javascript|data|vbscript|file):/i;
+
+export function sanitizeResumeFilename(rawName: string): string {
+  const base = rawName.split(/[/\\]/).pop() ?? '';
+  const cleaned = base
+    .replace(/[\r\n\t\0<>:"|?*]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return 'resume.pdf';
+  return cleaned.slice(0, 120);
+}
+
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function validateResumeFileMeta(
+  file: ResumeFileMeta | null | undefined
+): string | null {
+  if (!file) return null;
+
+  const cleanName = sanitizeResumeFilename(file.name).toLowerCase();
+  const hasAllowedExt = ALLOWED_RESUME_EXTENSIONS.some((ext) =>
+    cleanName.endsWith(ext)
+  );
+  if (!hasAllowedExt) {
+    return 'Please upload a PDF, DOC, DOCX, TXT, or Markdown file.';
+  }
+
+  if (file.size <= 0) {
+    return 'The selected file appears to be empty.';
+  }
+
+  if (file.size > RESUME_MAX_BYTES) {
+    return 'Resume file must be 5 MB or smaller.';
+  }
+
+  return null;
+}
+
 export function validateApplicationInput(
   input: ApplicationFormInput
 ): ApplicationValidationResult {
@@ -537,7 +602,7 @@ export function validateApplicationInput(
 
   const fullName = input.fullName.trim();
   if (fullName.length < 2) {
-    errors.fullName = 'Please enter your full name.';
+    errors.fullName = 'Please enter your name.';
   } else if (fullName.length > 120) {
     errors.fullName = 'Name must be 120 characters or fewer.';
   }
@@ -549,23 +614,45 @@ export function validateApplicationInput(
     errors.email = 'Please enter a valid email address (e.g., alex@domain.com).';
   }
 
-  const locationTimezone = input.locationTimezone.trim();
-  if (locationTimezone.length > 120) {
-    errors.locationTimezone = 'Location / timezone must be 120 characters or fewer.';
+  const personalWebsite = input.personalWebsite.trim();
+  if (personalWebsite.length > 0 && !isValidOptionalUrl(personalWebsite)) {
+    errors.personalWebsite =
+      'Please enter a valid http(s) link (e.g., https://yourdomain.com).';
   }
 
-  const portfolioUrl = input.portfolioUrl.trim();
-  if (portfolioUrl.length > 0 && !isValidOptionalUrl(portfolioUrl)) {
-    errors.portfolioUrl =
+  const githubUrl = input.githubUrl.trim();
+  if (githubUrl.length > 0 && !isValidOptionalUrl(githubUrl)) {
+    errors.githubUrl =
       'Please enter a valid http(s) link (e.g., https://github.com/username).';
   }
 
-  const note = input.note.trim();
-  if (note.length < 15) {
-    errors.note =
-      'Please share a short note (at least 15 characters) about your work and interest.';
-  } else if (note.length > 3000) {
-    errors.note = 'Please keep your note under 3,000 characters.';
+  const otherProfiles = input.otherProfiles.trim();
+  if (otherProfiles.length > 600) {
+    errors.otherProfiles = 'Other profiles must be 600 characters or fewer.';
+  } else if (UNSAFE_SCHEME_IN_TEXT.test(otherProfiles)) {
+    errors.otherProfiles = 'Please use standard profile links or handles only.';
+  }
+
+  const experience = input.experience.trim();
+  if (experience.length < 15) {
+    errors.experience =
+      'Please share a brief overview of your experience (at least 15 characters).';
+  } else if (experience.length > 3000) {
+    errors.experience = 'Please keep your experience under 3,000 characters.';
+  }
+
+  const personalPortrait = input.personalPortrait.trim();
+  if (personalPortrait.length < 15) {
+    errors.personalPortrait =
+      'Please share how you see your own personal portrait (at least 15 characters).';
+  } else if (personalPortrait.length > 3000) {
+    errors.personalPortrait =
+      'Please keep your personal portrait under 3,000 characters.';
+  }
+
+  const resumeError = validateResumeFileMeta(input.resumeFile);
+  if (resumeError) {
+    errors.resumeFile = resumeError;
   }
 
   return {
@@ -596,13 +683,18 @@ export function buildApplicationEmailPayload(params: {
   const safeRole = sanitizeSingleLineHeader(params.roleTitle);
   const safeName = sanitizeSingleLineHeader(params.input.fullName);
   const safeEmail = sanitizeSingleLineHeader(params.input.email);
-  const safeLocation = sanitizeSingleLineHeader(
-    params.input.locationTimezone || 'Not specified'
+  const safeWebsite = sanitizeSingleLineHeader(
+    params.input.personalWebsite || 'Not provided'
   );
-  const safePortfolio = sanitizeSingleLineHeader(
-    params.input.portfolioUrl || 'Not provided'
+  const safeGithub = sanitizeSingleLineHeader(
+    params.input.githubUrl || 'Not provided'
   );
-  const cleanNote = params.input.note.trim();
+  const safeOtherProfiles = params.input.otherProfiles.trim() || 'Not provided';
+  const cleanExperience = params.input.experience.trim();
+  const cleanPortrait = params.input.personalPortrait.trim();
+  const resumeSummary = params.input.resumeFile
+    ? `${sanitizeResumeFilename(params.input.resumeFile.name)} (${formatFileSize(params.input.resumeFile.size)})`
+    : 'Not uploaded';
 
   const subject = `[CHORD AI Founder Team] ${safeRole} — ${safeName} (${params.referenceCode})`;
   const text = [
@@ -611,15 +703,21 @@ export function buildApplicationEmailPayload(params: {
     `Reference: ${params.referenceCode}`,
     `Role: ${safeRole}`,
     'Team: Founder Team (Equity Pool · Pre-Salary Stage)',
-    `Applicant: ${safeName}`,
+    `Name: ${safeName}`,
     `Email: ${safeEmail}`,
-    `Location / Timezone: ${safeLocation}`,
-    `Portfolio / Links: ${safePortfolio}`,
+    `Personal Website: ${safeWebsite}`,
+    `GitHub: ${safeGithub}`,
+    `Other Profiles: ${safeOtherProfiles}`,
+    `Resume: ${resumeSummary}`,
     `Submitted At: ${params.submittedAt}`,
     '',
-    'Note & Relevant Work:',
+    '1. Brief Experience:',
+    '--------------------',
+    cleanExperience,
+    '',
+    '2. Personal Portrait:',
     '---------------------',
-    cleanNote,
+    cleanPortrait,
   ].join('\n');
 
   return {

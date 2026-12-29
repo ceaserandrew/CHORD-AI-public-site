@@ -3,9 +3,9 @@
 
 @theme inline {
   /* Typography — Anthropic Serif aesthetic + crisp UI sans + technical mono */
-  --font-serif: var(--font-editorial-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-ui-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: var(--font-technical-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-editorial-serif, "Source Serif 4"), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-ui-sans, "DM Sans"), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-technical-mono, "IBM Plex Mono"), ui-monospace, SFMono-Regular, monospace;
 
   /* Main Website — Minimalist Archival Editorial Palette (60-30-10) */
   --color-canvas: #faf9f6;

@@ -7,8 +7,8 @@ import {
   getVerifiedPortalRoutes,
 } from './portalData';
 
-test('PORTAL_LIVE_DESTINATIONS contains 5 live flagship destinations with sequential indices', () => {
-  assert.equal(PORTAL_LIVE_DESTINATIONS.length, 5);
+test('PORTAL_LIVE_DESTINATIONS contains 6 live flagship destinations with sequential indices', () => {
+  assert.equal(PORTAL_LIVE_DESTINATIONS.length, 6);
   PORTAL_LIVE_DESTINATIONS.forEach((item, idx) => {
     assert.equal(item.index, String(idx + 1).padStart(2, '0'));
     assert.equal(

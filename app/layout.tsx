@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
-import { fontVariableClasses } from '@/lib/fonts';
+import {
+  GOOGLE_FONTS_STYLESHEET_URL,
+  fontVariableClasses,
+} from '@/lib/fonts';
 import { SharedNarrativeStageProvider } from '@/components/intro/SharedNarrativeStageProvider';
 import './globals.css';
 
@@ -26,7 +29,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={fontVariableClasses}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={fontVariableClasses || undefined}
+    >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href={GOOGLE_FONTS_STYLESHEET_URL} />
+      </head>
       <body suppressHydrationWarning className="font-sans antialiased selection:bg-[#1f3a52]/15 selection:text-[#161513]">
         <SharedNarrativeStageProvider>{children}</SharedNarrativeStageProvider>
       </body>

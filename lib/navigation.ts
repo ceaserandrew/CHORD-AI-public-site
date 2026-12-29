@@ -84,9 +84,11 @@ export const LIVE_ROUTES: readonly string[] = [
   '/research',
   '/products/thylas',
   '/products/gsc',
+  '/developers/open-source',
   '/enterprise',
   '/business',
   '/company/careers',
+  '/company/careers/apply',
 ] as const;
 
 /**
@@ -647,9 +649,8 @@ export function searchSiteDirectory(rawQuery: string): DirectorySearchResult[] {
       ALL_DIRECTORY_RESULTS.find((r) => r.id === 'research-overview')!,
       ALL_DIRECTORY_RESULTS.find((r) => r.id === 'thylas')!,
       ALL_DIRECTORY_RESULTS.find((r) => r.id === 'gsc')!,
-      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'wam')!,
-      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'documentation')!,
-      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'solutions')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'github')!,
+      ALL_DIRECTORY_RESULTS.find((r) => r.id === 'careers')!,
       ALL_DIRECTORY_RESULTS.find((r) => r.id === 'enter-narrative')!,
     ];
   }

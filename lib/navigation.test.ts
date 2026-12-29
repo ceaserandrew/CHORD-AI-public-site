@@ -204,7 +204,9 @@ test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accu
   assert.ok(LIVE_ROUTES.includes('/enterprise'));
   assert.ok(LIVE_ROUTES.includes('/business'));
   assert.ok(LIVE_ROUTES.includes('/company/careers'));
+  assert.ok(LIVE_ROUTES.includes('/company/careers/apply'));
   assert.ok(LIVE_ROUTES.includes('/research'));
+  assert.ok(LIVE_ROUTES.includes('/developers/open-source'));
   assert.ok(LIVE_ROUTES.includes('/narrative'));
 
   assert.equal(isRouteInPlanning('/'), false);
@@ -212,11 +214,14 @@ test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accu
   assert.equal(isRouteInPlanning('/research/'), false);
   assert.equal(isRouteInPlanning('/products/thylas'), false);
   assert.equal(isRouteInPlanning('/products/gsc?tab=scopes'), false);
+  assert.equal(isRouteInPlanning('/developers/open-source'), false);
   assert.equal(isRouteInPlanning('/enterprise/'), false);
   assert.equal(isRouteInPlanning('/business'), false);
   assert.equal(isRouteInPlanning('/company/careers'), false);
+  assert.equal(isRouteInPlanning('/company/careers/apply'), false);
+  assert.equal(isRouteInPlanning('/company/careers/apply?role=convergence-researcher'), false);
   assert.equal(isRouteInPlanning('/narrative'), false);
-  assert.equal(isRouteInPlanning('https://github.com/chord-ai'), false);
+  assert.equal(isRouteInPlanning('https://github.com/CHORD-ai-org'), false);
   assert.equal(isRouteInPlanning('mailto:zhaoceaser@gmail.com'), false);
 
   assert.equal(isRouteInPlanning('/research/areas'), true);
@@ -224,7 +229,11 @@ test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accu
   assert.equal(isRouteInPlanning('/research/safety'), true);
   assert.equal(isRouteInPlanning('/products/wam'), true);
   assert.equal(isRouteInPlanning('/products/ecosystem'), true);
+  assert.equal(isRouteInPlanning('/developers'), true);
   assert.equal(isRouteInPlanning('/developers/docs'), true);
+  assert.equal(isRouteInPlanning('/developers/api'), true);
+  assert.equal(isRouteInPlanning('/developers/quickstart'), true);
+  assert.equal(isRouteInPlanning('/developers/community'), true);
   assert.equal(isRouteInPlanning('/enterprise/solutions'), true);
   assert.equal(isRouteInPlanning('/company/about'), true);
   assert.equal(isRouteInPlanning('/company/news'), true);

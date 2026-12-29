@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowUpRight,
-  Check,
   ChevronDown,
   RotateCcw,
   Search,
@@ -24,18 +24,11 @@ import {
   type RoleFilterState,
 } from '@/lib/careersData';
 import { PageContainer } from '@/components/layout/PageContainer';
-import {
-  RoleDetailDrawer,
-  type ActiveDrawerTarget,
-  type SubmittedApplicationReceipt,
-} from './RoleDetailDrawer';
+import { RoleDetailDrawer } from './RoleDetailDrawer';
 
 export function OpenRolesDirectory() {
   const [filters, setFilters] = useState<RoleFilterState>(INITIAL_ROLE_FILTERS);
-  const [activeTarget, setActiveTarget] = useState<ActiveDrawerTarget>(null);
-  const [submissions, setSubmissions] = useState<
-    Record<string, SubmittedApplicationReceipt>
-  >({});
+  const [activeRole, setActiveRole] = useState<CareerRole | null>(null);
 
   const triggerElementRef = useRef<HTMLButtonElement | null>(null);
   const searchInputId = useId();
@@ -58,16 +51,11 @@ export function OpenRolesDirectory() {
     trigger: HTMLButtonElement | null
   ) => {
     triggerElementRef.current = trigger;
-    setActiveTarget({ kind: 'role', role });
-  };
-
-  const handleOpenGeneral = (trigger: HTMLButtonElement | null) => {
-    triggerElementRef.current = trigger;
-    setActiveTarget({ kind: 'general' });
+    setActiveRole(role);
   };
 
   const handleCloseDrawer = () => {
-    setActiveTarget(null);
+    setActiveRole(null);
     window.setTimeout(() => {
       triggerElementRef.current?.focus();
     }, 30);
@@ -76,22 +64,6 @@ export function OpenRolesDirectory() {
   const handleResetFilters = () => {
     setFilters(INITIAL_ROLE_FILTERS);
   };
-
-  const handleSubmitSuccess = (receipt: SubmittedApplicationReceipt) => {
-    setSubmissions((prev) => ({
-      ...prev,
-      [receipt.roleId]: receipt,
-    }));
-  };
-
-  const currentReceipt =
-    activeTarget === null
-      ? null
-      : activeTarget.kind === 'general'
-        ? submissions['general-interest'] ?? null
-        : submissions[activeTarget.role.id] ?? null;
-
-  const generalSubmitted = Boolean(submissions['general-interest']);
 
   return (
     <section
@@ -237,48 +209,47 @@ export function OpenRolesDirectory() {
               className="divide-y divide-[#ECECEF] border-t border-b border-[#ECECEF]"
             >
               {filteredRoles.map((role) => {
-                const receipt = submissions[role.id];
+                const applyHref = `/company/careers/apply?role=${encodeURIComponent(role.id)}`;
                 return (
-                  <li key={role.id}>
+                  <li
+                    key={role.id}
+                    className="-mx-3 flex flex-col gap-2 rounded-lg px-3 py-4 transition-colors duration-150 hover:bg-[#FAFAFB] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                  >
+                    {/* Left: Clickable role title opens role overview drawer */}
                     <button
                       type="button"
                       onClick={(event) =>
                         handleOpenRole(role, event.currentTarget)
                       }
-                      className="group -mx-3 flex w-[calc(100%+1.5rem)] flex-col gap-2 rounded-lg px-3 py-5 text-left transition-colors duration-150 hover:bg-[#FAFAFB] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                      aria-label={`View details for ${role.title}`}
+                      className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 py-1 text-left focus-visible:outline-none"
                     >
-                      {/* Left: Title + inline quiet Founder Team label */}
-                      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className="font-sans text-[0.9375rem] font-medium text-[#0D0D0D]">
-                          {role.title}
-                        </span>
-                        <span className="font-sans text-sm text-[#76767D]">
-                          {role.team}
-                        </span>
-                      </div>
-
-                      {/* Right: Location · Equity Pool + Apply now ↗ (or Submitted state) */}
-                      <div className="flex shrink-0 items-center justify-between gap-6 sm:justify-end">
-                        <span className="font-sans text-sm text-[#76767D] whitespace-nowrap">
-                          {formatRoleLocationMeta(role)}
-                        </span>
-
-                        {receipt ? (
-                          <span className="inline-flex items-center gap-1 font-sans text-sm font-medium text-[#166534] whitespace-nowrap">
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Submitted</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 font-sans text-sm font-medium text-[#0D0D0D] whitespace-nowrap">
-                            <span>Apply now</span>
-                            <ArrowUpRight
-                              className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        )}
-                      </div>
+                      <span className="font-sans text-[0.9375rem] font-medium text-[#0D0D0D] underline-offset-4 hover:underline">
+                        {role.title}
+                      </span>
+                      <span className="font-sans text-sm text-[#76767D]">
+                        {role.team}
+                      </span>
                     </button>
+
+                    {/* Right: Location · Equity Pool + direct full-page Apply link */}
+                    <div className="flex shrink-0 items-center justify-between gap-6 sm:justify-end">
+                      <span className="font-sans text-sm text-[#76767D] whitespace-nowrap">
+                        {formatRoleLocationMeta(role)}
+                      </span>
+
+                      <Link
+                        href={applyHref}
+                        aria-label={`Apply now for ${role.title}`}
+                        className="group inline-flex min-h-[40px] items-center gap-1 font-sans text-sm font-medium text-[#0D0D0D] whitespace-nowrap transition-opacity hover:opacity-75"
+                      >
+                        <span>Apply now</span>
+                        <ArrowUpRight
+                          className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
                   </li>
                 );
               })}
@@ -298,35 +269,21 @@ export function OpenRolesDirectory() {
               .
             </p>
 
-            <div className="flex items-center gap-3">
-              {generalSubmitted && (
-                <span className="inline-flex items-center gap-1 font-sans text-xs font-medium text-[#166534] whitespace-nowrap">
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Note prepared</span>
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={(event) => handleOpenGeneral(event.currentTarget)}
-                className="group inline-flex min-h-[40px] items-center gap-1.5 font-sans text-sm font-medium text-[#0D0D0D] whitespace-nowrap transition-opacity hover:opacity-70"
-              >
-                <span>Submit general interest</span>
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
+            <Link
+              href="/company/careers/apply?role=general-interest"
+              className="group inline-flex min-h-[40px] items-center gap-1.5 font-sans text-sm font-medium text-[#0D0D0D] whitespace-nowrap transition-opacity hover:opacity-70"
+            >
+              <span>Submit general interest</span>
+              <ArrowUpRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
         </div>
       </PageContainer>
 
-      <RoleDetailDrawer
-        target={activeTarget}
-        existingReceipt={currentReceipt}
-        onClose={handleCloseDrawer}
-        onSubmitSuccess={handleSubmitSuccess}
-      />
+      <RoleDetailDrawer role={activeRole} onClose={handleCloseDrawer} />
     </section>
   );
 }
