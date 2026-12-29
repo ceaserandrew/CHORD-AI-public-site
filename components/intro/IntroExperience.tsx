@@ -38,9 +38,22 @@ export function IntroExperience() {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const sloganContentRef = useRef<HTMLDivElement | null>(null);
 
-  const [stage, setStage] = useState<CoarseStageState>({
-    nearestAct: INITIAL_THEME.nearestAct,
-    uiTone: INITIAL_THEME.uiTone,
+  const [stage, setStage] = useState<CoarseStageState>(() => {
+    const actParam = searchParams.get('act');
+    if (actParam) {
+      const parsed = Number.parseInt(actParam, 10);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 12) {
+        const targetTheme = interpolateActTheme(parsed - 1);
+        return {
+          nearestAct: targetTheme.nearestAct,
+          uiTone: targetTheme.uiTone,
+        };
+      }
+    }
+    return {
+      nearestAct: INITIAL_THEME.nearestAct,
+      uiTone: INITIAL_THEME.uiTone,
+    };
   });
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<VoiceEngineStatus>('off');
@@ -57,9 +70,32 @@ export function IntroExperience() {
 
   useEffect(() => {
     if (searchParams.get('autostart') === '1') {
-      router.replace('/research');
+      router.replace('/');
+      return;
     }
-  }, [searchParams, router]);
+
+    const actParam = searchParams.get('act');
+    if (actParam) {
+      const parsed = Number.parseInt(actParam, 10);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 12) {
+        const targetIndex = parsed - 1;
+        frameRef.current.progress = targetIndex;
+        frameRef.current.velocity = 0;
+        frameRef.current.snapCameraNextFrame = true;
+
+        const scrollToTarget = () => {
+          const track = trackRef.current;
+          const maxScroll = track
+            ? Math.max(1, track.offsetHeight - window.innerHeight)
+            : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const targetY = mapActToScrollY(targetIndex, maxScroll);
+          window.scrollTo({ top: targetY, behavior: 'auto' });
+        };
+        scrollToTarget();
+        window.requestAnimationFrame(scrollToTarget);
+      }
+    }
+  }, [searchParams, router, frameRef]);
 
   useEffect(() => {
     const engine = new IntroAudioEngine((nextStatus) => {
@@ -248,10 +284,10 @@ export function IntroExperience() {
       style={{ height: '2100vh' }}
     >
       <motion.div
-        initial={profile.reducedMotion ? false : { opacity: 0 }}
+        initial={false}
         animate={{ opacity: isExitingToHome ? 0 : 1 }}
         transition={{
-          duration: profile.reducedMotion ? 0 : isExitingToHome ? 0.16 : 0.3,
+          duration: profile.reducedMotion ? 0 : isExitingToHome ? 0.16 : 0.24,
           ease: [0.16, 1, 0.3, 1],
         }}
       >
@@ -263,6 +299,8 @@ export function IntroExperience() {
           voiceEnabled={voiceEnabled}
           onEnableVoice={handleToggleVoice}
           onScrollToNext={() => scrollToAct(1)}
+          onEnterHome={handleBackToHome}
+          onReplayNarrative={() => scrollToAct(0)}
         />
 
         <IntroNavigation

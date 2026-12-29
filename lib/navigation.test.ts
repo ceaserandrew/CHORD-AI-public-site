@@ -204,9 +204,12 @@ test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accu
   assert.ok(LIVE_ROUTES.includes('/enterprise'));
   assert.ok(LIVE_ROUTES.includes('/business'));
   assert.ok(LIVE_ROUTES.includes('/company/careers'));
+  assert.ok(LIVE_ROUTES.includes('/research'));
   assert.ok(LIVE_ROUTES.includes('/narrative'));
 
   assert.equal(isRouteInPlanning('/'), false);
+  assert.equal(isRouteInPlanning('/research'), false);
+  assert.equal(isRouteInPlanning('/research/'), false);
   assert.equal(isRouteInPlanning('/products/thylas'), false);
   assert.equal(isRouteInPlanning('/products/gsc?tab=scopes'), false);
   assert.equal(isRouteInPlanning('/enterprise/'), false);
@@ -216,8 +219,9 @@ test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accu
   assert.equal(isRouteInPlanning('https://github.com/chord-ai'), false);
   assert.equal(isRouteInPlanning('mailto:zhaoceaser@gmail.com'), false);
 
-  assert.equal(isRouteInPlanning('/research'), true);
   assert.equal(isRouteInPlanning('/research/areas'), true);
+  assert.equal(isRouteInPlanning('/research/reports'), true);
+  assert.equal(isRouteInPlanning('/research/safety'), true);
   assert.equal(isRouteInPlanning('/products/wam'), true);
   assert.equal(isRouteInPlanning('/products/ecosystem'), true);
   assert.equal(isRouteInPlanning('/developers/docs'), true);

@@ -81,6 +81,7 @@ export const NARRATIVE_ROUTE = '/narrative';
 export const LIVE_ROUTES: readonly string[] = [
   '/',
   '/narrative',
+  '/research',
   '/products/thylas',
   '/products/gsc',
   '/enterprise',

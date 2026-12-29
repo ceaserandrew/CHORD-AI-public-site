@@ -3,8 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Menu, X } from 'lucide-react';
-import { INTRO_ACTS_MANIFEST, MAIN_NAV_ITEMS } from '@/lib/navigation';
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
+import { INTRO_ACTS_MANIFEST } from '@/lib/navigation';
+import {
+  PORTAL_LIVE_DESTINATIONS,
+  PORTAL_UPCOMING_SURFACES,
+} from '@/lib/intro/portalData';
 import { cn } from '@/lib/utils';
 import { ChordWordmark } from '@/components/brand/ChordWordmark';
 
@@ -200,8 +204,11 @@ export function IntroNavigation({
               aria-label="Main website sections"
               className="mx-auto w-full max-w-[960px] overflow-y-auto py-6"
             >
+              <p className="mb-3 font-mono text-[11px] text-intro-muted">
+                Available now
+              </p>
               <ul className="divide-y divide-white/10 border-y border-white/10">
-                {MAIN_NAV_ITEMS.map((item, idx) => (
+                {PORTAL_LIVE_DESTINATIONS.map((item) => (
                   <li key={item.id}>
                     <Link
                       href={item.href}
@@ -210,29 +217,54 @@ export function IntroNavigation({
                     >
                       <div className="flex items-baseline gap-5">
                         <span className="font-mono text-xs tabular-nums text-intro-muted">
-                          {String(idx + 1).padStart(2, '0')}
+                          {item.index}
                         </span>
                         <span className="font-serif text-3xl font-normal tracking-tight text-intro-ivory transition-colors group-hover:text-intro-brass sm:text-4xl">
-                          {item.label}
+                          {item.title}
                         </span>
                       </div>
-                      <span className="max-w-md text-sm text-intro-muted transition-colors group-hover:text-intro-ivory/85 sm:text-right">
-                        {item.description}
-                      </span>
+                      <div className="flex items-center justify-between gap-4 sm:justify-end">
+                        <span className="max-w-md text-sm text-intro-muted transition-colors group-hover:text-intro-ivory/85 sm:text-right">
+                          {item.description}
+                        </span>
+                        <ArrowUpRight
+                          className="h-4 w-4 shrink-0 text-intro-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-intro-brass"
+                          aria-hidden="true"
+                        />
+                      </div>
                     </Link>
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-xs">
+                <span className="font-mono text-[11px] text-intro-muted/80">
+                  In Planning
+                </span>
+                <ul className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+                  {PORTAL_UPCOMING_SURFACES.map((surface) => (
+                    <li
+                      key={surface.id}
+                      className="cursor-default select-none text-intro-muted/55"
+                    >
+                      {surface.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </nav>
 
             <div className="flex items-center justify-between text-xs text-intro-muted">
               <span>CHORD AI</span>
               <Link
-                href="/research"
-                onClick={() => setMenuOpen(false)}
+                href="/"
+                onClick={(event) => {
+                  setMenuOpen(false);
+                  onBackToHome?.(event);
+                }}
                 className="inline-flex items-center gap-1.5 text-intro-ivory transition-colors hover:text-intro-brass"
               >
-                <span>Enter Main Website</span>
+                <span>Enter CHORD AI Home</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
