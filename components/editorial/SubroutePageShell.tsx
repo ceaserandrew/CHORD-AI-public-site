@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   getTopbarSectionById,
+  isRouteInPlanning,
   resolveAdjacentPages,
 } from '@/lib/navigation';
 import type { SubrouteEntry } from '@/lib/routesCatalog';
 import { Section } from '@/components/layout/Section';
 import { SectionNavigationHeader } from '@/components/layout/SectionNavigationHeader';
 import { CollaborateBriefForm } from '@/components/editorial/CollaborateBriefForm';
+import { InPlanningView } from '@/components/editorial/InPlanningView';
 import { ResonanceMotif } from '@/components/brand/ResonanceMotif';
 
 interface SubroutePageShellProps {
@@ -21,6 +23,17 @@ interface SubroutePageShellProps {
  */
 export function SubroutePageShell({ entry }: SubroutePageShellProps) {
   const section = getTopbarSectionById(entry.sectionId);
+
+  if (isRouteInPlanning(entry.href)) {
+    return (
+      <InPlanningView
+        sectionLabel={section.label}
+        title={entry.seoTitle}
+        description={entry.lead}
+      />
+    );
+  }
+
   const { prev, next } = resolveAdjacentPages(entry.sectionId, entry.href);
   const isContactPage =
     entry.variant === 'contact-enterprise' ||

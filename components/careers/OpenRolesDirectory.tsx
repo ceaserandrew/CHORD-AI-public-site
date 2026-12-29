@@ -10,18 +10,17 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CAREERS_RECIPIENT_EMAIL,
   CAREER_LOCATION_OPTIONS,
   CAREER_ROLES,
-  CAREER_TEAM_OPTIONS,
+  FOUNDER_TEAM_STAGE_NOTICE,
   INITIAL_ROLE_FILTERS,
-  buildApplicationReference,
   countActiveFilters,
   filterCareerRoles,
   formatRoleDirectoryCountLabel,
   formatRoleLocationMeta,
   type CareerLocation,
   type CareerRole,
-  type CareerTeam,
   type RoleFilterState,
 } from '@/lib/careersData';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -40,7 +39,6 @@ export function OpenRolesDirectory() {
 
   const triggerElementRef = useRef<HTMLButtonElement | null>(null);
   const searchInputId = useId();
-  const teamSelectId = useId();
   const locationSelectId = useId();
 
   const filteredRoles = useMemo(
@@ -79,26 +77,11 @@ export function OpenRolesDirectory() {
     setFilters(INITIAL_ROLE_FILTERS);
   };
 
-  const handleSubmitSuccess = (payload: {
-    roleId: string;
-    roleTitle: string;
-    applicantName: string;
-    applicantEmail: string;
-  }): SubmittedApplicationReceipt => {
-    const nextSequence = Object.keys(submissions).length + 1;
-    const receipt: SubmittedApplicationReceipt = {
-      roleId: payload.roleId,
-      roleTitle: payload.roleTitle,
-      applicantName: payload.applicantName,
-      applicantEmail: payload.applicantEmail,
-      referenceCode: buildApplicationReference(payload.roleId, nextSequence),
-      submittedAt: new Date().toISOString(),
-    };
+  const handleSubmitSuccess = (receipt: SubmittedApplicationReceipt) => {
     setSubmissions((prev) => ({
       ...prev,
-      [payload.roleId]: receipt,
+      [receipt.roleId]: receipt,
     }));
-    return receipt;
   };
 
   const currentReceipt =
@@ -118,16 +101,29 @@ export function OpenRolesDirectory() {
     >
       <PageContainer width="wide">
         <div className="mx-auto max-w-[960px]">
-          {/* Centered OpenAI Careers Directory Heading */}
+          {/* Centered Directory Heading */}
           <h2
             id="open-roles-heading"
             className="text-center font-serif text-[2.375rem] font-normal leading-[1.1] tracking-[-0.03em] text-[#0D0D0D] sm:text-[3.25rem]"
           >
-            Careers at CHORD AI
+            Founder Team Openings
           </h2>
 
+          {/* Quiet Hairline-Ruled Equity Pool Stage Notice (Zero Pill Boxes) */}
+          <div
+            data-testid="founder-stage-notice"
+            className="mt-10 border-t border-b border-[#ECECEF] py-6"
+          >
+            <p className="font-sans text-xs font-medium tracking-[0.04em] text-[#0D0D0D] uppercase">
+              {FOUNDER_TEAM_STAGE_NOTICE.eyebrow}
+            </p>
+            <p className="mt-2.5 max-w-[48rem] font-sans text-sm leading-[1.68] text-[#4A4A50]">
+              {FOUNDER_TEAM_STAGE_NOTICE.body}
+            </p>
+          </div>
+
           {/* Ultra-Minimal Borderless Single-Row Search & Filter Bar */}
-          <div className="mt-14 flex flex-col gap-4 pb-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-4 pb-6 sm:flex-row sm:items-center sm:justify-between">
             {/* Left: Bare magnifying glass + inline search input + live count */}
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <Search
@@ -135,7 +131,7 @@ export function OpenRolesDirectory() {
                 aria-hidden="true"
               />
               <label htmlFor={searchInputId} className="sr-only">
-                Search open roles
+                Search Founder Team roles
               </label>
               <input
                 id={searchInputId}
@@ -144,7 +140,7 @@ export function OpenRolesDirectory() {
                 onChange={(e) =>
                   setFilters((prev) => ({ ...prev, query: e.target.value }))
                 }
-                placeholder={`Search ${CAREER_ROLES.length} roles...`}
+                placeholder={`Search ${CAREER_ROLES.length} Founder Team roles...`}
                 className="min-w-0 flex-1 bg-transparent py-2 font-sans text-sm text-[#0D0D0D] placeholder:text-[#76767D] focus:outline-none"
               />
               {filters.query.length > 0 && (
@@ -167,34 +163,11 @@ export function OpenRolesDirectory() {
               </span>
             </div>
 
-            {/* Right: Borderless Team & Location Dropdowns + Conditional Reset */}
+            {/* Right: Team indicator + Location Dropdown + Conditional Reset */}
             <div className="flex flex-wrap items-center gap-5 sm:shrink-0">
-              <div className="relative inline-flex items-center">
-                <label htmlFor={teamSelectId} className="sr-only">
-                  Filter by team
-                </label>
-                <select
-                  id={teamSelectId}
-                  value={filters.team}
-                  onChange={(e) =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      team: e.target.value as 'All' | CareerTeam,
-                    }))
-                  }
-                  className="min-h-[40px] cursor-pointer appearance-none bg-transparent pr-6 pl-1 font-sans text-sm font-medium text-[#0D0D0D] focus:outline-none"
-                >
-                  {CAREER_TEAM_OPTIONS.map((teamOption) => (
-                    <option key={teamOption} value={teamOption}>
-                      {teamOption === 'All' ? 'All teams' : teamOption}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-0.5 h-4 w-4 text-[#0D0D0D]"
-                  aria-hidden="true"
-                />
-              </div>
+              <span className="font-sans text-sm text-[#76767D] whitespace-nowrap">
+                Team · <span className="text-[#0D0D0D]">Founder Team</span>
+              </span>
 
               <div className="relative inline-flex items-center">
                 <label htmlFor={locationSelectId} className="sr-only">
@@ -246,8 +219,8 @@ export function OpenRolesDirectory() {
                 No roles match your current filters.
               </p>
               <p className="mx-auto mt-3 max-w-md font-sans text-sm leading-relaxed text-[#5C5C62]">
-                Try broadening your keyword search, switching teams, or viewing
-                all locations.
+                Try broadening your keyword search or viewing both Remote and
+                Chengdu openings.
               </p>
               <button
                 type="button"
@@ -274,7 +247,7 @@ export function OpenRolesDirectory() {
                       }
                       className="group -mx-3 flex w-[calc(100%+1.5rem)] flex-col gap-2 rounded-lg px-3 py-5 text-left transition-colors duration-150 hover:bg-[#FAFAFB] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                     >
-                      {/* Left: Title + inline quiet Team label */}
+                      {/* Left: Title + inline quiet Founder Team label */}
                       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
                         <span className="font-sans text-[0.9375rem] font-medium text-[#0D0D0D]">
                           {role.title}
@@ -284,7 +257,7 @@ export function OpenRolesDirectory() {
                         </span>
                       </div>
 
-                      {/* Right: Location + Apply now ↗ (or Submitted state) */}
+                      {/* Right: Location · Equity Pool + Apply now ↗ (or Submitted state) */}
                       <div className="flex shrink-0 items-center justify-between gap-6 sm:justify-end">
                         <span className="font-sans text-sm text-[#76767D] whitespace-nowrap">
                           {formatRoleLocationMeta(role)}
@@ -312,17 +285,24 @@ export function OpenRolesDirectory() {
             </ul>
           )}
 
-          {/* Quiet General Interest & Placeholder Template Note */}
+          {/* Quiet Direct-Email Routing Note & General Interest */}
           <div className="mt-10 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
             <p className="font-sans text-xs text-[#76767D]">
-              Concise starter role templates structured for direct replacement.
+              Applications are sent directly to{' '}
+              <a
+                href={`mailto:${CAREERS_RECIPIENT_EMAIL}`}
+                className="text-[#0D0D0D] underline decoration-[#D4D4DA] underline-offset-4 transition-colors hover:decoration-[#0D0D0D]"
+              >
+                {CAREERS_RECIPIENT_EMAIL}
+              </a>
+              .
             </p>
 
             <div className="flex items-center gap-3">
               {generalSubmitted && (
                 <span className="inline-flex items-center gap-1 font-sans text-xs font-medium text-[#166534] whitespace-nowrap">
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Note recorded</span>
+                  <span>Note prepared</span>
                 </span>
               )}
               <button

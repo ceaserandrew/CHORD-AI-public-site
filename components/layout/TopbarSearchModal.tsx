@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { searchSiteDirectory } from '@/lib/navigation';
+import { isRouteInPlanning, searchSiteDirectory } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
 interface TopbarSearchModalProps {
@@ -65,7 +65,7 @@ export function TopbarSearchModal({ isOpen, onClose }: TopbarSearchModalProps) {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const target = results[selectedIndex] ?? results[0];
-      if (target) {
+      if (target && !isRouteInPlanning(target.href)) {
         navigateToResult(target.href);
       }
     }
@@ -140,6 +140,38 @@ export function TopbarSearchModal({ isOpen, onClose }: TopbarSearchModalProps) {
                 <ul role="listbox" aria-label="Search results" className="space-y-0.5">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
+                    const inPlanning = isRouteInPlanning(item.href);
+
+                    if (inPlanning) {
+                      return (
+                        <li
+                          key={item.id}
+                          role="option"
+                          aria-selected={false}
+                          aria-disabled="true"
+                        >
+                          <div className="flex w-full cursor-default items-center justify-between gap-4 rounded-md px-2.5 py-2.5 text-left text-[#A1A1AA] select-none">
+                            <div className="min-w-0">
+                              <div className="flex items-baseline gap-2.5">
+                                <span className="truncate text-sm font-medium text-[#A1A1AA]">
+                                  {item.label}
+                                </span>
+                                <span className="shrink-0 text-xs text-[#B4B4BC]">
+                                  {item.sectionLabel}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 truncate text-xs text-[#B4B4BC]">
+                                {item.positioning}
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-xs text-[#A1A1AA] whitespace-nowrap">
+                              In Planning
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    }
+
                     return (
                       <li key={item.id} role="option" aria-selected={isSelected}>
                         <button

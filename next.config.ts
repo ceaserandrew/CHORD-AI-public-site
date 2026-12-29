@@ -20,7 +20,13 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  productionBrowserSourceMaps: false,
   transpilePackages: ['motion'],
+  experimental: {
+    webpackMemoryOptimizations: true,
+    webpackBuildWorker: false,
+    cpus: 1,
+  },
   async redirects() {
     return [
       {

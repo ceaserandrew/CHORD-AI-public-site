@@ -128,16 +128,18 @@ export function CareersCultureSection() {
         className="scroll-mt-24 bg-white py-20 lg:py-28"
       >
         <PageContainer width="wide">
-          <div className="max-w-[30rem]">
+          <div className="max-w-[34rem]">
             <h2
               id="careers-benefits-heading"
               className="font-serif text-[2rem] font-normal leading-[1.14] tracking-[-0.025em] text-[#0D0D0D] sm:text-[2.375rem]"
             >
-              Benefits
+              Founding terms
             </h2>
             <p className="mt-4 font-sans text-[0.9375rem] leading-[1.65] text-[#4A4A50]">
-              Well-being goes beyond the workplace. Our comprehensive benefits
-              help you care for what matters today and plan for what’s ahead.
+              We are in our founding pre-salary stage. Rather than promising
+              corporate perks before their time, we offer direct founding equity
+              pool ownership, honest working rhythms, and authorship across
+              CHORD AI Lab and CHORD AI Group.
             </p>
           </div>
 

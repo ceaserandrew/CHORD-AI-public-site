@@ -7,9 +7,9 @@ import { CareersCultureSection } from '@/components/careers/CareersCultureSectio
 import { OpenRolesDirectory } from '@/components/careers/OpenRolesDirectory';
 
 export const metadata: Metadata = {
-  title: 'Careers — Company',
+  title: 'Founder Team Careers',
   description:
-    'Do the work that builds the future at CHORD AI. Explore our culture, benefits, and open roles across Research, Engineering, Product & Design, and Operations.',
+    'Join the CHORD AI Founder Team across Remote and Chengdu roles. Pre-salary founding equity pool stage with direct applications routed to zhaoceaser@gmail.com.',
 };
 
 export default function CareersPage() {

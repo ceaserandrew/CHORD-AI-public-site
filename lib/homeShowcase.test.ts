@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FOUNDER_MANIFESTO,
+  HOMEPAGE_RELATED_PRODUCTS,
   HOME_SHOWCASE_DATA,
   getAllHomeShowcaseHrefs,
   getAllHomeShowcaseItems,
@@ -53,4 +55,30 @@ test('visual asset mix uses all 6 generated image keys without duplicates', () =
 
   assert.equal(imageKeys.length, 6);
   assert.equal(new Set(imageKeys).size, 6);
+});
+
+test('founder manifesto and related products catalog preserve exact attribution, pure English prose, and live/in-planning states', () => {
+  const cjkPattern = /[\u4e00-\u9fff]/;
+
+  assert.equal(FOUNDER_MANIFESTO.author, 'ceaserzhao');
+  assert.equal(FOUNDER_MANIFESTO.date, '02026.12.28');
+  assert.equal(FOUNDER_MANIFESTO.paragraphs.length, 3);
+  assert.equal(
+    FOUNDER_MANIFESTO.closing,
+    'Just dive into Patterns, and let it Happen.'
+  );
+  for (const p of FOUNDER_MANIFESTO.paragraphs) {
+    assert.equal(cjkPattern.test(p), false);
+    assert.ok(p.length > 30);
+  }
+
+  assert.deepEqual(
+    HOMEPAGE_RELATED_PRODUCTS.map((p) => [p.name, p.status]),
+    [
+      ['Thylas', 'live'],
+      ['GSC', 'live'],
+      ['Rym', 'in-planning'],
+      ['WAM', 'in-planning'],
+    ]
+  );
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   INTRO_ACTS_MANIFEST,
   LEGACY_ROUTE_REDIRECTS,
+  LIVE_ROUTES,
   MAIN_NAV_ITEMS,
   NARRATIVE_ROUTE,
   TOPBAR_SECTIONS,
@@ -10,6 +11,7 @@ import {
   getTopbarSectionByPathname,
   isExactRouteActive,
   isRouteActive,
+  isRouteInPlanning,
   normalizePathname,
   resolveAdjacentPages,
   resolveBreadcrumbs,
@@ -193,4 +195,33 @@ test('INTRO_ACTS_MANIFEST contains 12 sequentially indexed chapters', () => {
     assert.ok(act.referenceSlogan.length > 0);
     assert.ok(act.tone === 'light' || act.tone === 'dark');
   });
+});
+
+test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accurately', () => {
+  assert.ok(LIVE_ROUTES.includes('/'));
+  assert.ok(LIVE_ROUTES.includes('/products/thylas'));
+  assert.ok(LIVE_ROUTES.includes('/products/gsc'));
+  assert.ok(LIVE_ROUTES.includes('/enterprise'));
+  assert.ok(LIVE_ROUTES.includes('/business'));
+  assert.ok(LIVE_ROUTES.includes('/company/careers'));
+  assert.ok(LIVE_ROUTES.includes('/narrative'));
+
+  assert.equal(isRouteInPlanning('/'), false);
+  assert.equal(isRouteInPlanning('/products/thylas'), false);
+  assert.equal(isRouteInPlanning('/products/gsc?tab=scopes'), false);
+  assert.equal(isRouteInPlanning('/enterprise/'), false);
+  assert.equal(isRouteInPlanning('/business'), false);
+  assert.equal(isRouteInPlanning('/company/careers'), false);
+  assert.equal(isRouteInPlanning('/narrative'), false);
+  assert.equal(isRouteInPlanning('https://github.com/chord-ai'), false);
+  assert.equal(isRouteInPlanning('mailto:zhaoceaser@gmail.com'), false);
+
+  assert.equal(isRouteInPlanning('/research'), true);
+  assert.equal(isRouteInPlanning('/research/areas'), true);
+  assert.equal(isRouteInPlanning('/products/wam'), true);
+  assert.equal(isRouteInPlanning('/products/ecosystem'), true);
+  assert.equal(isRouteInPlanning('/developers/docs'), true);
+  assert.equal(isRouteInPlanning('/enterprise/solutions'), true);
+  assert.equal(isRouteInPlanning('/company/about'), true);
+  assert.equal(isRouteInPlanning('/company/news'), true);
 });

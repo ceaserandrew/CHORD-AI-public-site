@@ -15,6 +15,7 @@ import {
   NARRATIVE_ROUTE,
   TOPBAR_SECTIONS,
   isExactRouteActive,
+  isRouteInPlanning,
   isTopbarSectionActive,
   type TopbarSection,
 } from '@/lib/navigation';
@@ -444,10 +445,35 @@ export function GlobalTopbar({
                       onPointerLeave={() => setHoveredItemId(null)}
                     >
                       {activeSection.items.map((item) => {
+                        const inPlanning = isRouteInPlanning(item.href);
                         const isHovered = hoveredItemId === item.id;
                         const isCurrentSub = isExactRouteActive(pathname, item.href);
                         const isMuted =
                           hoveredItemId !== null && !isHovered;
+
+                        if (inPlanning) {
+                          return (
+                            <li key={item.id}>
+                              <span
+                                aria-disabled="true"
+                                className={cn(
+                                  'inline-flex cursor-default flex-wrap items-baseline gap-x-3 font-sans text-[1.75rem] font-medium leading-[1.2] tracking-[-0.025em] select-none xl:text-[1.95rem]',
+                                  isDark ? 'text-white/25' : 'text-[#A1A1AA]'
+                                )}
+                              >
+                                <span>{item.label}</span>
+                                <span
+                                  className={cn(
+                                    'font-sans text-xs font-normal tracking-normal',
+                                    isDark ? 'text-white/30' : 'text-[#A1A1AA]'
+                                  )}
+                                >
+                                  In Planning
+                                </span>
+                              </span>
+                            </li>
+                          );
+                        }
 
                         return (
                           <li key={item.id}>
@@ -492,9 +518,31 @@ export function GlobalTopbar({
                       onPointerLeave={() => setHoveredItemId(null)}
                     >
                       {activeSection.items.map((item) => {
+                        const inPlanning = isRouteInPlanning(item.href);
                         const isHighlighted = hoveredItemId === item.id;
                         const isDimmed =
                           hoveredItemId !== null && !isHighlighted;
+
+                        if (inPlanning) {
+                          return (
+                            <li key={`${item.id}-context`}>
+                              <span
+                                aria-disabled="true"
+                                className={cn(
+                                  'inline-block cursor-default text-[0.9375rem] font-normal leading-[1.45] select-none',
+                                  isDark ? 'text-white/25' : 'text-[#A1A1AA]'
+                                )}
+                              >
+                                {item.positioning}
+                                <span className="mx-2" aria-hidden="true">
+                                  ·
+                                </span>
+                                <span className="text-xs">In Planning</span>
+                              </span>
+                            </li>
+                          );
+                        }
+
                         return (
                           <li key={`${item.id}-context`}>
                             <Link
@@ -523,6 +571,32 @@ export function GlobalTopbar({
                         );
                       })}
                     </ul>
+
+                    {activeSection.id === 'enterprise' && (
+                      <div
+                        className={cn(
+                          'mt-7 border-t pt-5',
+                          isDark ? 'border-white/10' : 'border-border-hairline'
+                        )}
+                      >
+                        <Link
+                          href="/enterprise"
+                          onClick={handleLinkClick}
+                          className={cn(
+                            'group inline-flex items-center gap-2 text-sm font-medium transition-colors',
+                            isDark
+                              ? 'text-white hover:text-[#7DD3FC]'
+                              : 'text-ink hover:text-accent'
+                          )}
+                        >
+                          <span>Explore CHORD for Business</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
+                    )}
 
                     {activeSection.id === 'company' && (
                       <div

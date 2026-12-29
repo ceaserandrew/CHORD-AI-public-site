@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Globe } from 'lucide-react';
+import { isRouteInPlanning } from '@/lib/navigation';
 import { FOOTER_SOCIAL_LINKS, UNIFIED_FOOTER_COLUMNS } from '@/lib/thylasData';
 import { ChordWordmark } from '@/components/brand/ChordWordmark';
 import { SocialBrandIcon } from '@/components/brand/SocialBrandIcons';
@@ -80,19 +81,39 @@ export function Footer({ surface = 'canvas' }: FooterProps) {
                     {group.heading}
                   </h2>
                   <ul className="space-y-2.5">
-                    {group.links.map((item) => (
-                      <li key={`${group.heading}-${item.href}-${item.label}`}>
-                        <Link
-                          href={item.href}
-                          className={cn(
-                            'font-sans text-sm leading-snug transition-colors duration-150',
-                            linkClass
-                          )}
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
+                    {group.links.map((item) => {
+                      const inPlanning = isRouteInPlanning(item.href);
+                      if (inPlanning) {
+                        return (
+                          <li key={`${group.heading}-${item.href}-${item.label}`}>
+                            <span
+                              aria-disabled="true"
+                              className={cn(
+                                'inline-flex cursor-default flex-wrap items-baseline gap-x-1.5 font-sans text-sm leading-snug select-none',
+                                isDark ? 'text-[#52525B]' : 'text-[#A1A1AA]'
+                              )}
+                            >
+                              <span>{item.label}</span>
+                              <span className="text-[11px]">· In Planning</span>
+                            </span>
+                          </li>
+                        );
+                      }
+
+                      return (
+                        <li key={`${group.heading}-${item.href}-${item.label}`}>
+                          <Link
+                            href={item.href}
+                            className={cn(
+                              'font-sans text-sm leading-snug transition-colors duration-150',
+                              linkClass
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}

@@ -2,8 +2,18 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, X } from 'lucide-react';
 import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  X,
+} from 'lucide-react';
+import {
+  CAREERS_RECIPIENT_EMAIL,
   formatRoleLocationMeta,
   validateApplicationInput,
   type ApplicationFieldErrors,
@@ -18,6 +28,10 @@ export interface SubmittedApplicationReceipt {
   applicantName: string;
   applicantEmail: string;
   referenceCode: string;
+  deliveryMode: 'direct' | 'mailto-fallback';
+  recipient: string;
+  mailtoHref: string;
+  plainTextSummary: string;
   submittedAt: string;
 }
 
@@ -30,17 +44,13 @@ interface RoleDetailDrawerProps {
   target: ActiveDrawerTarget;
   existingReceipt: SubmittedApplicationReceipt | null;
   onClose: () => void;
-  onSubmitSuccess: (payload: {
-    roleId: string;
-    roleTitle: string;
-    applicantName: string;
-    applicantEmail: string;
-  }) => SubmittedApplicationReceipt;
+  onSubmitSuccess: (receipt: SubmittedApplicationReceipt) => void;
 }
 
 const EMPTY_FORM: ApplicationFormInput = {
   fullName: '',
   email: '',
+  locationTimezone: '',
   portfolioUrl: '',
   note: '',
 };
@@ -52,6 +62,20 @@ interface RoleDrawerPanelProps {
   existingReceipt: SubmittedApplicationReceipt | null;
   onClose: () => void;
   onSubmitSuccess: RoleDetailDrawerProps['onSubmitSuccess'];
+}
+
+interface ApplyApiResponse {
+  ok?: boolean;
+  error?: string;
+  fieldErrors?: ApplicationFieldErrors;
+  deliveryMode?: 'direct' | 'mailto-fallback';
+  referenceCode?: string;
+  recipient?: string;
+  roleId?: string;
+  roleTitle?: string;
+  mailtoHref?: string;
+  plainTextSummary?: string;
+  submittedAt?: string;
 }
 
 function RoleDrawerPanel({
@@ -70,6 +94,9 @@ function RoleDrawerPanel({
   const [formValues, setFormValues] =
     useState<ApplicationFormInput>(EMPTY_FORM);
   const [errors, setErrors] = useState<ApplicationFieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [latestReceipt, setLatestReceipt] =
     useState<SubmittedApplicationReceipt | null>(existingReceipt);
 
@@ -77,6 +104,7 @@ function RoleDrawerPanel({
   const titleId = useId();
   const nameId = useId();
   const emailId = useId();
+  const locationId = useId();
   const urlId = useId();
   const noteId = useId();
 
@@ -105,7 +133,9 @@ function RoleDrawerPanel({
   }, [onClose]);
 
   const activeTitle =
-    target.kind === 'general' ? 'General interest' : target.role.title;
+    target.kind === 'general'
+      ? 'Founder Team — General Interest'
+      : target.role.title;
   const activeRoleId =
     target.kind === 'general' ? 'general-interest' : target.role.id;
   const activeReceipt = latestReceipt ?? existingReceipt;
@@ -115,6 +145,9 @@ function RoleDrawerPanel({
     value: string
   ) => {
     setFormValues((prev) => ({ ...prev, [field]: value }));
+    if (submitError) {
+      setSubmitError(null);
+    }
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -124,24 +157,86 @@ function RoleDrawerPanel({
     }
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     const validation = validateApplicationInput(formValues);
     if (!validation.valid) {
       setErrors(validation.errors);
+      setSubmitError(null);
       return;
     }
 
-    const receipt = onSubmitSuccess({
-      roleId: activeRoleId,
-      roleTitle: activeTitle,
-      applicantName: formValues.fullName.trim(),
-      applicantEmail: formValues.email.trim(),
-    });
-    setLatestReceipt(receipt);
-    setErrors({});
-    setFormValues(EMPTY_FORM);
-    setView('submitted');
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const response = await fetch('/api/careers/apply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          roleId: activeRoleId,
+          fullName: formValues.fullName.trim(),
+          email: formValues.email.trim(),
+          locationTimezone: formValues.locationTimezone.trim(),
+          portfolioUrl: formValues.portfolioUrl.trim(),
+          note: formValues.note.trim(),
+        }),
+      });
+
+      const data = (await response.json()) as ApplyApiResponse;
+
+      if (!response.ok || !data.ok) {
+        if (data.fieldErrors) {
+          setErrors(data.fieldErrors);
+        }
+        setSubmitError(
+          data.error ||
+            `We could not process your submission right now. You may also email ${CAREERS_RECIPIENT_EMAIL} directly.`
+        );
+        return;
+      }
+
+      const receipt: SubmittedApplicationReceipt = {
+        roleId: data.roleId || activeRoleId,
+        roleTitle: data.roleTitle || activeTitle,
+        applicantName: formValues.fullName.trim(),
+        applicantEmail: formValues.email.trim(),
+        referenceCode: data.referenceCode || 'CHRD-01000',
+        deliveryMode: data.deliveryMode || 'mailto-fallback',
+        recipient: data.recipient || CAREERS_RECIPIENT_EMAIL,
+        mailtoHref: data.mailtoHref || `mailto:${CAREERS_RECIPIENT_EMAIL}`,
+        plainTextSummary: data.plainTextSummary || '',
+        submittedAt: data.submittedAt || new Date().toISOString(),
+      };
+
+      onSubmitSuccess(receipt);
+      setLatestReceipt(receipt);
+      setErrors({});
+      setFormValues(EMPTY_FORM);
+      setCopiedSummary(false);
+      setView('submitted');
+    } catch {
+      setSubmitError(
+        `Network error while sending your application. Please try again or email ${CAREERS_RECIPIENT_EMAIL} directly.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCopySummary = async () => {
+    if (!activeReceipt?.plainTextSummary) return;
+    try {
+      await navigator.clipboard.writeText(activeReceipt.plainTextSummary);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2500);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts; mailto link remains active.
+    }
   };
 
   return (
@@ -168,7 +263,9 @@ function RoleDrawerPanel({
               <span>{formatRoleLocationMeta(target.role)}</span>
             </p>
           ) : (
-            <p className="truncate">CHORD AI · Open application</p>
+            <p className="truncate">
+              CHORD AI · Founder Team · Open application
+            </p>
           )}
         </div>
 
@@ -243,14 +340,14 @@ function RoleDrawerPanel({
             </p>
 
             <p className="mt-4 font-sans text-xs text-[#76767D]">
-              Concise role template · Final team scope and compensation band are
-              confirmed during conversation.
+              Founder Team · Pre-salary stage compensated via founding equity
+              pool · Applications route to {CAREERS_RECIPIENT_EMAIL}.
             </p>
 
             <div className="mt-9 space-y-8 border-t border-[#E8E8EC] pt-8">
               <section>
                 <h3 className="font-sans text-xs font-semibold tracking-[0.02em] text-[#0D0D0D]">
-                  About the team
+                  About the role
                 </h3>
                 <p className="mt-3 font-sans text-[0.9375rem] leading-[1.68] text-[#4A4A50]">
                   {target.role.teamContext}
@@ -306,9 +403,18 @@ function RoleDrawerPanel({
             </h2>
             <p className="mt-3 font-sans text-sm leading-[1.65] text-[#5C5C62]">
               {target.kind === 'general'
-                ? 'Tell us what you are studying or building. Our research, engineering, and design leads review direct notes year-round.'
-                : 'Share a brief introduction and links to work you are proud of. No formal cover letter required.'}
+                ? `Tell us what you are studying or building. Submissions route directly to ${CAREERS_RECIPIENT_EMAIL}.`
+                : `Share a brief introduction and links to work you are proud of. Submissions route directly to ${CAREERS_RECIPIENT_EMAIL}.`}
             </p>
+
+            {submitError && (
+              <div
+                role="alert"
+                className="mt-6 rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 font-sans text-xs leading-relaxed text-[#991B1B]"
+              >
+                {submitError}
+              </div>
+            )}
 
             <form
               id="careers-application-form"
@@ -395,6 +501,45 @@ function RoleDrawerPanel({
 
               <div>
                 <label
+                  htmlFor={locationId}
+                  className="block font-sans text-xs font-medium text-[#0D0D0D]"
+                >
+                  Location / Timezone{' '}
+                  <span className="text-[#76767D]">(optional)</span>
+                </label>
+                <input
+                  id={locationId}
+                  name="locationTimezone"
+                  type="text"
+                  value={formValues.locationTimezone}
+                  onChange={(e) =>
+                    handleFieldChange('locationTimezone', e.target.value)
+                  }
+                  aria-invalid={Boolean(errors.locationTimezone)}
+                  aria-describedby={
+                    errors.locationTimezone ? `${locationId}-error` : undefined
+                  }
+                  placeholder="e.g., Chengdu (UTC+8) or Remote (UTC-5)"
+                  className={cn(
+                    'mt-2 block w-full rounded-lg border bg-[#FAFAFB] px-3.5 py-2.5 font-sans text-sm text-[#0D0D0D] placeholder:text-[#8E8E95] transition-colors focus:bg-white focus:outline-none',
+                    errors.locationTimezone
+                      ? 'border-[#B91C1C] focus:border-[#B91C1C]'
+                      : 'border-[#E2E2E7] focus:border-[#0D0D0D]'
+                  )}
+                />
+                {errors.locationTimezone && (
+                  <p
+                    id={`${locationId}-error`}
+                    role="alert"
+                    className="mt-1.5 font-sans text-xs text-[#B91C1C]"
+                  >
+                    {errors.locationTimezone}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
                   htmlFor={urlId}
                   className="block font-sans text-xs font-medium text-[#0D0D0D]"
                 >
@@ -450,7 +595,7 @@ function RoleDrawerPanel({
                   aria-describedby={
                     errors.note ? `${noteId}-error` : undefined
                   }
-                  placeholder="Share a project, paper, or system you built and what draws you to this role."
+                  placeholder="Share a project, paper, visual portfolio, or system you built and what draws you to the Founder Team."
                   className={cn(
                     'mt-2 block w-full resize-y rounded-lg border bg-[#FAFAFB] px-3.5 py-2.5 font-sans text-sm leading-relaxed text-[#0D0D0D] placeholder:text-[#8E8E95] transition-colors focus:bg-white focus:outline-none',
                     errors.note
@@ -476,7 +621,11 @@ function RoleDrawerPanel({
           <div data-testid="application-receipt" className="py-4">
             <div className="inline-flex items-center gap-2 font-sans text-xs font-medium text-[#166534]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Application interest recorded</span>
+              <span>
+                {activeReceipt.deliveryMode === 'direct'
+                  ? `Application sent to ${activeReceipt.recipient}`
+                  : `Application packet prepared for ${activeReceipt.recipient}`}
+              </span>
             </div>
 
             <h2
@@ -486,20 +635,44 @@ function RoleDrawerPanel({
               Thank you, {activeReceipt.applicantName}.
             </h2>
 
-            <p className="mt-3 font-sans text-sm leading-[1.68] text-[#5C5C62]">
-              Your interest for{' '}
-              <span className="font-medium text-[#0D0D0D]">
-                {activeReceipt.roleTitle}
-              </span>{' '}
-              has been captured in this session. Once live recruiting endpoints
-              are connected, submissions route directly to the hiring lead.
-            </p>
+            {activeReceipt.deliveryMode === 'direct' ? (
+              <p className="mt-3 font-sans text-sm leading-[1.68] text-[#5C5C62]">
+                Your application for{' '}
+                <span className="font-medium text-[#0D0D0D]">
+                  {activeReceipt.roleTitle}
+                </span>{' '}
+                has been delivered directly to{' '}
+                <span className="font-medium text-[#0D0D0D]">
+                  {activeReceipt.recipient}
+                </span>
+                .
+              </p>
+            ) : (
+              <p className="mt-3 font-sans text-sm leading-[1.68] text-[#5C5C62]">
+                Your application for{' '}
+                <span className="font-medium text-[#0D0D0D]">
+                  {activeReceipt.roleTitle}
+                </span>{' '}
+                is formatted and ready. Use the button below to dispatch it via
+                your email client to{' '}
+                <span className="font-medium text-[#0D0D0D]">
+                  {activeReceipt.recipient}
+                </span>
+                , or copy the plain-text summary directly.
+              </p>
+            )}
 
             <dl className="mt-8 divide-y divide-[#E8E8EC] border-t border-b border-[#E8E8EC] font-sans text-sm">
               <div className="flex items-center justify-between gap-4 py-3.5">
                 <dt className="text-[#6E6E73]">Reference</dt>
                 <dd className="font-mono text-xs text-[#0D0D0D] tabular-nums">
                   {activeReceipt.referenceCode}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-4 py-3.5">
+                <dt className="text-[#6E6E73]">Recipient</dt>
+                <dd className="text-right font-mono text-xs text-[#0D0D0D]">
+                  {activeReceipt.recipient}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4 py-3.5">
@@ -516,22 +689,66 @@ function RoleDrawerPanel({
               </div>
             </dl>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0D0D0D] px-5 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[#262626]"
-              >
-                Return to open roles
-              </button>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {activeReceipt.deliveryMode === 'mailto-fallback' ? (
+                <a
+                  data-testid="mailto-handoff-link"
+                  href={activeReceipt.mailtoHref}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0D0D0D] px-5 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[#262626]"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  <span>Send via Email ({activeReceipt.recipient})</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0D0D0D] px-5 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[#262626]"
+                >
+                  Return to open roles
+                </button>
+              )}
+
+              {activeReceipt.plainTextSummary && (
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#E2E2E7] px-4 py-2.5 font-sans text-sm font-medium text-[#0D0D0D] whitespace-nowrap transition-colors hover:bg-[#F5F5F7]"
+                >
+                  {copiedSummary ? (
+                    <>
+                      <Check className="h-4 w-4 text-[#166534]" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      <span>Copy summary</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              {activeReceipt.deliveryMode === 'mailto-fallback' && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="inline-flex min-h-[40px] items-center font-sans text-sm font-medium text-[#4A4A50] whitespace-nowrap transition-colors hover:text-[#0D0D0D]"
+                >
+                  Return to open roles
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
                   setFormValues(EMPTY_FORM);
                   setErrors({});
+                  setSubmitError(null);
                   setView('apply');
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center font-sans text-sm font-medium text-[#4A4A50] whitespace-nowrap transition-colors hover:text-[#0D0D0D]"
+                className="inline-flex min-h-[40px] items-center font-sans text-sm font-medium text-[#4A4A50] whitespace-nowrap transition-colors hover:text-[#0D0D0D]"
               >
                 Submit updated note
               </button>
@@ -569,7 +786,8 @@ function RoleDrawerPanel({
             <button
               type="button"
               onClick={() => setView('details')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-medium text-[#5C5C62] whitespace-nowrap transition-colors hover:text-[#0D0D0D]"
+              disabled={isSubmitting}
+              className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-medium text-[#5C5C62] whitespace-nowrap transition-colors hover:text-[#0D0D0D] disabled:opacity-50"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back to overview</span>
@@ -578,7 +796,8 @@ function RoleDrawerPanel({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[44px] items-center font-sans text-sm font-medium text-[#5C5C62] whitespace-nowrap transition-colors hover:text-[#0D0D0D]"
+              disabled={isSubmitting}
+              className="inline-flex min-h-[44px] items-center font-sans text-sm font-medium text-[#5C5C62] whitespace-nowrap transition-colors hover:text-[#0D0D0D] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -587,10 +806,20 @@ function RoleDrawerPanel({
           <button
             type="submit"
             form="careers-application-form"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0D0D0D] px-6 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#262626]"
+            disabled={isSubmitting}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0D0D0D] px-6 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span>Submit application</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Submitting...</span>
+              </>
+            ) : (
+              <>
+                <span>Submit application</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
           </button>
         </div>
       )}

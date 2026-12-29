@@ -8,6 +8,7 @@ import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import {
   NARRATIVE_ROUTE,
   TOPBAR_SECTIONS,
+  isRouteInPlanning,
   isTopbarSectionActive,
   type TopbarSection,
 } from '@/lib/navigation';
@@ -24,7 +25,7 @@ export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
   const pathname = usePathname();
   const sharedStage = useOptionalSharedNarrativeStage();
   const [expandedId, setExpandedId] = useState<TopbarSection['id'] | null>(
-    'research'
+    'products'
   );
 
   useEffect(() => {
@@ -109,22 +110,62 @@ export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
 
                     {isExpanded && (
                       <ul className="space-y-1 pb-5 pl-1">
-                        {section.items.map((item) => (
-                          <li key={item.id}>
+                        {section.id === 'enterprise' && (
+                          <li>
                             <Link
-                              href={item.href}
+                              href="/enterprise"
                               onClick={onClose}
                               className="flex flex-col py-2 text-ink transition-colors hover:text-accent"
                             >
                               <span className="text-[0.9375rem] font-medium">
-                                {item.label}
+                                CHORD for Business
                               </span>
                               <span className="text-xs text-ink-muted">
-                                {item.positioning}
+                                Enterprise overview and workflow platform
                               </span>
                             </Link>
                           </li>
-                        ))}
+                        )}
+                        {section.items.map((item) => {
+                          const inPlanning = isRouteInPlanning(item.href);
+                          if (inPlanning) {
+                            return (
+                              <li key={item.id}>
+                                <div
+                                  aria-disabled="true"
+                                  className="flex cursor-default flex-col py-2 text-[#A1A1AA] select-none"
+                                >
+                                  <span className="flex items-baseline gap-2 text-[0.9375rem] font-medium">
+                                    <span>{item.label}</span>
+                                    <span className="text-xs font-normal">
+                                      In Planning
+                                    </span>
+                                  </span>
+                                  <span className="text-xs text-[#B4B4BC]">
+                                    {item.positioning}
+                                  </span>
+                                </div>
+                              </li>
+                            );
+                          }
+
+                          return (
+                            <li key={item.id}>
+                              <Link
+                                href={item.href}
+                                onClick={onClose}
+                                className="flex flex-col py-2 text-ink transition-colors hover:text-accent"
+                              >
+                                <span className="text-[0.9375rem] font-medium">
+                                  {item.label}
+                                </span>
+                                <span className="text-xs text-ink-muted">
+                                  {item.positioning}
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        })}
                       </ul>
                     )}
                   </li>

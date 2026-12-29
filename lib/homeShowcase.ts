@@ -63,6 +63,21 @@ export interface HomeShowcaseSectionHeader {
   actionHref: string;
 }
 
+export interface FounderManifestoData {
+  author: string;
+  date: string;
+  paragraphs: readonly string[];
+  closing: string;
+}
+
+export interface RelatedProductItem {
+  id: string;
+  name: string;
+  href: string | null;
+  status: 'live' | 'in-planning';
+  subtitle: string;
+}
+
 export interface HomeShowcaseCatalog {
   featuredLead: HomeShowcaseEntry;
   featuredSecondary: readonly [HomeShowcaseEntry, HomeShowcaseEntry];
@@ -73,6 +88,48 @@ export interface HomeShowcaseCatalog {
   latestResearchHeader: HomeShowcaseSectionHeader;
   latestResearch: readonly HomeShowcaseEntry[];
 }
+
+export const FOUNDER_MANIFESTO: FounderManifestoData = {
+  author: 'ceaserzhao',
+  date: '02026.12.28',
+  paragraphs: [
+    'CHORD AI is an organization dedicated to expanding the boundaries of AI applications and innovating human–computer interaction, composed of the non-profit CHORD AI Lab and the commercial CHORD AI Group.',
+    'Our current research focuses on agent frameworks, the internal mechanisms of LLMs and world models, human–computer interaction innovation, and meta-cognition frameworks.',
+    'We operate with a distinctive organizational architecture, culture, and methodology.',
+  ],
+  closing: 'Just dive into Patterns, and let it Happen.',
+};
+
+export const HOMEPAGE_RELATED_PRODUCTS: readonly RelatedProductItem[] = [
+  {
+    id: 'thylas',
+    name: 'Thylas',
+    href: '/products/thylas',
+    status: 'live',
+    subtitle: 'AI Dialogue System',
+  },
+  {
+    id: 'gsc',
+    name: 'GSC',
+    href: '/products/gsc',
+    status: 'live',
+    subtitle: 'Persistent Context Infrastructure',
+  },
+  {
+    id: 'rym',
+    name: 'Rym',
+    href: null,
+    status: 'in-planning',
+    subtitle: 'In Planning',
+  },
+  {
+    id: 'wam',
+    name: 'WAM',
+    href: '/products/wam',
+    status: 'in-planning',
+    subtitle: 'In Planning',
+  },
+] as const;
 
 /**
  * Pure-English placeholder editorial catalog powering the four-band homepage gallery

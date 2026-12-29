@@ -1,21 +1,19 @@
 /**
- * CHORD AI Careers — Pure Data Catalog, Filtering & Form Validation Engine
+ * CHORD AI Careers — Founder Team Catalog, Filtering, Validation & Email Payload Engine
  *
- * All open roles below are concise placeholder templates structured for easy
- * manual replacement once live openings are ready. Keep entries in this single
- * module so filtering, team grouping, and the role detail drawer update
- * automatically.
+ * All five founding positions belong to the Founder Team under an equity-pool
+ * allocation model (pre-salary stage). Submissions route to zhaoceaser@gmail.com.
  */
 
-export type CareerTeam =
-  | 'Research'
-  | 'Engineering'
-  | 'Product & Design'
-  | 'Operations';
+export const CAREERS_RECIPIENT_EMAIL = 'zhaoceaser@gmail.com' as const;
 
-export type CareerLocation = 'San Francisco' | 'London' | 'Remote';
+export type CareerTeam = 'Founder Team';
 
-export type CareerWorkModel = 'Hybrid' | 'On-site' | 'Remote';
+export type CareerLocation = 'Remote' | 'Chengdu';
+
+export type CareerWorkModel = 'Remote' | 'On-site';
+
+export type CareerEmploymentType = 'Equity Pool · Pre-Salary';
 
 export interface CareerRole {
   id: string;
@@ -23,13 +21,11 @@ export interface CareerRole {
   team: CareerTeam;
   location: CareerLocation;
   workModel: CareerWorkModel;
-  employmentType: 'Full-time';
+  employmentType: CareerEmploymentType;
   summary: string;
   teamContext: string;
   responsibilities: readonly string[];
   qualifications: readonly string[];
-  /** Marks concise starter records intended for future replacement with live reqs. */
-  isPlaceholder: true;
 }
 
 export interface CareerPrinciple {
@@ -70,7 +66,7 @@ export interface BenefitListItem {
 }
 
 export interface BenefitCategoryCard {
-  id: 'employees' | 'life-family' | 'culture-dev';
+  id: 'equity' | 'rhythm' | 'craft';
   title: string;
   charmKey: 'amber' | 'coral' | 'emerald';
   items: readonly BenefitListItem[];
@@ -90,6 +86,7 @@ export interface RoleTeamGroup {
 export interface ApplicationFormInput {
   fullName: string;
   email: string;
+  locationTimezone: string;
   portfolioUrl: string;
   note: string;
 }
@@ -97,6 +94,7 @@ export interface ApplicationFormInput {
 export interface ApplicationFieldErrors {
   fullName?: string;
   email?: string;
+  locationTimezone?: string;
   portfolioUrl?: string;
   note?: string;
 }
@@ -106,6 +104,18 @@ export interface ApplicationValidationResult {
   errors: ApplicationFieldErrors;
 }
 
+export interface ApplicationEmailPayload {
+  recipient: string;
+  subject: string;
+  text: string;
+  replyTo: string;
+}
+
+export const FOUNDER_TEAM_STAGE_NOTICE = {
+  eyebrow: 'Founder Team · Equity Pool Allocation (Pre-Salary Stage)',
+  body: 'All five open positions below belong to the CHORD AI Founder Team. At this founding stage there is no cash salary yet — contributors participate directly in the founding equity pool and help define our architecture, culture, and long-term direction.',
+} as const;
+
 export const INITIAL_ROLE_FILTERS: RoleFilterState = {
   query: '',
   team: 'All',
@@ -114,25 +124,16 @@ export const INITIAL_ROLE_FILTERS: RoleFilterState = {
 
 export const CAREER_TEAM_OPTIONS: readonly ('All' | CareerTeam)[] = [
   'All',
-  'Research',
-  'Engineering',
-  'Product & Design',
-  'Operations',
+  'Founder Team',
 ] as const;
 
 export const CAREER_LOCATION_OPTIONS: readonly ('All' | CareerLocation)[] = [
   'All',
-  'San Francisco',
-  'London',
   'Remote',
+  'Chengdu',
 ] as const;
 
-const CANONICAL_TEAM_ORDER: readonly CareerTeam[] = [
-  'Research',
-  'Engineering',
-  'Product & Design',
-  'Operations',
-];
+const CANONICAL_TEAM_ORDER: readonly CareerTeam[] = ['Founder Team'];
 
 export const CAREERS_PRINCIPLES: readonly CareerPrinciple[] = [
   {
@@ -143,7 +144,7 @@ export const CAREERS_PRINCIPLES: readonly CareerPrinciple[] = [
   {
     index: '02',
     title: 'Small teams, complete ownership',
-    body: 'Researchers, systems engineers, and designers sit inside the same working loop. The person who frames a question stays close to the architecture that answers it.',
+    body: 'Researchers, systems engineers, and artists sit inside the same working loop. The person who frames a question stays close to the architecture that answers it.',
   },
   {
     index: '03',
@@ -159,34 +160,24 @@ export const CAREERS_PRINCIPLES: readonly CareerPrinciple[] = [
 
 export const CAREERS_BENEFITS: readonly CareerBenefit[] = [
   {
-    title: 'Compensation & equity',
+    title: 'Founding equity pool',
     description:
-      'Competitive base salary paired with meaningful long-term equity ownership reviewed transparently as the company grows.',
+      'Pre-salary stage with direct allocation from the CHORD AI founding equity pool, structured transparently around long-term ownership.',
   },
   {
-    title: 'Health & family care',
+    title: 'Dual Lab & Group horizon',
     description:
-      'Comprehensive medical, dental, and vision coverage for you and your dependents, plus generous parental and family leave.',
+      'Work across the non-profit CHORD AI Lab and commercial CHORD AI Group, bridging fundamental inquiry with durable products.',
   },
   {
-    title: 'Research & learning support',
+    title: 'Remote & Chengdu studio',
     description:
-      'Annual stipend for papers, conferences, books, courses, and independent technical study aligned with your craft.',
+      'Four remote-first founding roles paired with an in-person convergence role working directly alongside Ceaser in Chengdu.',
   },
   {
-    title: 'Equipment & workspace',
+    title: 'Direct architectural authorship',
     description:
-      'High-spec compute hardware, studio-grade peripherals, and ergonomic desk setup whether you work from a hub or home.',
-  },
-  {
-    title: 'Focused schedules & rest',
-    description:
-      'Low-meeting operating norms with protected deep-work blocks and flexible paid time off that teams actively take.',
-  },
-  {
-    title: 'Hubs & remote rhythm',
-    description:
-      'Quiet studios in San Francisco and London alongside thoughtful remote roles with regular in-person working weeks.',
+      'Shape our infrastructure, visual identity, agent protocols, and meta-cognitive frameworks from first principles rather than inheriting legacy layers.',
   },
 ] as const;
 
@@ -194,13 +185,13 @@ export const CAREERS_CULTURE_CARDS: readonly CultureStackCard[] = [
   {
     id: 'mission-aligned',
     title: 'Mission-aligned',
-    body: 'Our mission gives the work a shared purpose across teams. It guides the choices we make, from the research we pursue to how we consider the long-term impact of our work on people and society.',
+    body: 'Our mission gives the work a shared purpose across CHORD AI Lab and CHORD AI Group. It guides the choices we make, from the research we pursue to how we shape human–computer interaction.',
     surfaceColor: '#FFD43B',
   },
   {
     id: 'bold-ambition',
     title: 'Bold ambition',
-    body: 'There’s no blueprint for much of what we do. We take on difficult problems with imagination, rigor, and responsibility, with a willingness to challenge assumptions and explore new approaches as we go.',
+    body: 'There is no blueprint for much of what we do. We take on difficult questions in agent frameworks, LLMs, world models, and meta-cognition with imagination and structural rigor.',
     surfaceColor: '#CFA8FF',
   },
   {
@@ -212,293 +203,214 @@ export const CAREERS_CULTURE_CARDS: readonly CultureStackCard[] = [
   {
     id: 'craft-as-research',
     title: 'Craft as research',
-    body: 'Interface clarity is never an afterthought applied once modeling ends. Researchers, systems engineers, and designers sit inside the same working loop from first hypothesis to shipped product.',
+    body: 'Interface clarity and narrative craft are never afterthoughts applied once modeling ends. Researchers, systems architects, and artists sit inside the same working loop.',
     surfaceColor: '#9BE7BE',
   },
 ] as const;
 
 export const CAREERS_BENEFIT_CATEGORIES: readonly BenefitCategoryCard[] = [
   {
-    id: 'employees',
-    title: 'For employees',
+    id: 'equity',
+    title: 'Founding equity & alignment',
     charmKey: 'amber',
     items: [
       {
-        icon: 'stethoscope',
-        label: 'Competitive health and well-being benefits tailored to your location',
-      },
-      {
-        icon: 'brain',
-        label: 'Mental healthcare support and confidential counseling',
-      },
-      {
-        icon: 'heart-pulse',
-        label: 'Annual lifestyle and home studio spending allowance',
-      },
-      {
         icon: 'circle-dollar',
-        label: 'Company-sponsored retirement plan and long-term equity',
+        label: 'Pre-salary stage compensated directly through the founding equity pool',
       },
       {
-        icon: 'plane',
-        label: 'Global business travel coverage for you and accompanying dependents',
+        icon: 'briefcase',
+        label: 'Clear milestone review as CHORD AI Group commercializes and scales',
+      },
+      {
+        icon: 'check',
+        label: 'Founding-member seat across both CHORD AI Lab and CHORD AI Group',
+      },
+      {
+        icon: 'users',
+        label: 'Direct collaboration with Ceaser and the core founding circle',
       },
     ],
   },
   {
-    id: 'life-family',
-    title: 'Life & family',
+    id: 'rhythm',
+    title: 'Working rhythm',
     charmKey: 'coral',
     items: [
       {
         icon: 'check',
-        label: '24 weeks paid parental leave, including adoption',
+        label: 'Remote-first collaboration across timezones for four founding roles',
       },
       {
         icon: 'check',
-        label: 'Flexible work-from-home transition following parental leave',
+        label: 'In-person Chengdu studio partnership for organizational convergence work',
       },
       {
         icon: 'check',
-        label: 'Comprehensive life and disability coverage',
+        label: 'Low-meeting operating norms with protected deep-work blocks',
       },
       {
         icon: 'check',
-        label: 'Fertility treatment and family planning support',
-      },
-      {
-        icon: 'check',
-        label: 'Backup childcare, eldercare, and family assistance',
-      },
-      {
-        icon: 'check',
-        label: 'Generous paid time off to rest and recharge',
+        label: 'Written-first design memos, specs, and transparent decision trails',
       },
     ],
   },
   {
-    id: 'culture-dev',
-    title: 'Culture & development',
+    id: 'craft',
+    title: 'Inquiry & authorship',
     charmKey: 'emerald',
     items: [
       {
         icon: 'book-open',
-        label: 'Annual learning, papers, and development stipend',
+        label: 'Open research scope spanning agents, LLMs, world models, and HCI',
       },
       {
-        icon: 'briefcase',
-        label: 'Research conference and technical travel budget',
-      },
-      {
-        icon: 'users',
-        label: 'Cross-disciplinary reading groups and guilds',
-      },
-      {
-        icon: 'party-popper',
-        label: 'Team gatherings and seasonal studio working weeks',
-      },
-      {
-        icon: 'utensils',
-        label: 'Daily breakfast, lunch, and dinner at our primary hubs',
+        icon: 'brain',
+        label: 'Room to pursue foundational meta-cognition and convergence questions',
       },
       {
         icon: 'message-circle',
-        label: 'Dedicated coaching sessions for you and your craft',
+        label: 'Unfiltered critique loops between research, systems, and visual craft',
+      },
+      {
+        icon: 'party-popper',
+        label: 'Co-authoring flagship releases including Thylas, GSC, Rym, and WAM',
       },
     ],
   },
 ] as const;
 
 /**
- * Concise placeholder role templates.
- * Replace entries in this array when publishing finalized openings.
+ * CHORD AI Founder Team Openings (5 roles: 4 Remote, 1 Chengdu).
+ * Pre-salary stage with founding equity pool allocation.
  */
 export const CAREER_ROLES: readonly CareerRole[] = [
   {
-    id: 'research-scientist-structured-reasoning',
-    title: 'Research Scientist, Structured Reasoning',
-    team: 'Research',
-    location: 'San Francisco',
-    workModel: 'Hybrid',
-    employmentType: 'Full-time',
-    summary:
-      'Design training objectives and formal verification benchmarks for long-horizon collaborative reasoning.',
-    teamContext:
-      'The Reasoning group studies how models maintain coherent assumptions, surface uncertainty, and revise plans across multi-turn human collaboration.',
-    responsibilities: [
-      'Formulate and run experiments improving multi-step state consistency and grounded revision.',
-      'Build reproducible evaluation suites measuring factual precision and calibration under ambiguity.',
-      'Collaborate directly with systems engineers to translate research prototypes into Thylas.',
-    ],
-    qualifications: [
-      'Track record of original work in machine learning, formal reasoning, or language model post-training.',
-      'Fluency in Python and modern distributed training or evaluation workflows.',
-      'Clear written communication and comfort critiquing experimental assumptions rigorously.',
-    ],
-    isPlaceholder: true,
-  },
-  {
-    id: 'research-engineer-verification-evals',
-    title: 'Research Engineer, Verification & Evals',
-    team: 'Research',
-    location: 'London',
-    workModel: 'Hybrid',
-    employmentType: 'Full-time',
-    summary:
-      'Build high-signal evaluation harnesses that test agent reliability before capabilities reach production.',
-    teamContext:
-      'Verification & Evals creates the empirical backbone behind every model and workflow release at CHORD AI, turning qualitative failure modes into crisp tests.',
-    responsibilities: [
-      'Architect deterministic and rubric-based evaluation pipelines across multi-agent dialogue tasks.',
-      'Partner with researchers to diagnose regression patterns and inspect trajectory traces.',
-      'Maintain lightweight internal tooling for comparing model versions side by side.',
-    ],
-    qualifications: [
-      'Strong software engineering fundamentals in Python or TypeScript alongside ML evaluation experience.',
-      'Careful statistical intuition for isolating signal from noisy benchmark runs.',
-      'Experience designing developer-friendly test infrastructure or data pipelines.',
-    ],
-    isPlaceholder: true,
-  },
-  {
-    id: 'staff-systems-engineer-agent-runtime',
-    title: 'Staff Systems Engineer, Agent Runtime',
-    team: 'Engineering',
-    location: 'San Francisco',
-    workModel: 'Hybrid',
-    employmentType: 'Full-time',
-    summary:
-      'Lead the low-latency orchestration layer that coordinates persistent agent sessions and tool execution.',
-    teamContext:
-      'Runtime Engineering builds the durable execution engine powering Thylas workspaces, ensuring concurrent human and agent actions remain predictable and inspectable.',
-    responsibilities: [
-      'Design fault-tolerant state machines for long-running multi-agent sessions and resumable timelines.',
-      'Optimize streaming throughput, checkpoint latency, and isolation boundaries across tool sandboxes.',
-      'Establish architectural standards and mentor engineers across core platform services.',
-    ],
-    qualifications: [
-      'Deep experience building distributed backend systems, runtimes, or event-sourced architectures.',
-      'Proficiency in Rust, Go, or TypeScript with disciplined production observability habits.',
-      'Proven ability to simplify complex concurrency models into reliable primitives.',
-    ],
-    isPlaceholder: true,
-  },
-  {
-    id: 'senior-frontend-engineer-workspace-systems',
-    title: 'Senior Frontend Engineer, Workspace Systems',
-    team: 'Engineering',
+    id: 'cloud-deployment-specialist',
+    title: 'Cloud Deployment Specialist',
+    team: 'Founder Team',
     location: 'Remote',
     workModel: 'Remote',
-    employmentType: 'Full-time',
+    employmentType: 'Equity Pool · Pre-Salary',
     summary:
-      'Craft fast, keyboard-first collaborative interfaces for inspecting structured dialogue and live artifacts.',
+      'Architect and operate our cloud deployment backbone—beginning with agile third-party cloud platforms and evolving into our own self-built deployment infrastructure.',
     teamContext:
-      'Workspace Systems turns complex reasoning graphs and parallel agent streams into calm, editorial-grade web software that feels instantaneous.',
+      'As a founding infrastructure partner in the Founder Team, you own how CHORD AI ships, scales, and isolates Thylas, GSC, and upcoming systems from early managed cloud stacks to custom in-house infrastructure.',
     responsibilities: [
-      'Implement resilient client state synchronization for multi-pane workspaces and live timelines.',
-      'Raise the bar on typographic fidelity, accessibility, and 60fps interaction responsiveness.',
-      'Work hand-in-hand with designers to prototype and refine novel human-AI interaction patterns.',
+      'Design and maintain reliable early-stage deployments using third-party cloud providers, edge networks, and managed databases.',
+      'Plan and execute the staged transition from third-party hosting to a resilient self-built deployment and compute architecture.',
+      'Establish reproducible CI/CD pipelines, secrets hygiene, observability, and cost-disciplined runtime isolation across products.',
     ],
     qualifications: [
-      'Extensive production experience with React, TypeScript, and modern browser rendering performance.',
-      'High visual sensitivity and deep care for keyboard navigation, focus management, and semantic HTML.',
-      'Portfolio of intricate interactive web applications shipped with small engineering teams.',
+      'Hands-on production experience with modern cloud platforms, container orchestration, Linux networking, and infrastructure-as-code.',
+      'Pragmatic judgment on when to leverage managed services today versus building owned infrastructure for long-term control.',
+      'High autonomy and clear written communication in a lean, remote founding environment.',
     ],
-    isPlaceholder: true,
   },
   {
-    id: 'distributed-systems-engineer-context-storage',
-    title: 'Distributed Systems Engineer, Context Storage',
-    team: 'Engineering',
-    location: 'London',
-    workModel: 'Hybrid',
-    employmentType: 'Full-time',
-    summary:
-      'Engineer versioned memory and retrieval infrastructure for durable team and agent knowledge.',
-    teamContext:
-      'Context Storage ensures teams never lose the provenance behind a decision, indexing documents, citations, and session snapshots with strict access isolation.',
-    responsibilities: [
-      'Build versioned storage primitives supporting fast branching, diffing, and scoped context retrieval.',
-      'Design end-to-end encryption, tenant isolation, and audit logging across workspace boundaries.',
-      'Tune indexing and query latency across hybrid structured and semantic search workloads.',
-    ],
-    qualifications: [
-      'Strong background in databases, search engines, or storage systems engineering.',
-      'Familiarity with security-first multi-tenant architecture and data integrity guarantees.',
-      'Pragmatic debugging skills under real production scale and latency budgets.',
-    ],
-    isPlaceholder: true,
-  },
-  {
-    id: 'staff-product-designer-thylas',
-    title: 'Staff Product Designer, Thylas',
-    team: 'Product & Design',
-    location: 'San Francisco',
-    workModel: 'Hybrid',
-    employmentType: 'Full-time',
-    summary:
-      'Shape the visual language and interaction grammar of structured AI collaboration across desktop and web.',
-    teamContext:
-      'Design at CHORD AI sits directly beside research and engineering. We favor quiet typographic precision over decorative chrome.',
-    responsibilities: [
-      'Define end-to-end workflows for multi-party dialogue, artifact versioning, and verification states.',
-      'Evolve our typographic system, spatial rhythm, and reusable component architecture.',
-      'Prototype directly with engineers in code and conduct direct sessions with early research teams.',
-    ],
-    qualifications: [
-      'Demonstrated craft across complex productivity, developer, or editorial software products.',
-      'Strong command of typography, layout systems, and interaction prototyping.',
-      'Ability to synthesize ambiguous technical concepts into serene, obvious interfaces.',
-    ],
-    isPlaceholder: true,
-  },
-  {
-    id: 'product-manager-developer-platform',
-    title: 'Product Manager, Developer Platform',
-    team: 'Product & Design',
+    id: 'visual-narrative-artist',
+    title: 'Visual & Narrative Artist',
+    team: 'Founder Team',
     location: 'Remote',
     workModel: 'Remote',
-    employmentType: 'Full-time',
+    employmentType: 'Equity Pool · Pre-Salary',
     summary:
-      'Guide our APIs, SDKs, and schema standards for teams embedding verifiable reasoning into custom tools.',
+      'Shape CHORD AI’s visual voice and narrative artifacts—crafting posters, editorial narrative documents, branding decks, and visual worlds across Lab and Group.',
     teamContext:
-      'Developer Platform bridges CHORD AI’s core research runtime with external engineering teams building reliable agent workflows in production.',
+      'At CHORD AI, art and narrative are primary instruments of inquiry. Working inside the Founder Team, you translate abstract ideas in AI and human–computer interaction into unforgettable visual artifacts.',
     responsibilities: [
-      'Define roadmap priorities across API ergonomics, documentation, and developer onboarding.',
-      'Work directly with design partners to identify friction points and validate interface contracts.',
-      'Author crisp technical specifications that align research, runtime, and documentation teams.',
+      'Create release posters, editorial narrative documents, and cohesive branding decks for CHORD AI Lab and CHORD AI Group.',
+      'Evolve a distinct, timeless aesthetic language uniting typography, illustration, spatial composition, and motion direction.',
+      'Collaborate directly with researchers and founders to distill complex technical breakthroughs into resonant visual stories.',
     ],
     qualifications: [
-      'Experience owning developer-facing APIs, SDKs, or infrastructure products from zero to adoption.',
-      'Technical fluency to read API specs, inspect logs, and reason through systems trade-offs.',
-      'Clear, unhurried writing style grounded in concrete user evidence.',
+      'A distinctive portfolio demonstrating editorial art direction, poster design, narrative publications, or brand decks.',
+      'Strong sensitivity to typography, pacing, negative space, and conceptual storytelling over generic SaaS templates.',
+      'Curiosity about intelligence, computing history, and new forms of human–machine expression.',
     ],
-    isPlaceholder: true,
   },
   {
-    id: 'research-operations-lead',
-    title: 'Research Operations Lead',
-    team: 'Operations',
-    location: 'San Francisco',
+    id: 'agent-collaboration-researcher',
+    title: 'Agent Collaboration Researcher',
+    team: 'Founder Team',
+    location: 'Remote',
+    workModel: 'Remote',
+    employmentType: 'Equity Pool · Pre-Salary',
+    summary:
+      'Investigate multi-agent coordination, shared memory protocols, and human–agent collaboration primitives powering CHORD AI’s agent frameworks.',
+    teamContext:
+      'Within the Founder Team, this research track anchors how multiple agents and humans reason together across Thylas, GSC, and future collaborative runtimes without collapsing into opaque chaos.',
+    responsibilities: [
+      'Formulate and test architectures for multi-agent role allocation, conflict resolution, and persistent shared context.',
+      'Design reproducible evaluations measuring collaboration quality, grounding fidelity, and failure recovery across long horizons.',
+      'Publish internal research memos and co-design runtime primitives directly alongside systems builders.',
+    ],
+    qualifications: [
+      'Demonstrated independent research or engineering depth in multi-agent systems, LLM orchestration, or distributed cognition.',
+      'Comfort prototyping experiments rapidly in Python or TypeScript and critiquing failure traces honestly.',
+      'Clear analytical writing and excitement for building foundational frameworks from first principles.',
+    ],
+  },
+  {
+    id: 'meta-cognition-framework-researcher',
+    title: 'Meta-Cognition Framework Researcher',
+    team: 'Founder Team',
+    location: 'Remote',
+    workModel: 'Remote',
+    employmentType: 'Equity Pool · Pre-Salary',
+    summary:
+      'Explore and formalize meta-cognitive frameworks—studying how models and agents monitor uncertainty, reflect on reasoning traces, and adapt strategies over time.',
+    teamContext:
+      'Meta-cognition sits at the core of CHORD AI Lab’s inquiry into the internal mechanisms of LLMs and world models. You will push beyond surface prompting toward principled self-monitoring architectures.',
+    responsibilities: [
+      'Develop conceptual and empirical frameworks for model self-reflection, calibration, epistemic uncertainty, and strategy switching.',
+      'Investigate internal mechanisms of LLMs and world models to ground meta-cognitive loops in measurable structural signals.',
+      'Translate theoretical insights into inspectable protocols and interactive prototypes with the rest of the Founder Team.',
+    ],
+    qualifications: [
+      'Strong foundation in machine learning research, cognitive science, formal reasoning, or mechanistic interpretability.',
+      'Track record of original technical writing, open-source research experiments, or formal framework design.',
+      'Patience for deep open-ended questions combined with discipline to turn ideas into testable artifacts.',
+    ],
+  },
+  {
+    id: 'convergence-researcher',
+    title: 'Convergence Researcher',
+    team: 'Founder Team',
+    location: 'Chengdu',
     workModel: 'On-site',
-    employmentType: 'Full-time',
+    employmentType: 'Equity Pool · Pre-Salary',
     summary:
-      'Coordinate compute allocation, external academic partnerships, and calm day-to-day studio operations.',
+      'Work side-by-side with Ceaser in Chengdu to lead convergence design across CHORD AI’s products, protocols, and internal systems.',
     teamContext:
-      'Operations keeps CHORD AI’s research and engineering groups focused on deep work by running lean, high-trust systems behind the scenes.',
+      'As CHORD AI develops Thylas, GSC, Rym, WAM, and foundational research tracks in parallel, convergence keeps the whole organization coherent. This in-person Chengdu role partners directly with Ceaser on systemic synthesis.',
     responsibilities: [
-      'Manage compute vendor relationships, evaluation partner logistics, and internal planning cadence.',
-      'Coordinate hiring loops, studio gatherings, and onboarding with warmth and precision.',
-      'Build lightweight operational playbooks that scale without introducing bureaucracy.',
+      'Partner directly with Ceaser in Chengdu to align product architectures, interaction grammars, and conceptual models across the organization.',
+      'Identify structural overlaps and hidden tensions between research outputs and shipping systems, distilling them into unified primitives.',
+      'Co-author organizational methodology documents, architecture convergence specs, and cross-product design reviews.',
     ],
     qualifications: [
-      'Proven leadership in research operations, technical program management, or early-stage ops.',
-      'High discretion, crisp organization, and comfort working closely with technical leadership.',
-      'Bias for simple, dependable processes over heavy administrative overhead.',
+      'Rare blend of systems thinking, product sensibility, and conceptual clarity across AI research and human–computer interaction.',
+      'Ability to synthesize sprawling technical and creative threads into clean, durable structures in close daily collaboration.',
+      'Based in or willing to work on-site in Chengdu alongside Ceaser as part of the core Founder Team.',
     ],
-    isPlaceholder: true,
   },
 ] as const;
+
+export function isAllowedCareerRoleId(roleId: string): boolean {
+  if (roleId === 'general-interest') {
+    return true;
+  }
+  return CAREER_ROLES.some((role) => role.id === roleId);
+}
+
+export function resolveCareerRoleTitle(roleId: string): string | null {
+  if (roleId === 'general-interest') {
+    return 'Founder Team — General Interest';
+  }
+  const match = CAREER_ROLES.find((role) => role.id === roleId);
+  return match ? match.title : null;
+}
 
 export function filterCareerRoles(
   roles: readonly CareerRole[],
@@ -528,6 +440,7 @@ export function filterCareerRoles(
       role.team,
       role.location,
       role.workModel,
+      role.employmentType,
       role.summary,
       role.teamContext,
     ]
@@ -563,9 +476,9 @@ export function formatRoleLocationMeta(
   role: Pick<CareerRole, 'location' | 'workModel' | 'employmentType'>
 ): string {
   if (role.location === role.workModel) {
-    return `${role.location} · ${role.employmentType}`;
+    return `${role.location} · Equity Pool`;
   }
-  return `${role.location} · ${role.workModel}`;
+  return `${role.location} · ${role.workModel} · Equity Pool`;
 }
 
 export function formatRoleDirectoryCountLabel(
@@ -581,10 +494,24 @@ export function formatRoleDirectoryCountLabel(
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EXPLICIT_SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+
+export function sanitizeSingleLineHeader(value: string): string {
+  return value.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
 
 export function isValidOptionalUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (!trimmed) return true;
+  if (trimmed.length > 400) return false;
+
+  // Explicitly block non-http(s) URI schemes such as javascript:, data:, vbscript:, file:
+  if (
+    EXPLICIT_SCHEME_PATTERN.test(trimmed) &&
+    !/^https?:\/\//i.test(trimmed)
+  ) {
+    return false;
+  }
 
   const candidate = /^https?:\/\//i.test(trimmed)
     ? trimmed
@@ -608,25 +535,37 @@ export function validateApplicationInput(
 ): ApplicationValidationResult {
   const errors: ApplicationFieldErrors = {};
 
-  if (input.fullName.trim().length < 2) {
+  const fullName = input.fullName.trim();
+  if (fullName.length < 2) {
     errors.fullName = 'Please enter your full name.';
+  } else if (fullName.length > 120) {
+    errors.fullName = 'Name must be 120 characters or fewer.';
   }
 
   const email = input.email.trim();
   if (!email) {
     errors.email = 'Please enter an email address where we can reach you.';
-  } else if (!EMAIL_PATTERN.test(email)) {
+  } else if (email.length > 180 || !EMAIL_PATTERN.test(email)) {
     errors.email = 'Please enter a valid email address (e.g., alex@domain.com).';
   }
 
-  if (input.portfolioUrl.trim().length > 0 && !isValidOptionalUrl(input.portfolioUrl)) {
-    errors.portfolioUrl =
-      'Please enter a valid link (e.g., https://github.com/username).';
+  const locationTimezone = input.locationTimezone.trim();
+  if (locationTimezone.length > 120) {
+    errors.locationTimezone = 'Location / timezone must be 120 characters or fewer.';
   }
 
-  if (input.note.trim().length < 15) {
+  const portfolioUrl = input.portfolioUrl.trim();
+  if (portfolioUrl.length > 0 && !isValidOptionalUrl(portfolioUrl)) {
+    errors.portfolioUrl =
+      'Please enter a valid http(s) link (e.g., https://github.com/username).';
+  }
+
+  const note = input.note.trim();
+  if (note.length < 15) {
     errors.note =
       'Please share a short note (at least 15 characters) about your work and interest.';
+  } else if (note.length > 3000) {
+    errors.note = 'Please keep your note under 3,000 characters.';
   }
 
   return {
@@ -646,4 +585,55 @@ export function buildApplicationReference(
   const suffix = String(100 + hash).padStart(3, '0');
   const seq = String(Math.max(1, submissionNumber)).padStart(2, '0');
   return `CHRD-${seq}${suffix}`;
+}
+
+export function buildApplicationEmailPayload(params: {
+  roleTitle: string;
+  referenceCode: string;
+  input: ApplicationFormInput;
+  submittedAt: string;
+}): ApplicationEmailPayload {
+  const safeRole = sanitizeSingleLineHeader(params.roleTitle);
+  const safeName = sanitizeSingleLineHeader(params.input.fullName);
+  const safeEmail = sanitizeSingleLineHeader(params.input.email);
+  const safeLocation = sanitizeSingleLineHeader(
+    params.input.locationTimezone || 'Not specified'
+  );
+  const safePortfolio = sanitizeSingleLineHeader(
+    params.input.portfolioUrl || 'Not provided'
+  );
+  const cleanNote = params.input.note.trim();
+
+  const subject = `[CHORD AI Founder Team] ${safeRole} — ${safeName} (${params.referenceCode})`;
+  const text = [
+    'CHORD AI — Founder Team Application',
+    '====================================',
+    `Reference: ${params.referenceCode}`,
+    `Role: ${safeRole}`,
+    'Team: Founder Team (Equity Pool · Pre-Salary Stage)',
+    `Applicant: ${safeName}`,
+    `Email: ${safeEmail}`,
+    `Location / Timezone: ${safeLocation}`,
+    `Portfolio / Links: ${safePortfolio}`,
+    `Submitted At: ${params.submittedAt}`,
+    '',
+    'Note & Relevant Work:',
+    '---------------------',
+    cleanNote,
+  ].join('\n');
+
+  return {
+    recipient: CAREERS_RECIPIENT_EMAIL,
+    subject,
+    text,
+    replyTo: safeEmail,
+  };
+}
+
+export function buildApplicationMailtoHref(
+  payload: Pick<ApplicationEmailPayload, 'recipient' | 'subject' | 'text'>
+): string {
+  const subjectParam = encodeURIComponent(payload.subject);
+  const bodyParam = encodeURIComponent(payload.text);
+  return `mailto:${payload.recipient}?subject=${subjectParam}&body=${bodyParam}`;
 }

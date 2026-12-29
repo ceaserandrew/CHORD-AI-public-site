@@ -9,7 +9,7 @@ interface PageProps {
 
 export function generateStaticParams() {
   return getSectionSlugs('products')
-    .filter((slug) => slug !== 'thylas')
+    .filter((slug) => slug !== 'thylas' && slug !== 'gsc')
     .map((slug) => ({ slug }));
 }
 

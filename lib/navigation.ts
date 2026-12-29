@@ -74,6 +74,21 @@ export interface IntroActSpec {
 export const NARRATIVE_ROUTE = '/narrative';
 
 /**
+ * Canonical set of live, fully built routes across CHORD AI.
+ * Every other internal route is automatically gated as "In Planning"
+ * in navigation menus, footers, search, showcase cards, and direct URL views.
+ */
+export const LIVE_ROUTES: readonly string[] = [
+  '/',
+  '/narrative',
+  '/products/thylas',
+  '/products/gsc',
+  '/enterprise',
+  '/business',
+  '/company/careers',
+] as const;
+
+/**
  * Permanent HTTP 308 redirects preserving legacy bookmarks and design-doc aliases.
  */
 export const LEGACY_ROUTE_REDIRECTS: readonly LegacyRedirectSpec[] = [
@@ -436,6 +451,23 @@ export function normalizePathname(pathname: string): string {
   const withoutQuery = pathname.split('?')[0].split('#')[0];
   const trimmed = withoutQuery.replace(/\/+$/, '');
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+}
+
+const LIVE_ROUTE_SET = new Set<string>(
+  LIVE_ROUTES.map((route) => normalizePathname(route))
+);
+
+/**
+ * Returns true if an internal route has not yet been built and should render
+ * as disabled muted "In Planning" in chrome or show the InPlanningView directly.
+ */
+export function isRouteInPlanning(href: string): boolean {
+  const trimmed = href.trim();
+  if (!trimmed) return true;
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) {
+    return false;
+  }
+  return !LIVE_ROUTE_SET.has(normalizePathname(trimmed));
 }
 
 export function isRouteActive(currentPathname: string, targetHref: string): boolean {
