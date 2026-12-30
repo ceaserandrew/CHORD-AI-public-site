@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { buildPageMetadata } from '@/lib/seo';
 import { IntroLayout } from '@/components/intro/IntroLayout';
 
-export const metadata: Metadata = {
-  title: 'Narrative Onboarding',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Interactive Visual Narrative',
   description:
-    'Explore the twelve visual worlds behind CHORD AI—from glazed mosaic tiles and natural fractals to Thylas, GSC, WAM, and Rym.',
-};
+    'Experience CHORD AI’s twelve-scene interactive 3D narrative exploring organic kinetic patterns, natural fractals, and human–agent intelligence.',
+  pathname: '/narrative',
+});
 
 export default function NarrativePage() {
   return (

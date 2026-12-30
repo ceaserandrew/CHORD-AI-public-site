@@ -3,31 +3,61 @@ import {
   GOOGLE_FONTS_STYLESHEET_URL,
   fontVariableClasses,
 } from '@/lib/fonts';
+import {
+  ROOT_SEO_DESCRIPTION,
+  ROOT_SEO_TITLE,
+  SITE_NAME,
+  buildRootEntityGraph,
+  resolveSiteUrl,
+} from '@/lib/seo';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { SharedNarrativeStageProvider } from '@/components/intro/SharedNarrativeStageProvider';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: {
-    default: 'CHORD AI',
-    template: '%s — CHORD AI',
-  },
-  description:
-    'Official website for CHORD AI — an immersive Organic Kinetic Systems opening experience paired with a minimalist AI research editorial platform.',
-  openGraph: {
-    title: 'CHORD AI',
-    description:
-      'Official website for CHORD AI — an immersive Organic Kinetic Systems opening experience paired with a minimalist AI research editorial platform.',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'CHORD AI',
-    description:
-      'Official website for CHORD AI — an immersive Organic Kinetic Systems opening experience paired with a minimalist AI research editorial platform.',
-  },
-};
+export function generateMetadata(): Metadata {
+  const siteUrl = resolveSiteUrl();
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: ROOT_SEO_TITLE,
+      template: `%s — ${SITE_NAME}`,
+    },
+    description: ROOT_SEO_DESCRIPTION,
+    applicationName: SITE_NAME,
+    alternates: {
+      canonical: '/',
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
+    openGraph: {
+      title: ROOT_SEO_TITLE,
+      description: ROOT_SEO_DESCRIPTION,
+      url: '/',
+      siteName: SITE_NAME,
+      type: 'website',
+      locale: 'en_US',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ROOT_SEO_TITLE,
+      description: ROOT_SEO_DESCRIPTION,
+    },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const rootGraph = buildRootEntityGraph();
+
   return (
     <html
       lang="en"
@@ -42,8 +72,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
         <link rel="stylesheet" href={GOOGLE_FONTS_STYLESHEET_URL} />
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="CHORD AI LLMs Directory"
+          href="/llms.txt"
+        />
       </head>
       <body suppressHydrationWarning className="font-sans antialiased selection:bg-[#1f3a52]/15 selection:text-[#161513]">
+        <JsonLdScript id="chord-root-jsonld" data={rootGraph} />
         <SharedNarrativeStageProvider>{children}</SharedNarrativeStageProvider>
       </body>
     </html>

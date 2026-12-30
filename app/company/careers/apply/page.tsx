@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import {
   isAllowedCareerRoleId,
   resolveCareerRoleTitle,
 } from '@/lib/careersData';
 import { FullPageApplicationForm } from '@/components/careers/FullPageApplicationForm';
 
-export const metadata: Metadata = {
-  title: 'Apply — Founder Team',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Apply to the Founder Team',
   description:
-    'Apply to join the CHORD AI Founder Team across cloud deployment, visual narrative, agent collaboration, meta-cognition, and convergence research.',
-};
+    'Submit your application to join the CHORD AI Founder Team across cloud deployment, visual narrative, agent collaboration, and meta-cognition research.',
+  pathname: '/company/careers/apply',
+});
 
 interface CareersApplyPageProps {
   searchParams: Promise<{ role?: string | string[] }>;

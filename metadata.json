@@ -1,6 +1,6 @@
 {
   "name": "CHORD AI",
-  "description": "Official website for CHORD AI — an immersive Organic Kinetic Systems opening experience paired with a minimalist AI research editorial platform.",
+  "description": "CHORD AI advances frontier AI research, Thylas structured workspaces, and Global Shared Context (GSC) memory protocols for human–agent collaboration.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

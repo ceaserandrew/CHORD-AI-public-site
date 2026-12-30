@@ -1,19 +1,33 @@
 import type { Metadata } from 'next';
+import { buildPageMetadata, buildResearchPageGraph } from '@/lib/seo';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { ResearchSubHeader } from '@/components/research/ResearchSubHeader';
 import { ResearchHeroManifesto } from '@/components/research/ResearchHeroManifesto';
 import { ResearchDomainsSection } from '@/components/research/ResearchDomainsSection';
 import { ForthcomingReportsSection } from '@/components/research/ForthcomingReportsSection';
 import { ResearchCollaborationSection } from '@/components/research/ResearchCollaborationSection';
 
-export const metadata: Metadata = {
-  title: 'Research Overview',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Research Overview & Lab Tracks',
   description:
-    'CHORD AI Lab — foundational research across agent frameworks, internal mechanisms of LLMs and world models, human–computer interaction, and meta-cognition frameworks.',
-};
+    'Explore CHORD AI Lab’s foundational research across agent frameworks, internal mechanisms of LLMs and world models, HCI, and meta-cognition.',
+  pathname: '/research',
+  keywords: [
+    'CHORD AI Lab',
+    'AI research',
+    'agent frameworks',
+    'world models',
+    'meta-cognition',
+    'human-computer interaction',
+  ],
+});
 
 export default function ResearchPage() {
+  const researchGraph = buildResearchPageGraph();
+
   return (
     <div data-testid="research-overview-page" className="bg-[#FAF9F6] text-[#0D0D0D]">
+      <JsonLdScript id="chord-research-jsonld" data={researchGraph} />
       <ResearchSubHeader />
       <ResearchHeroManifesto />
       <ResearchDomainsSection />
