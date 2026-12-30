@@ -64,7 +64,7 @@ export function GscAmnesiaComparison() {
       <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="font-mono text-xs text-[#5EEAD4]">
+            <p className="font-mono text-xs text-[#7DD3FC]">
               gsc://benchmark/hydration-curve
             </p>
             <p className="mt-1.5 font-sans text-xs text-[#7A7A85]">
@@ -112,7 +112,7 @@ export function GscAmnesiaComparison() {
           className="font-sans text-xs font-medium text-[#D4D4D8]"
         >
           Horizon Depth:{' '}
-          <span className="font-mono text-[#5EEAD4] tabular-nums">
+          <span className="font-mono text-[#7DD3FC] tabular-nums">
             Session {String(comparison.sessionCount).padStart(2, '0')} / 30
           </span>
         </label>
@@ -130,7 +130,7 @@ export function GscAmnesiaComparison() {
             value={sessionCount}
             onChange={(e) => setSessionCount(Number(e.target.value))}
             aria-label="Session horizon depth from 1 to 30"
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#5EEAD4]"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#7DD3FC]"
           />
           <span className="font-mono text-[11px] tabular-nums text-[#7A7A85]">
             S30
@@ -152,7 +152,7 @@ export function GscAmnesiaComparison() {
             <span className="inline-flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="inline-block h-0.5 w-4 bg-[#5EEAD4]"
+                className="inline-block h-0.5 w-4 bg-[#7DD3FC]"
               />
               <span>GSC Surgical Hydration</span>
             </span>
@@ -230,7 +230,7 @@ export function GscAmnesiaComparison() {
           {/* GSC Surgical Hydration Curve */}
           <polyline
             fill="none"
-            stroke="#5EEAD4"
+            stroke="#7DD3FC"
             strokeWidth="2.25"
             points={gscPoints}
           />
@@ -248,7 +248,7 @@ export function GscAmnesiaComparison() {
             cx={activeX}
             cy={activeGscY}
             r="4.5"
-            fill="#5EEAD4"
+            fill="#7DD3FC"
             stroke="#000000"
             strokeWidth="1.5"
           />
@@ -278,7 +278,7 @@ export function GscAmnesiaComparison() {
           </p>
           <p
             data-testid="amnesia-gsc-tokens"
-            className="mt-1.5 font-mono text-xl font-medium tabular-nums text-[#5EEAD4]"
+            className="mt-1.5 font-mono text-xl font-medium tabular-nums text-[#7DD3FC]"
           >
             {comparison.gscTokens.toLocaleString()}
           </p>

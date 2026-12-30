@@ -41,7 +41,7 @@ const LIFECYCLE_META: Record<
   crystallized: {
     glyph: '●',
     label: 'Crystallized',
-    toneClass: 'text-[#5EEAD4]',
+    toneClass: 'text-[#7DD3FC]',
   },
   active: {
     glyph: '○',
@@ -67,7 +67,7 @@ const ACTOR_STATUS_META: Record<
   synced: {
     glyph: '●',
     label: 'Synced',
-    toneClass: 'text-[#5EEAD4]',
+    toneClass: 'text-[#7DD3FC]',
   },
   branching: {
     glyph: '◐',
@@ -167,7 +167,7 @@ export function GscProtocolLab() {
       {/* Laboratory Header & 3-Mode Segmented Switcher */}
       <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="font-mono text-xs text-[#5EEAD4]">
+          <p className="font-mono text-xs text-[#7DD3FC]">
             gsc://protocol-laboratory/interactive
           </p>
           <p className="mt-1.5 font-sans text-xs text-[#7A7A85]">
@@ -217,7 +217,7 @@ export function GscProtocolLab() {
           {/* Tier Selector Row */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 font-sans text-xs font-medium text-[#D4D4D8]">
-              <Layers className="h-4 w-4 text-[#5EEAD4]" aria-hidden="true" />
+              <Layers className="h-4 w-4 text-[#7DD3FC]" aria-hidden="true" />
               <span>Memory Scope Tier</span>
               <span aria-hidden="true" className="text-white/20">
                 ·
@@ -280,7 +280,7 @@ export function GscProtocolLab() {
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-mono text-[11.5px] text-[#5EEAD4]">
+                      <span className="truncate font-mono text-[11.5px] text-[#7DD3FC]">
                         {node.uri}
                       </span>
                       <span className="font-mono text-[11px] tabular-nums text-[#7A7A85] shrink-0">
@@ -294,7 +294,7 @@ export function GscProtocolLab() {
                       <span>{node.tokens} tokens</span>
                       <span
                         className={cn(
-                          isPinned ? 'text-[#5EEAD4]' : 'text-[#52525B]'
+                          isPinned ? 'text-[#7DD3FC]' : 'text-[#52525B]'
                         )}
                       >
                         {isPinned ? '● Pinned to Context' : '○ Available'}
@@ -313,7 +313,7 @@ export function GscProtocolLab() {
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
                   <div className="min-w-0">
-                    <p className="break-all font-mono text-xs text-[#5EEAD4]">
+                    <p className="break-all font-mono text-xs text-[#7DD3FC]">
                       {selectedNode.uri}
                     </p>
                     <h3 className="mt-1.5 font-serif text-[1.22rem] font-normal leading-snug text-[#F5F5F4]">
@@ -402,7 +402,7 @@ export function GscProtocolLab() {
               </p>
               <p
                 data-testid="scope-hydrated-tokens"
-                className="mt-1 font-mono text-lg font-medium tabular-nums text-[#5EEAD4]"
+                className="mt-1 font-mono text-lg font-medium tabular-nums text-[#7DD3FC]"
               >
                 {hydratedStats.totalGscTokens.toLocaleString()} tokens
               </p>
@@ -451,12 +451,12 @@ export function GscProtocolLab() {
           {/* Scrubber Controls & Auto-Play */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 font-sans text-xs font-medium text-[#D4D4D8]">
-              <Sparkles className="h-4 w-4 text-[#5EEAD4]" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 text-[#7DD3FC]" aria-hidden="true" />
               <span>Temporal Evolution</span>
               <span aria-hidden="true" className="text-white/20">
                 ·
               </span>
-              <span className="font-mono text-[#5EEAD4] tabular-nums">
+              <span className="font-mono text-[#7DD3FC] tabular-nums">
                 {milestone.label} ({milestone.daySpan})
               </span>
             </div>
@@ -497,7 +497,7 @@ export function GscProtocolLab() {
                     className={cn(
                       'cursor-pointer rounded-lg border px-3 py-2 text-left transition-colors duration-150',
                       active
-                        ? 'border-[#5EEAD4]/55 bg-[#5EEAD4]/10 text-[#F5F5F4]'
+                        ? 'border-[#7DD3FC]/55 bg-[#7DD3FC]/10 text-[#F5F5F4]'
                         : 'border-white/[0.07] bg-black/40 text-[#7A7A85] hover:border-white/20 hover:text-[#D4D4D8]'
                     )}
                   >
@@ -530,7 +530,7 @@ export function GscProtocolLab() {
                   setIsAutoPlaying(false);
                   setMilestoneIdx(Number(e.target.value));
                 }}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#5EEAD4]"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#7DD3FC]"
               />
             </div>
           </div>
@@ -552,7 +552,7 @@ export function GscProtocolLab() {
                   </p>
                   <p
                     data-testid="temporal-reused-pct"
-                    className="mt-1 font-mono text-lg font-medium tabular-nums text-[#5EEAD4]"
+                    className="mt-1 font-mono text-lg font-medium tabular-nums text-[#7DD3FC]"
                   >
                     {milestone.reusedKnowledgePct}%
                   </p>
@@ -603,7 +603,7 @@ export function GscProtocolLab() {
                           'font-mono text-[11.5px]',
                           isSuperseded
                             ? 'text-[#7A7A85] line-through'
-                            : 'text-[#5EEAD4]'
+                            : 'text-[#7DD3FC]'
                         )}
                       >
                         {rec.uri}
@@ -642,9 +642,9 @@ export function GscProtocolLab() {
           {/* Top Action Bar */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2 font-sans text-xs text-[#D4D4D8]">
-              <GitBranch className="h-4 w-4 text-[#5EEAD4]" aria-hidden="true" />
-              <span className="font-mono text-[#5EEAD4]">
-                gsc://project/thylas-core/invariants
+              <GitBranch className="h-4 w-4 text-[#7DD3FC]" aria-hidden="true" />
+              <span className="font-mono text-[#7DD3FC]">
+                gsc://project/memory-core/invariants
               </span>
               <span aria-hidden="true" className="text-white/20">
                 ·
@@ -733,7 +733,7 @@ export function GscProtocolLab() {
                     Conflict Intercepted · Human Verification Gate
                   </p>
                   <p className="mt-1 font-serif text-[0.98rem] text-[#E4E4E7]">
-                    Two WAM agents proposed simultaneous patches against rev{' '}
+                    Two runtimes proposed simultaneous patches against rev{' '}
                     {concurrency.revision}. Select the verified branch to commit
                     atomically.
                   </p>
@@ -744,7 +744,7 @@ export function GscProtocolLab() {
                   onClick={() =>
                     dispatchConcurrency({ type: 'APPROVE_COMMIT' })
                   }
-                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 self-start rounded-full bg-[#5EEAD4] px-4 py-1.5 font-sans text-xs font-medium text-black whitespace-nowrap shrink-0 transition-colors hover:bg-[#99F6E4] sm:self-auto"
+                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 self-start rounded-full bg-[#F5F5F4] px-4 py-1.5 font-sans text-xs font-medium text-black whitespace-nowrap shrink-0 transition-colors hover:bg-white sm:self-auto"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Approve &amp; Commit</span>
@@ -764,13 +764,13 @@ export function GscProtocolLab() {
                   className={cn(
                     'cursor-pointer rounded-lg border p-4 text-left transition-colors',
                     concurrency.selectedBranch === 'wam-arch'
-                      ? 'border-[#5EEAD4]/60 bg-[#5EEAD4]/10'
+                      ? 'border-[#7DD3FC]/60 bg-[#7DD3FC]/10'
                       : 'border-white/[0.08] bg-black/55 hover:border-white/20'
                   )}
                 >
                   <div className="flex items-center justify-between font-mono text-[11px]">
                     <span className="text-[#EAB364]">
-                      Branch #A · WAM Architecture
+                      Branch #A · Planner Runtime
                     </span>
                     <span className="text-[#7A7A85]">diff_7b1e08</span>
                   </div>
@@ -792,13 +792,13 @@ export function GscProtocolLab() {
                   className={cn(
                     'cursor-pointer rounded-lg border p-4 text-left transition-colors',
                     concurrency.selectedBranch === 'wam-verify'
-                      ? 'border-[#5EEAD4]/60 bg-[#5EEAD4]/10'
+                      ? 'border-[#7DD3FC]/60 bg-[#7DD3FC]/10'
                       : 'border-white/[0.08] bg-black/55 hover:border-white/20'
                   )}
                 >
                   <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-[#5EEAD4]">
-                      Branch #B · WAM Verification
+                    <span className="text-[#7DD3FC]">
+                      Branch #B · Verifier Runtime
                     </span>
                     <span className="text-[#7A7A85]">diff_9f4c2a</span>
                   </div>

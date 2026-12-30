@@ -8,33 +8,244 @@ export interface GscChapterItem {
 
 export const GSC_CHAPTERS: readonly GscChapterItem[] = [
   {
-    id: 'amnesia-tax',
-    label: 'The Amnesia Tax',
-    heading: 'Why linear prompts decay over long horizons',
+    id: 'memory',
+    label: 'Addressable Memory',
+    heading: 'Structured permanence beneath every long-horizon session',
+  },
+  {
+    id: 'lifecycle',
+    label: 'Live Lifecycle',
+    heading: 'Watch shared context hydrate, branch, and compound',
   },
   {
     id: 'protocol-lab',
-    label: 'Protocol Laboratory',
+    label: 'Protocol Lab',
     heading: 'Operate the Global Shared Context protocol live',
   },
   {
-    id: 'optical-anatomy',
-    label: 'Optical Anatomy',
-    heading: 'Structured permanence beneath every session',
+    id: 'anatomy',
+    label: 'Memory Strata',
+    heading: 'Three governed tiers from ephemeral branch to org grammar',
   },
   {
-    id: 'typed-sdk',
-    label: 'Typed SDK',
-    heading: 'Addressable memory primitives for developers',
+    id: 'sdk',
+    label: 'Guarantees & SDK',
+    heading: 'Deterministic invariants and typed memory primitives',
   },
   {
-    id: 'chord-stack',
-    label: 'CHORD Stack',
-    heading: 'The persistent memory spine across CHORD AI',
+    id: 'access',
+    label: 'Open Protocol',
+    heading: 'Independent shared context built in the open',
   },
 ];
 
-// ── Chapter 01: The Amnesia Tax vs. GSC Surgical Hydration ───────────────────
+// ── Centralized Swappable Screenshot Registry (Slots 01 - 03) ────────────────
+// Drop real GSC screenshots into public/images/gsc/ and set `src` below to replace
+// any architectural preview slot with zero layout changes.
+
+export interface GscScreenshotSlot {
+  id: 'graph-inspector' | 'revision-diff' | 'runtime-trace';
+  figureNumber: string;
+  uri: string;
+  title: string;
+  caption: string;
+  aspectLabel: string;
+  reservedHint: string;
+  alt: string;
+  /** Set to a public asset path (e.g. '/images/gsc/graph-inspector.png') when ready */
+  src: string | null;
+}
+
+export const GSC_SCREENSHOT_SLOTS: readonly GscScreenshotSlot[] = [
+  {
+    id: 'graph-inspector',
+    figureNumber: 'Fig. 01',
+    uri: 'gsc://capture/context-graph-inspector',
+    title: 'Context Graph & Hydration Inspector',
+    caption:
+      'Fig. 01 — Reserved screenshot plate for the live GSC Context Graph & URI Hydration Inspector.',
+    aspectLabel: '16:10',
+    reservedHint: 'Reserved screenshot slot · Context Graph & URI Hydration Inspector',
+    alt: 'Global Shared Context graph and URI hydration inspector interface',
+    src: null,
+  },
+  {
+    id: 'revision-diff',
+    figureNumber: 'Fig. 02',
+    uri: 'gsc://capture/revision-diff-lineage',
+    title: 'Revision Diff & Provenance Lineage',
+    caption:
+      'Fig. 02 — Reserved screenshot plate for optimistic branch diff inspection and immutable lineage history.',
+    aspectLabel: '16:10',
+    reservedHint: 'Reserved screenshot slot · Revision Diff & Provenance Lineage',
+    alt: 'Global Shared Context revision diff and temporal provenance view',
+    src: null,
+  },
+  {
+    id: 'runtime-trace',
+    figureNumber: 'Fig. 03',
+    uri: 'gsc://capture/cli-sdk-hydration-trace',
+    title: 'CLI & SDK Hydration Runtime Trace',
+    caption:
+      'Fig. 03 — Reserved screenshot plate for the GSC developer CLI and live watch-stream telemetry.',
+    aspectLabel: '16:10',
+    reservedHint: 'Reserved screenshot slot · CLI & SDK Hydration Runtime Trace',
+    alt: 'Global Shared Context CLI and SDK hydration runtime trace output',
+    src: null,
+  },
+];
+
+export function getGscScreenshotSlot(
+  id: GscScreenshotSlot['id']
+): GscScreenshotSlot {
+  return (
+    GSC_SCREENSHOT_SLOTS.find((slot) => slot.id === id) ??
+    GSC_SCREENSHOT_SLOTS[0]
+  );
+}
+
+// ── Chapter 01: Obsidian-Glass URI Context Sheet & Pull-Quotes ───────────────
+
+export type GscContextSheetModeId = 'graph' | 'diff' | 'lineage';
+
+export interface GscContextSheetLine {
+  id: string;
+  prefix: string;
+  text: string;
+  address?: string;
+  status?: 'verified' | 'linked' | 'pending';
+}
+
+export interface GscContextSheetMode {
+  id: GscContextSheetModeId;
+  label: string;
+  artifactPath: string;
+  updatedMeta: string;
+  caption: string;
+  lines: readonly GscContextSheetLine[];
+}
+
+export const GSC_CONTEXT_SHEET_MODES: readonly GscContextSheetMode[] = [
+  {
+    id: 'graph',
+    label: 'Memory Graph',
+    artifactPath: 'gsc://project/memory-core/invariants',
+    updatedMeta: 'rev 42 · 592 hydrated tokens · 0 silent mutations',
+    caption:
+      'Addressable URI nodes replace sprawling linear transcripts with deterministic, version-pinned state.',
+    lines: [
+      {
+        id: 'g-1',
+        prefix: '01',
+        text: 'Dual-write shadow adapter enforces zero-downtime rollback under concurrent load.',
+        address: 'gsc://project/memory-core/invariants',
+        status: 'verified',
+      },
+      {
+        id: 'g-2',
+        prefix: '02',
+        text: 'Every client runtime inherits read-governed ontology without manual prompt pasting.',
+        address: 'gsc://org/chord-lab/shared-grammar',
+        status: 'linked',
+      },
+      {
+        id: 'g-3',
+        prefix: '03',
+        text: 'Proposed batch window reduction awaits deterministic benchmark proof before promotion.',
+        address: 'gsc://session/run-842/hypothesis',
+        status: 'pending',
+      },
+    ],
+  },
+  {
+    id: 'diff',
+    label: 'Revision Diff',
+    artifactPath: 'gsc://project/memory-core/proposals/diff_9f4c2a',
+    updatedMeta: 'Base rev 42 -> Projected rev 43 · Optimistic branch isolated',
+    caption:
+      'Concurrent agents never overwrite shared truth directly—they submit typed diffs anchored to a base revision.',
+    lines: [
+      {
+        id: 'd-1',
+        prefix: '- ',
+        text: 'batch_window_ms: 500 (unverified throughput heuristic from session s04)',
+        address: 'rev 42 · baseline',
+        status: 'pending',
+      },
+      {
+        id: 'd-2',
+        prefix: '+ ',
+        text: 'batch_window_ms: 120 (verified p99 latency bound across 148 trace assertions)',
+        address: 'diff_9f4c2a · verified',
+        status: 'verified',
+      },
+      {
+        id: 'd-3',
+        prefix: '  ',
+        text: 'evidence_uri: gsc://session/run-842/eval-trace · cryptographic digest matched',
+        address: 'sha256:8c4a...19e2',
+        status: 'linked',
+      },
+    ],
+  },
+  {
+    id: 'lineage',
+    label: 'Provenance Ledger',
+    artifactPath: 'gsc://project/memory-core/lineage',
+    updatedMeta: 'Append-only revision chain · 3 superseded assumptions archived',
+    caption:
+      'Falsified hypotheses retire cleanly out of active prompts while remaining auditable forever.',
+    lines: [
+      {
+        id: 'l-1',
+        prefix: 'v42',
+        text: 'Promoted reversible dual-write architecture to Project scope with human sign-off.',
+        address: 'm.chen@chord.ai · active',
+        status: 'verified',
+      },
+      {
+        id: 'l-2',
+        prefix: 'v26',
+        text: 'Archived naive single-pass cache assumption after concurrent race condition proof.',
+        address: 'status: superseded',
+        status: 'linked',
+      },
+      {
+        id: 'l-3',
+        prefix: 'v01',
+        text: 'Initialized migration objective and p99 latency budget in ephemeral Session scope.',
+        address: 'session/s01 · genesis',
+        status: 'linked',
+      },
+    ],
+  },
+];
+
+export interface GscEditorialQuote {
+  id: string;
+  mark: string;
+  statement: string;
+  attribution: string;
+}
+
+export const GSC_EDITORIAL_QUOTES: readonly GscEditorialQuote[] = [
+  {
+    id: 'q-addressing',
+    mark: 'ADDRESSABILITY',
+    statement:
+      '“Context should behave like versioned infrastructure—not an ever-growing chat log that forgets yesterday’s proof.”',
+    attribution: 'GSC Design Principle 01 · Deterministic URI Addressing',
+  },
+  {
+    id: 'q-compounding',
+    mark: 'COMPOUNDING MEMORY',
+    statement:
+      '“When false leads archive cleanly as Superseded, every new session begins at the peak of prior verified understanding.”',
+    attribution: 'GSC Design Principle 02 · Lossless Temporal Lineage',
+  },
+];
+
+// ── Chapter 01B: The Amnesia Tax vs. GSC Surgical Hydration ──────────────────
 
 export type GscScenarioId =
   | 'schema-migration'
@@ -58,7 +269,7 @@ export const GSC_SCENARIOS: readonly GscScenarioDefinition[] = [
     id: 'schema-migration',
     label: 'Multi-Week Architecture Refactor',
     summary:
-      'Distributed engineering team migrating core graph storage across 30 discontinuous sessions and 4 parallel WAM agents.',
+      'Distributed engineering team migrating core graph storage across 30 discontinuous sessions and 4 concurrent runtimes.',
     basePromptTokens: 4200,
     rawGrowthPerSession: 3450,
     gscBaseTokens: 1180,
@@ -131,9 +342,16 @@ export function computeAmnesiaComparison(
     );
     const rawDriftPct = Math.min(
       68.4,
-      Number(((s - 1) * scenario.driftGrowthRate + Math.pow(s - 1, 1.18) * 0.42).toFixed(1))
+      Number(
+        (
+          (s - 1) * scenario.driftGrowthRate +
+          Math.pow(s - 1, 1.18) * 0.42
+        ).toFixed(1)
+      )
     );
-    const gscDriftPct = Number((0.4 + Math.min(1.2, Math.log10(s) * 0.55)).toFixed(1));
+    const gscDriftPct = Number(
+      (0.4 + Math.min(1.2, Math.log10(s) * 0.55)).toFixed(1)
+    );
     return {
       session: s,
       rawTokens,
@@ -150,7 +368,10 @@ export function computeAmnesiaComparison(
 
   const current = curve[clampedSessions - 1];
   const tokenSavingsPct = Number(
-    Math.max(0, ((current.rawTokens - current.gscTokens) / current.rawTokens) * 100).toFixed(1)
+    Math.max(
+      0,
+      ((current.rawTokens - current.gscTokens) / current.rawTokens) * 100
+    ).toFixed(1)
   );
   const hydratedNodeCount = Math.min(
     18,
@@ -170,7 +391,289 @@ export function computeAmnesiaComparison(
   };
 }
 
-// ── Chapter 02 · Lab Mode A: Three-Tier Scope Lens ───────────────────────────
+// ── Chapter 02: Playable 6-Track GSC Protocol Lifecycle Workbench ────────────
+
+export type GscWorkbenchTrackTone =
+  | 'emerald'
+  | 'amber'
+  | 'sky'
+  | 'violet'
+  | 'rose'
+  | 'teal';
+
+export interface GscWorkbenchTrackEvent {
+  id: string;
+  label: string;
+  startSec: number;
+  endSec?: number;
+}
+
+export interface GscWorkbenchTrack {
+  id: string;
+  label: string;
+  tone: GscWorkbenchTrackTone;
+  events: readonly GscWorkbenchTrackEvent[];
+}
+
+export interface GscWorkbenchCheck {
+  label: string;
+  state: 'verified' | 'running' | 'pending';
+}
+
+export interface GscWorkbenchStage {
+  id: string;
+  startSec: number;
+  endSec: number;
+  phaseLabel: string;
+  headline: string;
+  dialogueActor: string;
+  dialogueBody: string;
+  artifactTitle: string;
+  artifactLines: readonly string[];
+  activeNodeIds: readonly string[];
+  activeEdgeIds: readonly string[];
+  activeBranchLabel: string;
+  checks: readonly GscWorkbenchCheck[];
+}
+
+export const GSC_WORKBENCH_DURATION_SEC = 28;
+
+export const GSC_WORKBENCH_TRACKS: readonly GscWorkbenchTrack[] = [
+  {
+    id: 'session-write',
+    label: 'Session Write',
+    tone: 'sky',
+    events: [
+      { id: 'sw-1', label: 'Anchor intent node', startSec: 0.6, endSec: 3.4 },
+      { id: 'sw-2', label: 'Attach trace proof', startSec: 13.4, endSec: 16.0 },
+    ],
+  },
+  {
+    id: 'uri-hydration',
+    label: 'URI Hydration',
+    tone: 'teal',
+    events: [
+      { id: 'uh-1', label: 'Resolve org + project URIs', startSec: 3.6, endSec: 7.4 },
+      { id: 'uh-2', label: 'Fanout rev 43 watch', startSec: 23.2, endSec: 27.2 },
+    ],
+  },
+  {
+    id: 'branch-diff',
+    label: 'Branch Diff',
+    tone: 'violet',
+    events: [
+      { id: 'bd-1', label: 'Agent A optimistic patch', startSec: 6.4, endSec: 11.2 },
+      { id: 'bd-2', label: 'Agent B verified patch', startSec: 7.2, endSec: 12.6 },
+    ],
+  },
+  {
+    id: 'conflict-gate',
+    label: 'Conflict Gate',
+    tone: 'amber',
+    events: [
+      { id: 'cg-1', label: 'Intercept concurrent rev 42', startSec: 11.2 },
+      { id: 'cg-2', label: 'Human diff sign-off', startSec: 14.8, endSec: 17.6 },
+    ],
+  },
+  {
+    id: 'supersede-archive',
+    label: 'Supersede Archive',
+    tone: 'rose',
+    events: [
+      { id: 'sa-1', label: 'Retire stale cache-v1', startSec: 17.8, endSec: 21.8 },
+    ],
+  },
+  {
+    id: 'org-promotion',
+    label: 'Org Promotion',
+    tone: 'emerald',
+    events: [
+      { id: 'op-1', label: 'Commit rev 43 & elevate', startSec: 22.0, endSec: 26.8 },
+    ],
+  },
+];
+
+export const GSC_WORKBENCH_STAGES: readonly GscWorkbenchStage[] = [
+  {
+    id: 'stage-write',
+    startSec: 0,
+    endSec: 4.5,
+    phaseLabel: '01 · Session Write',
+    headline: 'Opening assumptions anchor as typed Session URI nodes',
+    dialogueActor: 'CLI Client · gsc.write()',
+    dialogueBody:
+      '“Pin latency target <= 120ms and zero-downtime rollback invariant into gsc://session/run-842/intent before dispatching downstream agents.”',
+    artifactTitle: 'gsc://session/run-842/intent · rev 01',
+    artifactLines: [
+      'scope: session (ephemeral branch · isolated from project truth)',
+      'tokens: 164 structured tokens replacing 4,200-token transcript',
+      'lineage_parent: gsc://org/chord-lab/shared-grammar@rev19',
+    ],
+    activeNodeIds: ['session', 'uri'],
+    activeEdgeIds: ['session-uri'],
+    activeBranchLabel: 'branch: session/run-842 (clean)',
+    checks: [
+      { label: 'URI syntax & schema validated', state: 'verified' },
+      { label: 'Org ontology inherited read-only', state: 'running' },
+      { label: 'Project invariant merge gate', state: 'pending' },
+    ],
+  },
+  {
+    id: 'stage-hydrate',
+    startSec: 4.5,
+    endSec: 10.2,
+    phaseLabel: '02 · Surgical Hydration',
+    headline: 'Concurrent runtimes hydrate exact URIs in 592 tokens',
+    dialogueActor: 'GSC Resolver · O(1) Hydration',
+    dialogueBody:
+      '“Hydrating 3 pinned addresses across Org, Project, and Session tiers. 30,420 tokens of raw chat replay skipped with zero truncation.”',
+    artifactTitle: 'Hydration Envelope · rev 42',
+    artifactLines: [
+      'gsc://org/chord-lab/shared-grammar (rev 19 · 192 tok)',
+      'gsc://project/memory-core/invariants (rev 42 · 216 tok)',
+      'gsc://session/run-842/intent (rev 01 · 184 tok)',
+    ],
+    activeNodeIds: ['session', 'uri', 'branchA', 'branchB'],
+    activeEdgeIds: ['session-uri', 'uri-branchA', 'uri-branchB'],
+    activeBranchLabel: 'hydrating: 2 concurrent agent branches',
+    checks: [
+      { label: 'URI syntax & schema validated', state: 'verified' },
+      { label: 'O(1) scoped hydration (592 tok)', state: 'verified' },
+      { label: 'Optimistic branch isolation active', state: 'running' },
+    ],
+  },
+  {
+    id: 'stage-conflict',
+    startSec: 10.2,
+    endSec: 17.5,
+    phaseLabel: '03 · Conflict Gate',
+    headline: 'Optimistic concurrency intercepts competing patches cleanly',
+    dialogueActor: 'Human Reviewer · Verification Gate',
+    dialogueBody:
+      '“Two agents proposed conflicting batch_window_ms updates against rev 42. Inspect semantic diff #B with attached 148-assertion trace proof before committing.”',
+    artifactTitle: 'Conflict Envelope · diff_7b1e08 vs diff_9f4c2a',
+    artifactLines: [
+      'Branch #A (Planner Agent): batch_window_ms = 500 (unverified)',
+      'Branch #B (Verifier Agent): batch_window_ms = 120 (p99 proven)',
+      'Project rev 42 remains immutable until human cryptographic sign-off',
+    ],
+    activeNodeIds: ['uri', 'branchA', 'branchB', 'gate'],
+    activeEdgeIds: ['uri-branchA', 'uri-branchB', 'branchB-gate'],
+    activeBranchLabel: 'gate: awaiting sign-off on diff_9f4c2a',
+    checks: [
+      { label: 'Concurrent write isolated cleanly', state: 'verified' },
+      { label: 'Evidence URI digest verified', state: 'verified' },
+      { label: 'Human sign-off checkpoint', state: 'running' },
+    ],
+  },
+  {
+    id: 'stage-supersede',
+    startSec: 17.5,
+    endSec: 22.0,
+    phaseLabel: '04 · Supersede Archive',
+    headline: 'Falsified cache assumption retires out of active context',
+    dialogueActor: 'Lineage Compactor · Append-Only Graph',
+    dialogueBody:
+      '“Marking gsc://project/memory-core/cache-v1 as Superseded by rev 43. Excluded from future default hydrations while retaining complete audit lineage.”',
+    artifactTitle: 'Lineage Compaction · 1 node archived',
+    artifactLines: [
+      'archived: gsc://project/memory-core/cache-v1 (status: superseded)',
+      'active_surface: 100% verified constraints · 0 contradictory claims',
+      'rollback_pointer: preserved in cryptographic hash chain',
+    ],
+    activeNodeIds: ['uri', 'gate', 'project'],
+    activeEdgeIds: ['branchB-gate', 'gate-project', 'uri-project'],
+    activeBranchLabel: 'compacting: archiving superseded node',
+    checks: [
+      { label: 'Human sign-off recorded', state: 'verified' },
+      { label: 'Stale assumption marked Superseded', state: 'verified' },
+      { label: 'Watch-stream fanout queued', state: 'running' },
+    ],
+  },
+  {
+    id: 'stage-promote',
+    startSec: 22.0,
+    endSec: 28.01,
+    phaseLabel: '05 · Org Promotion',
+    headline: 'Verified memory commits atomically and elevates to Org tier',
+    dialogueActor: 'GSC Watch Stream · Atomic Commit rev 43',
+    dialogueBody:
+      '“Committed rev 43 and promoted dual-write invariant to gsc://org/chord-lab/migration-pattern. All subscribed clients synchronized in 14ms.”',
+    artifactTitle: 'gsc://org/chord-lab/migration-pattern · rev 43',
+    artifactLines: [
+      'status: crystallized · read-governed across all team workspaces',
+      'subscribers_synced: 4 active runtimes · 0.0% drift',
+      'next_session_baseline: starts hydrated at Week 06 elevation',
+    ],
+    activeNodeIds: ['uri', 'gate', 'project', 'org'],
+    activeEdgeIds: ['gate-project', 'uri-project', 'project-org'],
+    activeBranchLabel: 'committed: rev 43 synced across 4 clients',
+    checks: [
+      { label: 'Atomic revision rev 43 committed', state: 'verified' },
+      { label: 'Org-tier standard elevated', state: 'verified' },
+      { label: 'All watch subscribers synchronized', state: 'verified' },
+    ],
+  },
+];
+
+export interface ResolvedGscWorkbenchState {
+  timeSec: number;
+  progressPercent: number;
+  clockLabel: string;
+  durationLabel: string;
+  stage: GscWorkbenchStage;
+  activeEventIds: string[];
+}
+
+function formatClock(sec: number): string {
+  const clamped = Math.max(0, sec);
+  const mins = Math.floor(clamped / 60);
+  const rem = Math.floor(clamped % 60);
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+export function resolveGscWorkbenchState(
+  rawTimeSec: number
+): ResolvedGscWorkbenchState {
+  const timeSec = Math.max(
+    0,
+    Math.min(
+      GSC_WORKBENCH_DURATION_SEC,
+      Number.isFinite(rawTimeSec) ? rawTimeSec : 0
+    )
+  );
+
+  const stage =
+    GSC_WORKBENCH_STAGES.find(
+      (s) => timeSec >= s.startSec && timeSec < s.endSec
+    ) ?? GSC_WORKBENCH_STAGES[GSC_WORKBENCH_STAGES.length - 1];
+
+  const activeEventIds: string[] = [];
+  for (const track of GSC_WORKBENCH_TRACKS) {
+    for (const ev of track.events) {
+      if (ev.endSec !== undefined) {
+        if (timeSec >= ev.startSec - 0.15 && timeSec <= ev.endSec + 0.15) {
+          activeEventIds.push(ev.id);
+        }
+      } else if (Math.abs(timeSec - ev.startSec) <= 0.9) {
+        activeEventIds.push(ev.id);
+      }
+    }
+  }
+
+  return {
+    timeSec,
+    progressPercent: Number(
+      ((timeSec / GSC_WORKBENCH_DURATION_SEC) * 100).toFixed(2)
+    ),
+    clockLabel: formatClock(timeSec),
+    durationLabel: formatClock(GSC_WORKBENCH_DURATION_SEC),
+    stage,
+    activeEventIds,
+  };
+}
+
+// ── Chapter 03 · Lab Mode A: Three-Tier Scope Lens ───────────────────────────
 
 export interface GscMemoryNode {
   id: string;
@@ -194,6 +697,7 @@ export const GSC_SCOPE_TIERS: readonly {
   uriPrefix: string;
   cadence: string;
   description: string;
+  highlights: readonly string[];
 }[] = [
   {
     id: 'session',
@@ -201,7 +705,11 @@ export const GSC_SCOPE_TIERS: readonly {
     uriPrefix: 'gsc://session/',
     cadence: 'Ephemeral working branch',
     description:
-      'Active scratch hypotheses, tool traces, and proposed patches scoped to the current conversation.',
+      'Active scratch hypotheses, tool traces, and proposed patches scoped to the current session without polluting shared project truth.',
+    highlights: [
+      'Isolated copy-on-write sandbox for experimental agent hypotheses',
+      'Compacts raw CI logs and tool traces into addressable pass proofs',
+    ],
   },
   {
     id: 'project',
@@ -209,7 +717,11 @@ export const GSC_SCOPE_TIERS: readonly {
     uriPrefix: 'gsc://project/',
     cadence: 'Cross-week durable memory',
     description:
-      'Verified architecture invariants, typed schemas, and human-approved decisions shared across sessions.',
+      'Verified architecture invariants, typed schemas, and human-approved decisions shared across sessions and collaborators.',
+    highlights: [
+      'Append-only revisions with explicit human diff sign-off gates',
+      'Falsified decisions retire cleanly as Superseded without deletion',
+    ],
   },
   {
     id: 'org',
@@ -217,7 +729,11 @@ export const GSC_SCOPE_TIERS: readonly {
     uriPrefix: 'gsc://org/',
     cadence: 'Institutional grammar',
     description:
-      'Read-governed security policies, evaluation rubrics, and shared terminology inherited by every workspace.',
+      'Read-governed security policies, evaluation rubrics, and shared terminology inherited automatically by every project and runtime.',
+    highlights: [
+      'Zero manual prompt pasting—inherited deterministically on hydration',
+      'Cryptographically signed provenance chain with open JSON-LD export',
+    ],
   },
 ];
 
@@ -225,22 +741,22 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'sess-hypothesis',
     tier: 'session',
-    uri: 'gsc://session/live-thread/hypothesis',
+    uri: 'gsc://session/run-842/hypothesis',
     title: 'Active Dual-Write Migration Patch',
     rev: 'rev 07',
     tokens: 184,
     rawEquivalentTokens: 4820,
-    reviewer: 'Drafted by WAM · Architecture',
+    reviewer: 'Drafted by Planner Agent · Runtime A',
     status: 'active',
     inheritanceChain: [
-      'gsc://org/chord/shared-grammar',
-      'gsc://project/thylas-core/invariants',
-      'gsc://session/live-thread/hypothesis',
+      'gsc://org/chord-lab/shared-grammar',
+      'gsc://project/memory-core/invariants',
+      'gsc://session/run-842/hypothesis',
     ],
     summary:
-      'Isolates the reversible dual-write adapter proposal before promotion into project invariants.',
+      'Isolates the reversible dual-write adapter proposal before promotion into durable project invariants.',
     payload: {
-      uri: 'gsc://session/live-thread/hypothesis',
+      uri: 'gsc://session/run-842/hypothesis',
       mode: 'shadow-dual-write',
       rollbackSafe: true,
       pendingHumanApproval: true,
@@ -250,22 +766,22 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'sess-trace',
     tier: 'session',
-    uri: 'gsc://session/live-thread/eval-trace',
+    uri: 'gsc://session/run-842/eval-trace',
     title: 'Determinism Verification Trace',
     rev: 'rev 05',
     tokens: 142,
     rawEquivalentTokens: 3910,
-    reviewer: 'Verified by WAM · Verification',
+    reviewer: 'Verified by Verifier Runtime · Suite B',
     status: 'verified',
     inheritanceChain: [
-      'gsc://org/chord/eval-invariants',
-      'gsc://project/thylas-core/release-gate',
-      'gsc://session/live-thread/eval-trace',
+      'gsc://org/chord-lab/eval-invariants',
+      'gsc://project/memory-core/release-gate',
+      'gsc://session/run-842/eval-trace',
     ],
     summary:
       'Compact assertion summary replacing 3,900 tokens of raw CI stack traces with addressable pass proofs.',
     payload: {
-      uri: 'gsc://session/live-thread/eval-trace',
+      uri: 'gsc://session/run-842/eval-trace',
       assertionsPassed: 148,
       p99LatencyMs: 14.2,
       divergentSeeds: 0,
@@ -275,21 +791,21 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'proj-invariants',
     tier: 'project',
-    uri: 'gsc://project/thylas-core/invariants',
-    title: 'Thylas Core Architecture Invariants',
+    uri: 'gsc://project/memory-core/invariants',
+    title: 'Memory Core Protocol Invariants',
     rev: 'rev 42',
     tokens: 216,
     rawEquivalentTokens: 11400,
     reviewer: 'Signed by M. Chen · Staff Researcher',
     status: 'verified',
     inheritanceChain: [
-      'gsc://org/chord/shared-grammar',
-      'gsc://project/thylas-core/invariants',
+      'gsc://org/chord-lab/shared-grammar',
+      'gsc://project/memory-core/invariants',
     ],
     summary:
-      'Canonical constraints governing artifact immutability, zero silent overwrites, and reversible migrations.',
+      'Canonical constraints governing revision immutability, zero silent overwrites, and reversible migrations.',
     payload: {
-      uri: 'gsc://project/thylas-core/invariants',
+      uri: 'gsc://project/memory-core/invariants',
       immutability: 'append-only-revisions',
       citationPolicy: 'strict-uri-hash',
       verifiedBy: 'm.chen@chord.ai',
@@ -299,7 +815,7 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'proj-schema',
     tier: 'project',
-    uri: 'gsc://project/thylas-core/schema-v4',
+    uri: 'gsc://project/memory-core/schema-v4',
     title: 'Typed Context Graph Schema',
     rev: 'rev 38',
     tokens: 264,
@@ -307,13 +823,13 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
     reviewer: 'Signed by E. Alvarez · Systems Lead',
     status: 'verified',
     inheritanceChain: [
-      'gsc://org/chord/shared-grammar',
-      'gsc://project/thylas-core/schema-v4',
+      'gsc://org/chord-lab/shared-grammar',
+      'gsc://project/memory-core/schema-v4',
     ],
     summary:
       'Machine-readable contract defining node scopes, semantic diff envelopes, and conflict predicates.',
     payload: {
-      uri: 'gsc://project/thylas-core/schema-v4',
+      uri: 'gsc://project/memory-core/schema-v4',
       addressFormat: 'gsc://<scope>/<namespace>/<key>',
       maxHydrationFanout: 16,
       conflictMode: 'optimistic-branch',
@@ -323,7 +839,7 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'proj-gate',
     tier: 'project',
-    uri: 'gsc://project/thylas-core/release-gate',
+    uri: 'gsc://project/memory-core/release-gate',
     title: 'Human Verification Release Gate',
     rev: 'rev 41',
     tokens: 158,
@@ -331,13 +847,13 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
     reviewer: 'Signed by R. Patel · Safety Lead',
     status: 'pinned',
     inheritanceChain: [
-      'gsc://org/chord/eval-invariants',
-      'gsc://project/thylas-core/release-gate',
+      'gsc://org/chord-lab/eval-invariants',
+      'gsc://project/memory-core/release-gate',
     ],
     summary:
       'Requires explicit human diff approval before any agent branch promotes from Session into Project scope.',
     payload: {
-      uri: 'gsc://project/thylas-core/release-gate',
+      uri: 'gsc://project/memory-core/release-gate',
       humanSignoffRequired: true,
       autoArchiveSuperseded: true,
       auditTrail: 'cryptographic-hash-chain',
@@ -347,20 +863,20 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'org-grammar',
     tier: 'org',
-    uri: 'gsc://org/chord/shared-grammar',
+    uri: 'gsc://org/chord-lab/shared-grammar',
     title: 'Organization Shared Grammar',
     rev: 'rev 19',
     tokens: 192,
     rawEquivalentTokens: 14200,
-    reviewer: 'Governed by CHORD Research Council',
+    reviewer: 'Governed by Protocol Architecture Council',
     status: 'verified',
-    inheritanceChain: ['gsc://org/chord/shared-grammar'],
+    inheritanceChain: ['gsc://org/chord-lab/shared-grammar'],
     summary:
-      'Universal ontology and naming conventions inherited automatically across Thylas, WAM, and Rym workloads.',
+      'Universal ontology and URI naming conventions inherited automatically across every subscribed client runtime.',
     payload: {
-      uri: 'gsc://org/chord/shared-grammar',
+      uri: 'gsc://org/chord-lab/shared-grammar',
       visibility: 'org-read-only',
-      namespaces: ['thylas-core', 'wam-router', 'rym-ops'],
+      namespaces: ['memory-core', 'eval-harness', 'sdk-clients'],
       retention: 'permanent',
     },
     defaultPinned: true,
@@ -368,18 +884,18 @@ export const GSC_MEMORY_NODES: readonly GscMemoryNode[] = [
   {
     id: 'org-eval',
     tier: 'org',
-    uri: 'gsc://org/chord/eval-invariants',
+    uri: 'gsc://org/chord-lab/eval-invariants',
     title: 'Global Evaluation & Provenance Policy',
     rev: 'rev 14',
     tokens: 174,
     rawEquivalentTokens: 8900,
-    reviewer: 'Governed by CHORD Safety & Alignment',
+    reviewer: 'Governed by Safety & Verification Group',
     status: 'verified',
-    inheritanceChain: ['gsc://org/chord/eval-invariants'],
+    inheritanceChain: ['gsc://org/chord-lab/eval-invariants'],
     summary:
       'Ensures every generated claim cites a verifiable GSC revision hash rather than ungrounded model memory.',
     payload: {
-      uri: 'gsc://org/chord/eval-invariants',
+      uri: 'gsc://org/chord-lab/eval-invariants',
       requireProvenance: true,
       allowSilentMutation: false,
       snapshotExport: 'open-json-ld',
@@ -418,7 +934,7 @@ export function computeHydratedContextStats(
   };
 }
 
-// ── Chapter 02 · Lab Mode B: Temporal Compounding Scrubber (Day 1 -> Week 6) ─
+// ── Chapter 03 · Lab Mode B: Temporal Compounding Scrubber (Day 1 -> Week 6) ─
 
 export type TemporalNodeLifecycle =
   | 'seed'
@@ -482,7 +998,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
       },
       {
         id: 't-3',
-        uri: 'gsc://org/chord/shared-grammar',
+        uri: 'gsc://org/chord-lab/shared-grammar',
         tier: 'org',
         title: 'Organization Shared Grammar',
         rev: 'rev 19',
@@ -505,7 +1021,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
     records: [
       {
         id: 't-1',
-        uri: 'gsc://project/thylas-core/invariants',
+        uri: 'gsc://project/memory-core/invariants',
         tier: 'project',
         title: 'Migration Objective & Latency Budget',
         rev: 'rev 12',
@@ -528,7 +1044,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
         title: 'Shadow Dual-Write Alternative',
         rev: 'rev 02',
         lifecycle: 'seed',
-        note: 'Forked by WAM Agent B as a reversible candidate.',
+        note: 'Forked by Verifier Runtime B as a reversible candidate.',
       },
     ],
   },
@@ -546,7 +1062,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
     records: [
       {
         id: 't-1',
-        uri: 'gsc://project/thylas-core/invariants',
+        uri: 'gsc://project/memory-core/invariants',
         tier: 'project',
         title: 'Migration Objective & Latency Budget',
         rev: 'rev 24',
@@ -555,7 +1071,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
       },
       {
         id: 't-2',
-        uri: 'gsc://project/thylas-core/cache-v1',
+        uri: 'gsc://project/memory-core/cache-v1',
         tier: 'project',
         title: 'Naive Single-Pass Cache Assumption',
         rev: 'rev 09',
@@ -564,7 +1080,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
       },
       {
         id: 't-4',
-        uri: 'gsc://project/thylas-core/dual-write',
+        uri: 'gsc://project/memory-core/dual-write',
         tier: 'project',
         title: 'Reversible Dual-Write Architecture',
         rev: 'rev 26',
@@ -578,7 +1094,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
     label: 'Week 04 · Compound',
     daySpan: 'Session 22',
     sessionNumber: 22,
-    headline: 'New collaborators and WAM agents hydrate weeks of proof in 1.1k tokens',
+    headline: 'New collaborators and agents hydrate weeks of proof in 1.1k tokens',
     narrative:
       'A teammate joining on Day 28 opens a fresh session and immediately inherits every verified constraint without reading 40,000 words of prior chat logs.',
     reusedKnowledgePct: 86,
@@ -587,16 +1103,16 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
     records: [
       {
         id: 't-1',
-        uri: 'gsc://project/thylas-core/invariants',
+        uri: 'gsc://project/memory-core/invariants',
         tier: 'project',
         title: 'Migration Objective & Latency Budget',
         rev: 'rev 37',
         lifecycle: 'crystallized',
-        note: 'Anchor invariant shared by 4 concurrent human & WAM actors.',
+        note: 'Anchor invariant shared by 4 concurrent human & agent actors.',
       },
       {
         id: 't-4',
-        uri: 'gsc://project/thylas-core/dual-write',
+        uri: 'gsc://project/memory-core/dual-write',
         tier: 'project',
         title: 'Reversible Dual-Write Architecture',
         rev: 'rev 38',
@@ -605,7 +1121,7 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
       },
       {
         id: 't-5',
-        uri: 'gsc://project/thylas-core/release-gate',
+        uri: 'gsc://project/memory-core/release-gate',
         tier: 'project',
         title: 'Human Verification Release Gate',
         rev: 'rev 40',
@@ -628,25 +1144,25 @@ export const GSC_TEMPORAL_MILESTONES: readonly GscTemporalMilestone[] = [
     records: [
       {
         id: 't-6',
-        uri: 'gsc://org/chord/migration-pattern',
+        uri: 'gsc://org/chord-lab/migration-pattern',
         tier: 'org',
         title: 'Zero-Downtime Dual-Write Standard',
         rev: 'rev 42',
         lifecycle: 'crystallized',
-        note: 'Elevated to Organization tier; inherited by all CHORD teams.',
+        note: 'Elevated to Organization tier; inherited by all subscribed teams.',
       },
       {
         id: 't-1',
-        uri: 'gsc://project/thylas-core/invariants',
+        uri: 'gsc://project/memory-core/invariants',
         tier: 'project',
-        title: 'Thylas Core Architecture Invariants',
+        title: 'Memory Core Protocol Invariants',
         rev: 'rev 42',
         lifecycle: 'crystallized',
         note: 'Locked with full cryptographic provenance chain.',
       },
       {
         id: 't-2',
-        uri: 'gsc://project/thylas-core/cache-v1',
+        uri: 'gsc://project/memory-core/cache-v1',
         tier: 'project',
         title: 'Naive Single-Pass Cache Assumption',
         rev: 'rev 09',
@@ -665,7 +1181,7 @@ export function getMilestoneSnapshot(index: number): GscTemporalMilestone {
   return GSC_TEMPORAL_MILESTONES[clamped];
 }
 
-// ── Chapter 02 · Lab Mode C: Multi-Agent Concurrency & Human Legibility ──────
+// ── Chapter 03 · Lab Mode C: Multi-Agent Concurrency & Human Legibility ──────
 
 export type ActorSyncStatus = 'synced' | 'branching' | 'review-ready';
 
@@ -701,37 +1217,37 @@ export const INITIAL_CONCURRENCY_STATE: ConcurrencyState = {
       id: 'human-lead',
       name: 'M. Chen',
       role: 'Human Reviewer',
-      targetUri: 'gsc://project/thylas-core/invariants',
+      targetUri: 'gsc://project/memory-core/invariants',
       status: 'synced',
       lastAction: 'Holding clean read snapshot at rev 42',
     },
     {
       id: 'wam-arch',
-      name: 'WAM · Architecture',
+      name: 'Planner Runtime · A',
       role: 'Autonomous Planner',
-      targetUri: 'gsc://project/thylas-core/invariants',
+      targetUri: 'gsc://project/memory-core/invariants',
       status: 'synced',
       lastAction: 'Listening to invariant subscription stream',
     },
     {
       id: 'wam-verify',
-      name: 'WAM · Verification',
+      name: 'Verifier Runtime · B',
       role: 'Invariant Prover',
-      targetUri: 'gsc://project/thylas-core/invariants',
+      targetUri: 'gsc://project/memory-core/invariants',
       status: 'synced',
       lastAction: 'All 148 deterministic checks verified at rev 42',
     },
     {
-      id: 'thylas-ui',
-      name: 'Thylas Workspace',
-      role: 'Shared Canvas',
-      targetUri: 'gsc://project/thylas-core/invariants',
+      id: 'sdk-client',
+      name: 'CLI Watch Client',
+      role: 'Subscribed Runtime',
+      targetUri: 'gsc://project/memory-core/invariants',
       status: 'synced',
-      lastAction: 'Displaying live addressable artifact at rev 42',
+      lastAction: 'Streaming live addressable snapshot at rev 42',
     },
   ],
   activityLog: [
-    'rev 42 · All 4 human and agent actors anchored to gsc://project/thylas-core/invariants.',
+    'rev 42 · All 4 human and runtime actors anchored to gsc://project/memory-core/invariants.',
   ],
 };
 
@@ -766,7 +1282,8 @@ export function reduceConcurrencyState(
             return {
               ...actor,
               status: 'review-ready',
-              lastAction: 'Inspecting non-destructive semantic diff between Branch #A and #B',
+              lastAction:
+                'Inspecting non-destructive semantic diff between Branch #A and #B',
             };
           }
           return {
@@ -794,8 +1311,8 @@ export function reduceConcurrencyState(
       const nextRev = state.revision + 1;
       const chosenLabel =
         state.selectedBranch === 'wam-verify'
-          ? 'Branch #B (WAM · Verification · batch_window: 120ms)'
-          : 'Branch #A (WAM · Architecture · batch_window: 500ms)';
+          ? 'Branch #B (Verifier Runtime · batch_window: 120ms)'
+          : 'Branch #A (Planner Runtime · batch_window: 500ms)';
       return {
         ...state,
         revision: nextRev,
@@ -828,7 +1345,7 @@ export function reduceConcurrencyState(
   }
 }
 
-// ── Chapter 03: Protocol Guarantees ──────────────────────────────────────────
+// ── Chapter 05: Protocol Guarantees & Typed SDK ──────────────────────────────
 
 export interface GscGuarantee {
   index: string;
@@ -842,26 +1359,24 @@ export const GSC_PROTOCOL_GUARANTEES: readonly GscGuarantee[] = [
     index: '01',
     title: 'Deterministic URI Addressing',
     description:
-      'Every verified fact, specification, and decision carries a canonical gsc:// address and immutable revision hash—so agents retrieve exact context rather than guessing across fuzzy vector chunks.',
+      'Every verified fact, specification, and decision carries a canonical gsc:// address and immutable revision hash—so runtimes retrieve exact context rather than guessing across fuzzy vector chunks.',
     proofLine: 'O(1) URI resolution · Zero silent truncation',
   },
   {
     index: '02',
     title: 'Lossless Temporal Lineage',
     description:
-      'When assumptions change weeks later, GSC appends a new verified revision and archives the prior belief as Superseded—keeping active context razor-sharp while preserving a complete institutional memory.',
+      'When assumptions change weeks later, GSC appends a new verified revision and archives the prior belief as Superseded—keeping active context razor-sharp while preserving complete institutional memory.',
     proofLine: 'Append-only revision graph · Full rollback & diff audit',
   },
   {
     index: '03',
     title: 'Model-Agnostic Open Portability',
     description:
-      'Your persistent memory belongs to your workspace, not to any single model provider. Hydrate the same structured gsc:// graph across Rym operators, WAM agents, Thylas sessions, or custom runtimes.',
+      'Your persistent memory belongs to your team, not to any single model vendor or application surface. Hydrate the same structured gsc:// graph from any CLI, agent framework, or custom runtime.',
     proofLine: 'Typed JSON-LD export · Zero vendor lock-in',
   },
 ];
-
-// ── Chapter 04: Developer Protocol & Typed SDK ───────────────────────────────
 
 export type GscSdkTabId = 'hydrate' | 'diff' | 'watch';
 
@@ -883,13 +1398,13 @@ export const GSC_SDK_EXAMPLES: readonly GscSdkExample[] = [
       'Resolve exact addresses across Organization, Project, and Session scopes within a deterministic token ceiling.',
     code: `import { createGscClient } from '@chord-ai/gsc';
 
-const gsc = createGscClient({ workspace: 'thylas-core' });
+const gsc = createGscClient({ namespace: 'memory-core' });
 
 const context = await gsc.hydrate({
   addresses: [
-    'gsc://org/chord/shared-grammar',
-    'gsc://project/thylas-core/invariants',
-    'gsc://session/live-thread/hypothesis',
+    'gsc://org/chord-lab/shared-grammar',
+    'gsc://project/memory-core/invariants',
+    'gsc://session/run-842/hypothesis',
   ],
   includeSuperseded: false,
   maxTokens: 1200,
@@ -900,12 +1415,12 @@ const context = await gsc.hydrate({
   "rawHistorySavedTokens": 30420,
   "nodes": [
     {
-      "uri": "gsc://org/chord/shared-grammar",
+      "uri": "gsc://org/chord-lab/shared-grammar",
       "rev": 19,
       "verified": true
     },
     {
-      "uri": "gsc://project/thylas-core/invariants",
+      "uri": "gsc://project/memory-core/invariants",
       "rev": 42,
       "verified": true
     }
@@ -917,16 +1432,16 @@ const context = await gsc.hydrate({
     label: 'Propose Scoped Diff',
     endpointMeta: 'gsc.proposeDiff() · Optimistic branch isolation',
     description:
-      'Agents propose non-destructive typed patches against a pinned base revision, routing conflicts to human sign-off.',
+      'Runtimes propose non-destructive typed patches against a pinned base revision, routing conflicts to human sign-off.',
     code: `const proposal = await gsc.proposeDiff({
-  target: 'gsc://project/thylas-core/invariants',
+  target: 'gsc://project/memory-core/invariants',
   baseRevision: 42,
-  actor: 'wam://agent/verification',
+  actor: 'runtime://verifier/suite-b',
   patch: {
     batchWindowMs: 120,
     rollbackGuarantee: 'reversible-dual-write',
   },
-  evidenceUri: 'gsc://session/live-thread/eval-trace',
+  evidenceUri: 'gsc://session/run-842/eval-trace',
 });`,
     responseJson: `{
   "proposalId": "diff_9f4c2a",
@@ -940,13 +1455,13 @@ const context = await gsc.hydrate({
   {
     id: 'watch',
     label: 'Watch Live Veins',
-    endpointMeta: 'gsc.watch() · Multi-agent synchronization',
+    endpointMeta: 'gsc.watch() · Multi-runtime synchronization',
     description:
-      'Subscribe concurrent WAM agents and Thylas UI panes to atomic revision commits without polling or drift.',
+      'Subscribe concurrent agents, CLIs, and dashboards to atomic revision commits without polling or state drift.',
     code: `const unsubscribe = gsc.watch(
-  'gsc://project/thylas-core/*',
+  'gsc://project/memory-core/*',
   (commit) => {
-    agent.reconcileInvariants({
+    runtime.reconcileInvariants({
       revision: commit.revision,
       updatedUris: commit.changedUris,
       supersededUris: commit.archivedUris,
@@ -958,7 +1473,7 @@ const context = await gsc.hydrate({
   "revision": 43,
   "signedBy": "m.chen@chord.ai",
   "changedUris": [
-    "gsc://project/thylas-core/invariants"
+    "gsc://project/memory-core/invariants"
   ],
   "archivedUris": [],
   "fanoutActors": 4
@@ -966,46 +1481,7 @@ const context = await gsc.hydrate({
   },
 ];
 
-// ── Chapter 05: CHORD Stack & Ecosystem Pathways ─────────────────────────────
-
-export const GSC_STACK_LAYERS: readonly {
-  id: string;
-  layer: string;
-  name: string;
-  role: string;
-  href: string;
-  highlight?: boolean;
-}[] = [
-  {
-    id: 'rym',
-    layer: '01 · Compute Substrate',
-    name: 'Rym',
-    role: 'Specialized operators and efficient small models executing tight reasoning loops.',
-    href: '/products/ecosystem',
-  },
-  {
-    id: 'gsc',
-    layer: '02 · Persistent Memory Spine',
-    name: 'GSC',
-    role: 'Addressable, versioned shared context uniting sessions, projects, and teams.',
-    href: '/products/gsc',
-    highlight: true,
-  },
-  {
-    id: 'wam',
-    layer: '03 · Agent Orchestration',
-    name: 'WAM',
-    role: 'Long-horizon parallel agents reading and proposing scoped diffs on GSC.',
-    href: '/products/wam',
-  },
-  {
-    id: 'thylas',
-    layer: '04 · Human–Agent Workspace',
-    name: 'Thylas',
-    role: 'Structured dialogue canvas where humans inspect, verify, and ship artifacts.',
-    href: '/products/thylas',
-  },
-];
+// ── Chapter 06: Independent Open-Protocol Access Pathways ────────────────────
 
 export const GSC_ACCESS_PATHWAYS: readonly {
   id: string;
@@ -1016,30 +1492,30 @@ export const GSC_ACCESS_PATHWAYS: readonly {
   href: string;
 }[] = [
   {
-    id: 'quickstart',
-    kicker: 'Developers',
-    title: 'Build on GSC Primitives',
+    id: 'github',
+    kicker: 'Open Source',
+    title: 'Explore CHORD on GitHub',
     description:
-      'Hydrate addressable context veins and wire optimistic diff gates into your agent runtime in minutes.',
-    ctaLabel: 'Open Quickstart',
-    href: '/developers/quickstart',
+      'Inspect open protocol schemas, reference implementations, and active repositories maintained by CHORD AI.',
+    ctaLabel: 'Open GitHub Hub',
+    href: '/developers/open-source',
   },
   {
-    id: 'thylas',
-    kicker: 'Flagship Surface',
-    title: 'Experience GSC in Thylas',
+    id: 'research',
+    kicker: 'Foundations',
+    title: 'Read Research Overview',
     description:
-      'See how persistent shared context powers live structured workspaces across multi-week engineering arcs.',
-    ctaLabel: 'Explore Thylas',
-    href: '/products/thylas',
+      'Explore the systems theory behind addressable memory graphs, reusable cognitive operators, and verifiable state.',
+    ctaLabel: 'Explore Research',
+    href: '/research',
   },
   {
-    id: 'enterprise',
-    kicker: 'Governance',
-    title: 'Deploy Governed Memory',
+    id: 'careers',
+    kicker: 'Build With Us',
+    title: 'Join the Founding Team',
     description:
-      'Bring auditable provenance, scoped access controls, and zero-lock-in memory graphs to your organization.',
-    ctaLabel: 'Talk to Engineering',
-    href: '/company/contact',
+      'Work directly on open context protocols, distributed storage primitives, and long-horizon memory infrastructure.',
+    ctaLabel: 'View Careers',
+    href: '/company/careers',
   },
 ];

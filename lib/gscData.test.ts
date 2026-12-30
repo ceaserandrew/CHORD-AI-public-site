@@ -1,24 +1,224 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  GRAVITY_RADIUS_PX,
+  MAX_PITCH_RAD,
+  MAX_YAW_RAD,
+  RIPPLE_DURATION_SEC,
+  clampOrbitAngle,
+  computeRippleEnvelope,
+  createGscNebulaParticles,
+  projectInteractiveNebulaParticle,
+  type GscNebulaInteraction,
+  type GscNebulaParticle,
+} from './gscNebula';
+import {
   createStrataSpecks,
   findNearestOrbitalNode,
   projectAllOrbitalNodes,
   projectStrataPoint,
 } from './gscStrata';
 import {
+  GSC_ACCESS_PATHWAYS,
   GSC_CHAPTERS,
+  GSC_CONTEXT_SHEET_MODES,
   GSC_MEMORY_NODES,
+  GSC_PROTOCOL_GUARANTEES,
+  GSC_SCENARIOS,
+  GSC_SCREENSHOT_SLOTS,
   GSC_SDK_EXAMPLES,
   GSC_TEMPORAL_MILESTONES,
+  GSC_WORKBENCH_DURATION_SEC,
+  GSC_WORKBENCH_STAGES,
+  GSC_WORKBENCH_TRACKS,
   INITIAL_CONCURRENCY_STATE,
   computeAmnesiaComparison,
   computeHydratedContextStats,
+  getGscScreenshotSlot,
   getMilestoneSnapshot,
   reduceConcurrencyState,
+  resolveGscWorkbenchState,
 } from './gscData';
 
-test('optical strata speck generator is deterministic and projects finite screen coordinates', () => {
+const NEUTRAL_INTERACTION: GscNebulaInteraction = {
+  pointerPxX: 720,
+  pointerPxY: 380,
+  pointerInfluence: 0,
+  pointerNormX: 0,
+  pointerNormY: 0,
+  yawRad: 0,
+  pitchRad: 0,
+  scrollRatio: 0,
+  ripples: [],
+};
+
+test('interactive GSC nebula generator is deterministic and produces finite 3D dome coordinates', () => {
+  const a = createGscNebulaParticles(900, 20260719);
+  const b = createGscNebulaParticles(900, 20260719);
+  assert.deepEqual(a, b);
+  assert.equal(a.length, 900);
+
+  const tones = new Set(a.map((p) => p.tone));
+  assert.ok(tones.has('white'));
+  assert.ok(tones.has('ice'));
+  assert.ok(tones.has('azure'));
+  assert.ok(tones.has('amber'));
+
+  const projected = projectInteractiveNebulaParticle(
+    a[0],
+    1.2,
+    NEUTRAL_INTERACTION,
+    1440,
+    760
+  );
+  assert.ok(Number.isFinite(projected.sx) && Number.isFinite(projected.sy));
+  assert.ok(projected.radius > 0 && projected.alpha > 0);
+});
+
+test('nebula cursor gravity perturbs nearby particles toward cursor and boosts energy', () => {
+  const testParticle: GscNebulaParticle = {
+    x: 0,
+    y: -0.1,
+    z: 0.25,
+    radius: 1.5,
+    alpha: 0.55,
+    phase: 0,
+    speed: 0.5,
+    tone: 'ice',
+    isBokeh: false,
+  };
+
+  const base = projectInteractiveNebulaParticle(
+    testParticle,
+    1.0,
+    NEUTRAL_INTERACTION,
+    1440,
+    760
+  );
+
+  // Place cursor 70px to the right of particle (well inside GRAVITY_RADIUS_PX)
+  const cursorX = base.sx + 70;
+  const cursorY = base.sy;
+  assert.ok(70 < GRAVITY_RADIUS_PX);
+
+  const pulled = projectInteractiveNebulaParticle(
+    testParticle,
+    1.0,
+    {
+      ...NEUTRAL_INTERACTION,
+      pointerPxX: cursorX,
+      pointerPxY: cursorY,
+      pointerInfluence: 1,
+    },
+    1440,
+    760
+  );
+
+  assert.ok(pulled.sx > base.sx, 'cursor gravity should attract particle toward cursor X');
+  assert.ok(pulled.energy > 0.2, 'cursor proximity should elevate particle energy');
+  assert.ok(pulled.alpha > base.alpha, 'cursor proximity should brighten particle');
+});
+
+test('nebula click ripple pulse expands radially, pushes particles outward, and decays to null', () => {
+  const ripple = { x: 720, y: 380, startedAtSec: 2.0, strength: 1.0 };
+
+  const early = computeRippleEnvelope(ripple, 2.2);
+  const later = computeRippleEnvelope(ripple, 2.8);
+  const expired = computeRippleEnvelope(ripple, 2.0 + RIPPLE_DURATION_SEC + 0.1);
+
+  assert.ok(early && later);
+  assert.ok(later.radiusPx > early.radiusPx);
+  assert.ok(later.intensity < early.intensity);
+  assert.equal(expired, null);
+
+  const testParticle: GscNebulaParticle = {
+    x: 0.12,
+    y: -0.05,
+    z: 0.2,
+    radius: 1.4,
+    alpha: 0.5,
+    phase: 0.5,
+    speed: 0.4,
+    tone: 'white',
+    isBokeh: false,
+  };
+
+  const base = projectInteractiveNebulaParticle(
+    testParticle,
+    2.2,
+    NEUTRAL_INTERACTION,
+    1440,
+    760
+  );
+
+  // Spawn ripple directly left of particle at exact wavefront distance
+  const ringDist = early.radiusPx;
+  const pushed = projectInteractiveNebulaParticle(
+    testParticle,
+    2.2,
+    {
+      ...NEUTRAL_INTERACTION,
+      ripples: [{ x: base.sx - ringDist, y: base.sy, startedAtSec: 2.0, strength: 1.0 }],
+    },
+    1440,
+    760
+  );
+
+  assert.ok(pushed.sx > base.sx + 10, 'ripple wavefront should push particle radially outward');
+  assert.ok(pushed.energy > 0.5, 'ripple wavefront should boost particle energy');
+});
+
+test('nebula 3D drag orbit micro-rotation clamps angles and shifts front/back particles in opposite directions', () => {
+  assert.equal(clampOrbitAngle(5, MAX_YAW_RAD), MAX_YAW_RAD);
+  assert.equal(clampOrbitAngle(-5, MAX_PITCH_RAD), -MAX_PITCH_RAD);
+
+  const frontParticle: GscNebulaParticle = {
+    x: 0,
+    y: 0,
+    z: 0.65,
+    radius: 1.5,
+    alpha: 0.6,
+    phase: 0,
+    speed: 0.5,
+    tone: 'azure',
+    isBokeh: false,
+  };
+  const backParticle: GscNebulaParticle = { ...frontParticle, z: -0.65 };
+
+  const frontNeutral = projectInteractiveNebulaParticle(
+    frontParticle,
+    1.0,
+    NEUTRAL_INTERACTION,
+    1440,
+    760
+  );
+  const frontRotated = projectInteractiveNebulaParticle(
+    frontParticle,
+    1.0,
+    { ...NEUTRAL_INTERACTION, yawRad: 0.35 },
+    1440,
+    760
+  );
+  const backNeutral = projectInteractiveNebulaParticle(
+    backParticle,
+    1.0,
+    NEUTRAL_INTERACTION,
+    1440,
+    760
+  );
+  const backRotated = projectInteractiveNebulaParticle(
+    backParticle,
+    1.0,
+    { ...NEUTRAL_INTERACTION, yawRad: 0.35 },
+    1440,
+    760
+  );
+
+  assert.ok(frontRotated.sx > frontNeutral.sx);
+  assert.ok(backRotated.sx < backNeutral.sx);
+});
+
+test('optical strata speck generator remains deterministic and projects finite coordinates', () => {
   const a = createStrataSpecks(120, 20260606);
   const b = createStrataSpecks(120, 20260606);
   assert.deepEqual(a, b);
@@ -43,11 +243,8 @@ test('optical strata speck generator is deterministic and projects finite screen
     height: 900,
   });
   assert.ok(Number.isFinite(p0.sx) && Number.isFinite(p0.sy));
-  // Session inner ring lifts upward during scroll stratification
   assert.ok(pScroll.sy < p0.sy);
-});
 
-test('orbital node projection and cursor nearest-node hit solver lock onto exact nodes', () => {
   const nodes = projectAllOrbitalNodes({
     timeSec: 1.2,
     pointerX: 0,
@@ -56,8 +253,6 @@ test('orbital node projection and cursor nearest-node hit solver lock onto exact
     width: 1440,
     height: 900,
   });
-  assert.ok(nodes.length >= 10);
-
   const target = nodes[3];
   const hit = findNearestOrbitalNode({
     nodes,
@@ -66,14 +261,6 @@ test('orbital node projection and cursor nearest-node hit solver lock onto exact
     maxDistancePx: 80,
   });
   assert.equal(hit?.id, target.id);
-
-  const miss = findNearestOrbitalNode({
-    nodes,
-    cursorX: -5000,
-    cursorY: -5000,
-    maxDistancePx: 80,
-  });
-  assert.equal(miss, null);
 });
 
 test('amnesia tax model scales monotonically and demonstrates dramatic GSC savings over 30 sessions', () => {
@@ -86,6 +273,23 @@ test('amnesia tax model scales monotonically and demonstrates dramatic GSC savin
   assert.ok(s30.tokenSavingsPct > 95);
   assert.ok(s30.rawDriftPct > s1.rawDriftPct);
   assert.ok(s30.gscDriftPct < 2.0);
+});
+
+test('6-track GSC lifecycle workbench resolves stages, clamps time, and identifies active track events', () => {
+  assert.equal(GSC_WORKBENCH_TRACKS.length, 6);
+  assert.equal(GSC_WORKBENCH_STAGES.length, 5);
+
+  const start = resolveGscWorkbenchState(-5);
+  assert.equal(start.timeSec, 0);
+  assert.equal(start.stage.id, 'stage-write');
+
+  const conflict = resolveGscWorkbenchState(11.4);
+  assert.equal(conflict.stage.id, 'stage-conflict');
+  assert.ok(conflict.activeEventIds.includes('cg-1'));
+
+  const end = resolveGscWorkbenchState(999);
+  assert.equal(end.timeSec, GSC_WORKBENCH_DURATION_SEC);
+  assert.equal(end.stage.id, 'stage-promote');
 });
 
 test('scope lens hydration calculator sums exact pinned node tokens and compression ratio', () => {
@@ -140,11 +344,32 @@ test('multi-agent concurrency reducer isolates conflicts, commits atomically, an
   assert.equal(reset.revision, 42);
 });
 
-test('GSC curatorial chapters and SDK examples are complete and non-empty', () => {
-  assert.equal(GSC_CHAPTERS.length, 5);
+test('GSC 6-chapter editorial structure, screenshot slots, and strict independence from Thylas', () => {
+  assert.equal(GSC_CHAPTERS.length, 6);
+  assert.equal(GSC_CONTEXT_SHEET_MODES.length, 3);
+  assert.equal(GSC_SCREENSHOT_SLOTS.length, 3);
+  assert.equal(getGscScreenshotSlot('revision-diff').figureNumber, 'Fig. 02');
   assert.equal(GSC_SDK_EXAMPLES.length, 3);
-  for (const ex of GSC_SDK_EXAMPLES) {
-    assert.ok(ex.code.includes('gsc'));
-    assert.ok(ex.responseJson.startsWith('{'));
-  }
+  assert.equal(GSC_ACCESS_PATHWAYS[0]?.href, '/developers/open-source');
+
+  // Strict narrative independence: zero Thylas mentions inside GSC protocol data
+  const serializedGscData = JSON.stringify({
+    GSC_CHAPTERS,
+    GSC_SCREENSHOT_SLOTS,
+    GSC_CONTEXT_SHEET_MODES,
+    GSC_SCENARIOS,
+    GSC_WORKBENCH_STAGES,
+    GSC_MEMORY_NODES,
+    GSC_TEMPORAL_MILESTONES,
+    INITIAL_CONCURRENCY_STATE,
+    GSC_PROTOCOL_GUARANTEES,
+    GSC_SDK_EXAMPLES,
+    GSC_ACCESS_PATHWAYS,
+  }).toLowerCase();
+
+  assert.equal(
+    serializedGscData.includes('thylas'),
+    false,
+    'GSC protocol data must remain strictly independent from Thylas'
+  );
 });

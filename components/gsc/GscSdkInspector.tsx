@@ -45,7 +45,7 @@ export function GscSdkInspector() {
       {/* Top Bar: Endpoint Metadata + Tabs + Copy */}
       <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-mono text-xs text-[#5EEAD4]">
+          <p className="font-mono text-xs text-[#7DD3FC]">
             {current.endpointMeta}
           </p>
           <p className="mt-1.5 max-w-[54ch] font-serif text-[0.98rem] leading-[1.6] text-[#C8C8CE]">
@@ -96,8 +96,8 @@ export function GscSdkInspector() {
             >
               {isCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#5EEAD4]" aria-hidden="true" />
-                  <span className="text-[#5EEAD4]">Copied</span>
+                  <Check className="h-3.5 w-3.5 text-[#7DD3FC]" aria-hidden="true" />
+                  <span className="text-[#7DD3FC]">Copied</span>
                 </>
               ) : (
                 <>
@@ -117,7 +117,7 @@ export function GscSdkInspector() {
             <span className="font-mono text-[11px] text-[#7A7A85]">
               Structured Response · JSON
             </span>
-            <span className="font-mono text-[11px] text-[#5EEAD4]">
+            <span className="font-mono text-[11px] text-[#7DD3FC]">
               deterministic
             </span>
           </div>
