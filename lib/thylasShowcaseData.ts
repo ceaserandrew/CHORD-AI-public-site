@@ -90,19 +90,19 @@ export const THYLAS_SCREENS: Record<ThylasScreenId, ThylasScreenAsset> = {
   },
   inbox: {
     id: 'inbox',
-    label: 'Inbox & MemTX',
+    label: 'Inbox',
     shortLabel: 'Inbox',
     module: 'Human Review Gate',
     windowTitle: 'Thylas — Inbox · Protocol Reviewer (L2 Gate)',
     src: '/images/thylas/inbox.png',
     width: 3200,
     height: 1718,
-    alt: 'Thylas Inbox showing Protocol Reviewer auditing protocol-v3.pdf and staging a structured gsc.propose_chunk_update MemTX diff to Chunk A Design Principles under L2 Gate',
+    alt: 'Thylas Inbox showing Protocol Reviewer auditing protocol-v3.pdf and staging a structured review patch to Chunk A Design Principles under L2 Gate',
     caption:
-      'Triage coworker proposals, crew handoffs, people threads, and external events in one keyboard-driven inbox—staging GSC MemTX patches instead of mutating shared truth silently.',
+      'Triage coworker proposals, crew handoffs, people threads, and external events in one keyboard-driven inbox—staging reversible diffs instead of mutating shared knowledge silently.',
     highlights: [
-      'Protocol Reviewer audits protocol-v3.pdf §3.4 and flags missing control-group witness',
-      'Structured gsc.propose_chunk_update diff staged under Self ∩ Workspace ∩ Project · L2 Gate',
+      'Protocol Reviewer audits protocol-v3.pdf §3.4 and flags a missing control-group witness',
+      'Structured patch diff staged under Self ∩ Workspace ∩ Project · L2 Gate',
       'Keyboard triage (J/K nav, E done, H snooze, U unread, R reply) keeps reviews fast',
     ],
   },
@@ -133,12 +133,12 @@ export const THYLAS_SCREENS: Record<ThylasScreenId, ThylasScreenAsset> = {
     src: '/images/thylas/grant-scope.png',
     width: 2086,
     height: 1062,
-    alt: 'Thylas Grant Scope Spatial Map showing Effective equals Self intersect Workspace intersect Project across Threads, Artifacts and Notes, GSC Knowledge, Boards and Workspace, and Crew and Handoffs lanes',
+    alt: 'Thylas Grant Scope Spatial Map showing Effective equals Self intersect Workspace intersect Project across five explicit permission lanes',
     caption:
       'Visual capability lattice enforcing Effective = Self ∩ Workspace ∩ Project across five explicit permission lanes, pairing Spatial map with an Audit stream.',
     highlights: [
-      'Capability grants explicitly separated by risk tier (L0 read-only, L1 scoped write, L2 MemTX gate)',
-      'Shows pinned methodology artifacts alongside un-wired runtime connectors transparently',
+      'Capability grants explicitly separated by risk tier (L0 read-only, L1 scoped write, L2 approval gate)',
+      'Shows pinned methodology artifacts alongside optional external connectors transparently',
       'Switch cleanly between Spatial map inspection and chronological Audit stream',
     ],
   },
@@ -251,10 +251,10 @@ export interface EcosystemConnectorItem {
 }
 
 export const THYLAS_ECOSYSTEM_CONNECTORS: readonly EcosystemConnectorItem[] = [
-  { id: 'gsc', name: 'GSC Memory', category: 'Protocol' },
-  { id: 'github', name: 'GitHub', category: 'Repositories' },
   { id: 'google-workspace', name: 'Google Workspace', category: 'Docs & Drive' },
+  { id: 'github', name: 'GitHub', category: 'Repositories' },
   { id: 'linear', name: 'Linear', category: 'Issues' },
+  { id: 'gitlab', name: 'GitLab', category: 'Pipelines' },
   { id: 'supabase', name: 'Supabase', category: 'Database' },
   { id: 'cloudflare', name: 'Cloudflare', category: 'Edge' },
   { id: 'firebase', name: 'Firebase', category: 'Runtime' },
@@ -278,7 +278,7 @@ export const THYLAS_CORE_CAPABILITIES: readonly CapabilityShowcaseBlock[] = [
     eyebrow: 'Unattended continuity',
     title: 'Workspaces that hold state across sessions and runs',
     description:
-      'Keep long-horizon research moving without starting from a blank prompt. Thylas surfaces active runs, scheduled What’s Next prompts, desk materials, and unified recency across Research and Onda Lab in one place.',
+      'Surface live runs, scheduled What’s Next prompts, desk materials, and unified recency across Research and Onda Lab without starting from a blank prompt.',
     screenIds: ['overview', 'research-workspace', 'recently'],
     defaultScreenId: 'overview',
   },
@@ -288,7 +288,7 @@ export const THYLAS_CORE_CAPABILITIES: readonly CapabilityShowcaseBlock[] = [
     eyebrow: 'Traceable governance',
     title: 'Every coworker proposal passes through inspectable boundaries',
     description:
-      'Coworkers never overwrite shared knowledge in the dark. Protocol Reviewer audits primary sources, stages structured GSC MemTX patches in your Inbox, and operates strictly inside Self ∩ Workspace ∩ Project grants.',
+      'Protocol Reviewer audits primary sources, stages structured patch proposals in your Inbox for explicit sign-off, and operates strictly inside Self ∩ Workspace ∩ Project grants.',
     screenIds: ['inbox', 'grant-scope', 'coworkers'],
     defaultScreenId: 'inbox',
   },
@@ -298,7 +298,7 @@ export const THYLAS_CORE_CAPABILITIES: readonly CapabilityShowcaseBlock[] = [
     eyebrow: 'Persistent context & craft',
     title: 'Turn ephemeral runs into durable artifacts, skills, and live links',
     description:
-      'Promote verified benchmarks, boundary models, and Obsidian vaults into a typed Artifacts Library—backed by 189 modular skills and native connections to Google Workspace and engineering infrastructure.',
+      'Promote verified benchmarks, boundary models, and Obsidian vaults into a typed Artifacts Library—backed by 189 modular skills and native tool connections.',
     screenIds: ['artifacts', 'skills', 'connect'],
     defaultScreenId: 'artifacts',
   },
@@ -383,9 +383,9 @@ export const THYLAS_WORKFLOW_EXECUTION_STAGES: readonly WorkflowExecutionStage[]
     id: 'memtx-gate',
     timestamp: '11:24 – 11:42',
     duration: '18 min',
-    title: 'Protocol audit & L2 Gate MemTX staging',
+    title: 'Protocol audit & L2 Gate patch staging',
     summary:
-      'Protocol Reviewer inspects protocol-v3.pdf §3.4, catches a missing control-group witness, and stages a reversible gsc.propose_chunk_update patch for explicit human approval in Inbox.',
+      'Protocol Reviewer inspects protocol-v3.pdf §3.4, catches a missing control-group witness, and stages a reversible patch for explicit human approval in Inbox.',
     actor: 'Protocol Reviewer · cw-reviewer',
     screenId: 'inbox',
     activityLines: [
@@ -396,13 +396,13 @@ export const THYLAS_WORKFLOW_EXECUTION_STAGES: readonly WorkflowExecutionStage[]
       },
       {
         time: '11:35',
-        label: 'Stage MemTX patch',
-        detail: 'Proposed gsc.propose_chunk_update on Chunk A · Design Principles (v12)',
+        label: 'Stage review patch',
+        detail: 'Proposed structured diff on Chunk A · Design Principles (v12)',
       },
       {
         time: '11:42',
         label: 'Human sign-off recorded',
-        detail: 'Approved & staged for MemTX commit under Self ∩ Workspace ∩ Project · L2 Gate',
+        detail: 'Approved & staged under Self ∩ Workspace ∩ Project · L2 Gate',
       },
     ],
     artifactsProduced: ['Chunk A · Design Principles (v12) diff', 'Signed L2 audit entry'],
@@ -426,7 +426,7 @@ export const THYLAS_INBOX_RECORDS: readonly InboxTriageRecord[] = [
     sender: 'Protocol Reviewer',
     group: 'Coworker',
     age: '4m',
-    summary: 'Audited protocol-v3.pdf §3.4 and staged MemTX patch for Chunk A (v12).',
+    summary: 'Audited protocol-v3.pdf §3.4 and staged a structured review patch for Chunk A (v12).',
     gate: 'L2 Gate',
   },
   {
@@ -497,13 +497,13 @@ export const THYLAS_GRANT_SCOPE_LANES: readonly GrantScopeLane[] = [
   },
   {
     id: 'gsc-knowledge',
-    title: 'GSC Knowledge',
-    grants: 'gsc.query_view · gsc.propose',
+    title: 'Shared Knowledge',
+    grants: 'query_view · propose_update',
     tier: 'L2',
-    tierLabel: 'Human MemTX approval gate',
-    statusNote: 'MemTX proposal commit · Explicit sign-off required',
+    tierLabel: 'Human approval gate',
+    statusNote: 'Optional external knowledge connector · Explicit sign-off required',
     explanation:
-      'Highest-trust knowledge lane. Coworkers may query scoped GSC views and stage MemTX diffs, but promoting a change into shared truth always requires explicit human sign-off.',
+      'Highest-trust knowledge lane. When an external knowledge store is connected, coworkers may query scoped views and stage diffs, while promoting any change into shared truth always requires human sign-off.',
   },
   {
     id: 'boards-workspace',
@@ -651,7 +651,7 @@ export const THYLAS_USE_CASES: readonly ThylasUseCase[] = [
     deliverableTitle: 'lit-review · Replication Audit Packet',
     deliverableLines: [
       '15 linked claim & counter-evidence cards across 3 columns',
-      'protocol-v3.pdf §3.4 MemTX completeness patch (L2 Gate)',
+      'protocol-v3.pdf §3.4 completeness patch staged under L2 Gate',
       'raw-runs.parquet + eval-log.csv archived on workspace desk',
     ],
     deliverableMeta: 'Board + Empirical Artifact',
@@ -667,7 +667,7 @@ export const THYLAS_USE_CASES: readonly ThylasUseCase[] = [
     deliverableTitle: 'tfm-cli · Boundary Evaluation Brief',
     deliverableLines: [
       'Tracks failed ablation runs inline with repository PR links',
-      'Typed STRUCTURAL & EMPIRICAL specs synced to GSC memory',
+      'Typed STRUCTURAL & EMPIRICAL specs archived in Artifacts',
     ],
     deliverableMeta: 'CLI Spec + Benchmark Log',
     featured: true,
@@ -677,7 +677,7 @@ export const THYLAS_USE_CASES: readonly ThylasUseCase[] = [
     domain: 'Consulting & Due Diligence',
     headline: 'Cross-source evidence rooms with auditable provenance',
     summary:
-      'Pull Drive documents, spreadsheets, and interview notes into scoped client workspaces where every recommendation traces back to verified source chunks.',
+      'Pull Drive documents, spreadsheets, and interview notes into scoped client workspaces where every recommendation traces back to verified source notes.',
     modules: 'Google Workspace · Inbox · Artifacts',
     deliverableTitle: 'Onda Lab · Readiness & Risk Dossier',
     deliverableLines: [
@@ -706,11 +706,11 @@ export const THYLAS_USE_CASES: readonly ThylasUseCase[] = [
     headline: 'Long-horizon thesis tracking with explicit counter-cases',
     summary:
       'Maintain living investment memos where bull evidence, bear counter-evidence, and quarterly data updates evolve inside one persistent workspace instead of scattered decks.',
-    modules: 'Whiteboard · Notes · GSC Knowledge',
+    modules: 'Whiteboard · Notes · Artifacts',
     deliverableTitle: 'Sector Thesis · Bear/Bull Evidence Graph',
     deliverableLines: [
       'Separates verified filing metrics from open diligence questions',
-      'Versioned Chunk updates record exactly when assumptions shift',
+      'Versioned revision history records exactly when assumptions shift',
     ],
     deliverableMeta: 'Living Memo + Graph',
   },

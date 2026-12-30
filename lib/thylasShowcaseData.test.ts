@@ -89,9 +89,9 @@ test('resolveLightboxIndex wraps forward and backward across screen groups clean
 });
 
 test('resolveGrantScopeLane and resolveWorkflowStage return matching entries', () => {
-  const gscLane = resolveGrantScopeLane('gsc-knowledge');
-  assert.equal(gscLane.tier, 'L2');
-  assert.ok(gscLane.grants.includes('gsc.propose'));
+  const knowledgeLane = resolveGrantScopeLane('gsc-knowledge');
+  assert.equal(knowledgeLane.tier, 'L2');
+  assert.ok(knowledgeLane.grants.includes('propose_update'));
 
   const boardsLane = resolveGrantScopeLane('boards-workspace');
   assert.equal(boardsLane.tier, 'L0');
@@ -99,4 +99,8 @@ test('resolveGrantScopeLane and resolveWorkflowStage return matching entries', (
   const memtxStage = resolveWorkflowStage('memtx-gate');
   assert.equal(memtxStage.screenId, 'inbox');
   assert.equal(memtxStage.timestamp, '11:24 – 11:42');
+
+  for (const connector of THYLAS_ECOSYSTEM_CONNECTORS) {
+    assert.equal(connector.name.toLowerCase().includes('gsc'), false);
+  }
 });

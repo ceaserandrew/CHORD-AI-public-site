@@ -6,15 +6,15 @@ import { ThylasProductExperience } from '@/components/thylas/ThylasProductExperi
 export const metadata: Metadata = {
   title: 'Thylas — Products',
   description:
-    'Thylas is CHORD AI’s structured AI workspace where threads, evidence whiteboards, reading notes, background runs, and GSC-governed coworkers converge.',
+    'Thylas is CHORD AI’s next-generation structured AI workspace for long-horizon research, evidence whiteboards, background processes, and review-gated coworkers.',
 };
 
 export default function ThylasProductPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-[#070709] text-[#F5F5F4]">
+    <div className="flex min-h-dvh flex-col bg-[#050506] text-[#F5F5F4]">
       <GlobalTopbar
         variant="dark"
-        actionLink={{ label: 'Explore GSC', href: '/products/gsc' }}
+        actionLink={{ label: 'Explore workspace', href: '#capabilities' }}
       />
       <main id="main-content" className="flex-1">
         <ThylasProductExperience />

@@ -1,14 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { ArrowDownRight, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight, Maximize2 } from 'lucide-react';
 import {
   HERO_PREVIEW_TABS,
   THYLAS_CORE_CAPABILITIES,
   THYLAS_ECOSYSTEM_CONNECTORS,
+  getThylasScreen,
   type ThylasScreenId,
 } from '@/lib/thylasShowcaseData';
+import { cn } from '@/lib/utils';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { ThylasScreenFrame } from './ThylasScreenFrame';
 
@@ -32,105 +35,182 @@ export function ThylasHeroAndCapabilities({
     )
   );
 
+  const heroScreen = getThylasScreen(heroTab);
+
   return (
     <>
-      {/* Section 2: Asymmetric Two-Column Hero (40% Text / 60% Floating Product Centerpiece) */}
+      {/* Section 2: Serene Pitch-Black Editorial Hero + Sweeping Tilted Product Canvas */}
       <section
         aria-labelledby="thylas-hero-heading"
         data-testid="thylas-hero-section"
-        className="relative overflow-x-clip border-b border-white/[0.08] bg-[#070709] pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32"
+        className="relative overflow-hidden border-b border-white/[0.07] bg-[#050506] pt-14 sm:pt-20 lg:pt-[72px]"
       >
-        <PageContainer width="wide">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10 xl:gap-14">
-            {/* Left Column — Narrow Focused Narrative Block */}
-            <div className="max-w-[460px] lg:col-span-5">
-              <p className="font-sans text-xs font-medium tracking-[0.04em] text-[#E07850]">
-                Thylas · Structured Agent Workspace
-              </p>
+        {/* Full-bleed Ultra-Fine Dot-Matrix Field Fading Into Obsidian Black */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_78%_68%_at_30%_22%,#000_18%,transparent_86%)]"
+        />
 
-              <h1
-                id="thylas-hero-heading"
-                className="mt-4 font-serif text-[clamp(2.5rem,4.3vw,3.75rem)] font-normal leading-[1.06] tracking-[-0.03em] text-[#F5F5F4] [text-wrap:balance]"
+        {/* Upper-Left Minimal Headline & Two Calm Pill Actions */}
+        <PageContainer width="wide" className="relative z-10">
+          <div className="max-w-[860px]">
+            <h1
+              id="thylas-hero-heading"
+              className="font-sans text-[clamp(1.875rem,3vw,2.75rem)] font-normal leading-[1.22] tracking-[-0.03em] text-[#F5F5F4]"
+            >
+              Thylas is a structured AI workspace
+              <br className="hidden sm:inline" />{' '}
+              for long-horizon research and synthesis
+            </h1>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#capabilities"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-[#ECECEB] px-5 font-sans text-sm font-medium text-[#09090B] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white"
               >
-                Where research, coworkers, and memory hold together.
-              </h1>
+                Explore workspace
+              </a>
 
-              <p className="mt-6 font-sans text-[1.03125rem] leading-[1.68] text-[#A1A1AA]">
-                Thylas brings threads, spatial evidence whiteboards, reading
-                notes, background runs, and GSC-governed coworkers into one
-                calm, inspectable workspace.
-              </p>
-
-              {/* Two Horizontally Aligned CTA Buttons */}
-              <div className="mt-9 flex flex-wrap items-center gap-3.5">
-                <a
-                  href="#capabilities"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5F5F4] px-6 py-2.5 font-sans text-sm font-medium text-[#09090B] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white"
-                >
-                  <span>Explore the workspace</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-
-                <Link
-                  href="/products/gsc"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.02] px-6 py-2.5 font-sans text-sm font-medium text-[#E4E4E7] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/30 hover:bg-white/[0.06] hover:text-white"
-                >
-                  <span>GSC architecture</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <p className="mt-7 font-sans text-xs text-[#71717A]">
-                Built inside CHORD AI · Native GSC MemTX staging · Multi-workspace continuity
-              </p>
-            </div>
-
-            {/* Right Column — Dominant Floating Product Preview over Subtle Dot-Matrix Spatial Field */}
-            <div className="relative lg:col-span-7">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.11)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_78%_74%_at_50%_50%,#000_55%,transparent_100%)] sm:-inset-7"
-              />
-              <div className="relative transition-transform duration-300 ease-out lg:[transform:perspective(1600px)_rotateY(-2.5deg)_rotateX(1deg)] lg:hover:[transform:perspective(1600px)_rotateY(-0.5deg)_rotateX(0deg)]">
-                <ThylasScreenFrame
-                  activeScreenId={heroTab}
-                  tabIds={HERO_PREVIEW_TABS}
-                  onSelectTab={setHeroTab}
-                  onExpand={onExpandScreen}
-                  priority
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                  showCaption={false}
-                  ariaTablistLabel="Switch hero Thylas preview"
-                />
-              </div>
+              <a
+                href="#workflow"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.07] px-5 font-sans text-sm font-medium text-[#E4E4E7] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/[0.18] hover:bg-white/[0.11] hover:text-white"
+              >
+                <span>See real workflows</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </PageContainer>
+
+        {/* Sweeping Tilted Product Showcase Emerging Across Lower Viewport */}
+        <div className="relative mx-auto mt-10 max-w-[1440px] overflow-hidden px-4 sm:mt-14 sm:px-8 lg:mt-6 lg:h-[500px] lg:px-10">
+          <div className="relative mx-auto w-full lg:w-[102%] lg:origin-top-left lg:translate-x-2 lg:translate-y-10 lg:-rotate-[6deg]">
+            <div className="overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0B0D] shadow-[0_36px_110px_rgba(0,0,0,0.92)]">
+              {/* Ultra-Minimal macOS Window Bezel — Zero Text Chrome Noise */}
+              <div className="flex h-9 items-center gap-2 border-b border-white/[0.07] bg-[#0E0E11] px-4">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]/80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]/80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[#27C93F]/80"
+                />
+              </div>
+
+              <div className="relative bg-[#09090B]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={heroScreen.id}
+                    initial={{ opacity: 0.35 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.35 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative w-full"
+                  >
+                    <Image
+                      src={heroScreen.src}
+                      alt={heroScreen.alt}
+                      width={heroScreen.width}
+                      height={heroScreen.height}
+                      priority
+                      sizes="(min-width: 1280px) 1380px, 100vw"
+                      referrerPolicy="no-referrer"
+                      className="block h-auto w-full select-none"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          {/* Cinematic Edge Vignette Scrims Blending Window Seamlessly Into #050506 */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#050506] via-[#050506]/78 to-transparent sm:h-44 lg:h-52"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-44 bg-gradient-to-l from-[#050506] via-[#050506]/55 to-transparent lg:block"
+          />
+        </div>
+
+        {/* Quiet Inline View Switcher Settled Cleanly at Base of Hero */}
+        <PageContainer
+          width="wide"
+          className="relative z-20 flex items-center justify-between gap-4 py-5"
+        >
+          <div
+            role="tablist"
+            aria-label="Switch hero Thylas preview"
+            className="flex min-w-0 max-w-full items-center gap-6 overflow-x-auto"
+          >
+            {HERO_PREVIEW_TABS.map((id) => {
+              const item = getThylasScreen(id);
+              const selected = id === heroTab;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setHeroTab(id)}
+                  className={cn(
+                    'relative inline-flex h-8 items-center font-sans text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150',
+                    selected
+                      ? 'text-[#F5F5F4]'
+                      : 'text-[#71717A] hover:text-[#D4D4D8]'
+                  )}
+                >
+                  <span>{item.shortLabel}</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute inset-x-0 bottom-0 h-px bg-[#F5F5F4] transition-opacity duration-150',
+                      selected ? 'opacity-100' : 'opacity-0'
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={(event) =>
+              onExpandScreen(heroTab, HERO_PREVIEW_TABS, event.currentTarget)
+            }
+            aria-label={`Inspect ${heroScreen.label} screenshot full screen`}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 font-sans text-xs text-[#71717A] whitespace-nowrap transition-colors duration-150 hover:text-[#F5F5F4]"
+          >
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Inspect</span>
+          </button>
+        </PageContainer>
       </section>
 
-      {/* Section 3: Native Connectors & Protocols Ecosystem Strip */}
+      {/* Section 3: Quiet Monochrome Native Connectors Strip */}
       <section
-        aria-label="Native connectors and protocols"
+        aria-label="Native connectors"
         data-testid="thylas-ecosystem-strip"
-        className="border-b border-white/[0.07] bg-[#09090C] py-12 sm:py-14"
+        className="border-b border-white/[0.07] bg-[#050506] py-12 sm:py-14"
       >
         <PageContainer width="wide">
-          <p className="text-center font-sans text-xs tracking-[0.02em] text-[#7E7E8A]">
-            Connects natively with your research stack, knowledge vaults, and CHORD protocols
+          <p className="text-center font-sans text-xs text-[#6E6E78]">
+            Connects directly with your documents, repositories, and knowledge vaults
           </p>
 
-          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-9 gap-y-4 sm:gap-x-12">
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 sm:gap-x-12">
             {THYLAS_ECOSYSTEM_CONNECTORS.map((connector) => (
               <li
                 key={connector.id}
-                className="flex items-baseline gap-2 text-[#B4B4BE] transition-colors duration-150 hover:text-[#F5F5F4]"
+                className="font-sans text-sm font-medium tracking-[-0.01em] text-[#8E8E98] transition-colors duration-150 hover:text-[#E4E4E7]"
               >
-                <span className="font-sans text-[0.9375rem] font-medium tracking-[-0.015em]">
-                  {connector.name}
-                </span>
-                <span className="font-mono text-[11px] text-[#63636E]">
-                  {connector.category}
-                </span>
+                {connector.name}
               </li>
             ))}
           </ul>
@@ -142,27 +222,23 @@ export function ThylasHeroAndCapabilities({
         id="capabilities"
         aria-labelledby="capabilities-heading"
         data-testid="thylas-capabilities-section"
-        className="scroll-mt-20 border-b border-white/[0.08] bg-[#070709] py-24 sm:py-32"
+        className="scroll-mt-20 border-b border-white/[0.07] bg-[#050506] py-24 sm:py-32"
       >
         <PageContainer width="wide">
-          <div className="max-w-[660px]">
-            <p className="font-sans text-xs font-medium tracking-[0.04em] text-[#8E8E98]">
-              Core Capabilities
-            </p>
+          <div className="max-w-[620px]">
             <h2
               id="capabilities-heading"
-              className="mt-3 font-serif text-[clamp(2rem,3.4vw,3rem)] font-normal leading-[1.1] tracking-[-0.028em] text-[#F5F5F4] [text-wrap:balance]"
+              className="font-sans text-[clamp(1.75rem,3vw,2.625rem)] font-normal leading-[1.16] tracking-[-0.03em] text-[#F5F5F4] [text-wrap:balance]"
             >
               A real working environment, not a disposable chat box.
             </h2>
-            <p className="mt-4 font-sans text-base leading-[1.68] text-[#A1A1AA]">
-              Every capability below is anchored in Thylas’s actual dark
-              interface—switch tabs inside each window or expand any screen to
-              inspect it full size.
+            <p className="mt-4 font-sans text-base leading-[1.68] text-[#8A8A93]">
+              Every surface below comes directly from Thylas—switch views or
+              open any screen full size.
             </p>
           </div>
 
-          <div className="mt-16 space-y-24 sm:mt-20 sm:space-y-32">
+          <div className="mt-16 space-y-24 sm:mt-20 sm:space-y-28">
             {THYLAS_CORE_CAPABILITIES.map((cap) => {
               const activeScreenId =
                 capabilityTabs[cap.id] ?? cap.defaultScreenId;
@@ -170,23 +246,23 @@ export function ThylasHeroAndCapabilities({
                 <article
                   key={cap.id}
                   data-testid={`capability-block-${cap.id}`}
-                  className="border-t border-white/[0.08] pt-12 sm:pt-14"
+                  className="border-t border-white/[0.07] pt-12"
                 >
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end">
                     <div className="lg:col-span-7">
-                      <p className="font-mono text-xs text-[#8E8E98] tabular-nums">
+                      <p className="font-mono text-xs text-[#6E6E78] tabular-nums">
                         {cap.index} · {cap.eyebrow}
                       </p>
-                      <h3 className="mt-3 font-serif text-[clamp(1.625rem,2.6vw,2.25rem)] font-normal leading-[1.16] tracking-[-0.022em] text-[#F5F5F4] [text-wrap:balance]">
+                      <h3 className="mt-2.5 font-sans text-[clamp(1.375rem,2.2vw,1.875rem)] font-normal leading-[1.22] tracking-[-0.024em] text-[#F5F5F4] [text-wrap:balance]">
                         {cap.title}
                       </h3>
                     </div>
-                    <p className="font-sans text-[0.9375rem] leading-[1.7] text-[#A1A1AA] lg:col-span-5">
+                    <p className="font-sans text-sm leading-[1.7] text-[#8A8A93] lg:col-span-5">
                       {cap.description}
                     </p>
                   </div>
 
-                  <div className="mt-9">
+                  <div className="mt-8">
                     <ThylasScreenFrame
                       activeScreenId={activeScreenId}
                       tabIds={cap.screenIds}

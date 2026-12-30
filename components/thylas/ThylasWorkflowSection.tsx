@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, Clock, FileCheck2, Terminal } from 'lucide-react';
 import {
   THYLAS_WORKFLOW_EXECUTION_STAGES,
   resolveWorkflowStage,
@@ -20,12 +19,6 @@ interface ThylasWorkflowSectionProps {
   ) => void;
 }
 
-const PHASE_B_SCREEN_IDS: readonly ThylasScreenId[] = [
-  'whiteboard',
-  'research-workspace',
-  'inbox',
-];
-
 export function ThylasWorkflowSection({
   onExpandScreen,
 }: ThylasWorkflowSectionProps) {
@@ -39,53 +32,50 @@ export function ThylasWorkflowSection({
       id="workflow"
       aria-labelledby="workflow-heading"
       data-testid="thylas-workflow-section"
-      className="scroll-mt-20 border-b border-white/[0.08] bg-[#09090C] py-24 sm:py-32"
+      className="scroll-mt-20 border-b border-white/[0.07] bg-[#08080A] py-24 sm:py-32"
     >
       <PageContainer width="wide">
-        <div className="max-w-[680px]">
-          <p className="font-sans text-xs font-medium tracking-[0.04em] text-[#8E8E98]">
-            Question-to-Deliverable Workflow
-          </p>
+        <div className="max-w-[640px]">
           <h2
             id="workflow-heading"
-            className="mt-3 font-serif text-[clamp(2rem,3.4vw,3rem)] font-normal leading-[1.1] tracking-[-0.028em] text-[#F5F5F4] [text-wrap:balance]"
+            className="font-sans text-[clamp(1.75rem,3vw,2.625rem)] font-normal leading-[1.16] tracking-[-0.03em] text-[#F5F5F4] [text-wrap:balance]"
           >
-            From an open comparability question to audited workspace deliverables.
+            From an open research question to audited deliverables.
           </h2>
-          <p className="mt-4 font-sans text-base leading-[1.68] text-[#A1A1AA]">
-            Follow one real research thread inside Thylas—from framing the
-            tokenizer reading list through parallel whiteboard synthesis,
-            process sweeps, and human-approved MemTX staging.
+          <p className="mt-4 font-sans text-base leading-[1.68] text-[#8A8A93]">
+            One continuous thread inside Thylas—from reading list framing
+            through whiteboard synthesis, background sweeps, and review-gated
+            approval.
           </p>
         </div>
 
-        {/* Chronological 3-Phase Vertical Narrative */}
-        <div className="mt-16 space-y-14 sm:mt-20">
+        {/* Chronological 3-Phase Vertical Narrative — Separated by Hairlines, Zero Nested Cards */}
+        <div className="mt-16 divide-y divide-white/[0.08] border-t border-white/[0.08] sm:mt-20">
           {/* Phase A — User Input */}
-          <div className="rounded-xl border border-white/[0.09] bg-[#0E0E12] p-6 sm:p-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/[0.07] pb-5">
+          <div className="py-14 sm:py-16">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <p className="font-mono text-xs text-[#E07850] tabular-nums">
+                <p className="font-mono text-xs text-[#6E6E78] tabular-nums">
                   Phase A · 09:14
                 </p>
-                <h3 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-[#F5F5F4]">
+                <h3 className="mt-2 font-sans text-xl font-normal tracking-[-0.02em] text-[#F5F5F4] sm:text-2xl">
                   Framing the inquiry &amp; loading primary notes
                 </h3>
               </div>
-              <span className="font-mono text-xs text-[#7E7E8A]">
-                Workspace: Research · Reading list — tokenizers
+              <span className="font-mono text-xs text-[#6E6E78]">
+                Research · Reading list — tokenizers
               </span>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-4 lg:col-span-5">
-                <p className="font-sans text-sm leading-[1.7] text-[#A1A1AA]">
-                  Instead of dumping raw PDFs into a one-off chat prompt, the
+            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="space-y-5 lg:col-span-5">
+                <p className="font-sans text-sm leading-[1.72] text-[#8A8A93]">
+                  Instead of pasting papers into a disposable prompt, the
                   researcher opens the Research workspace, pins the tokenizer
-                  reading list, and dispatches a scoped Work task.
+                  reading list, and dispatches a scoped Work thread.
                 </p>
-                <div className="rounded-lg border border-white/[0.08] bg-[#09090B] p-4 font-mono text-xs leading-relaxed text-[#E4E4E7]">
-                  <p className="text-[#7E7E8A]">Task input · Work mode</p>
+                <div className="border-t border-white/[0.08] pt-4 font-mono text-xs leading-relaxed text-[#D4D4D8]">
+                  <p className="text-[#6E6E78]">Task input · Work mode</p>
                   <p className="mt-2">
                     “Audit replication failures under tokenizer change across Wu
                     2025, Kudo &amp; Richardson, and Provilkov. Map counter-evidence
@@ -99,130 +89,86 @@ export function ThylasWorkflowSection({
                 <ThylasScreenFrame
                   activeScreenId="notes"
                   onExpand={onExpandScreen}
-                  sizes="(min-width: 1024px) 52vw, 100vw"
-                  showCaption={false}
+                  sizes="(min-width: 1024px) 54vw, 100vw"
                 />
               </div>
             </div>
           </div>
 
-          {/* Phase B — Agent & Process Execution (Largest Proportion of Section) */}
-          <div className="rounded-xl border border-white/[0.11] bg-[#0D0D11] p-6 sm:p-9">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/[0.08] pb-6">
+          {/* Phase B — Multi-Stage Execution (Dominant Proportion, Single Interactive Stage Selector) */}
+          <div className="py-16 sm:py-20">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <p className="font-mono text-xs text-[#E07850] tabular-nums">
-                  Phase B · 09:18 – 11:42 · 2h 24m total execution
+                <p className="font-mono text-xs text-[#6E6E78] tabular-nums">
+                  Phase B · 09:18 – 11:42 · 2h 24m
                 </p>
-                <h3 className="mt-2 font-serif text-[1.75rem] font-normal tracking-[-0.022em] text-[#F5F5F4]">
-                  Multi-stage synthesis, benchmark sweeps &amp; protocol audit
+                <h3 className="mt-2 font-sans text-xl font-normal tracking-[-0.02em] text-[#F5F5F4] sm:text-2xl">
+                  Evidence synthesis, background sweeps &amp; protocol audit
                 </h3>
               </div>
-
-              <div
-                role="tablist"
-                aria-label="Execution timeline stage"
-                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.09] bg-[#08080A] p-1"
-              >
-                {THYLAS_WORKFLOW_EXECUTION_STAGES.map((stage, idx) => {
-                  const selected = stage.id === activeStage.id;
-                  return (
-                    <button
-                      key={stage.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setActiveStageId(stage.id)}
-                      className={cn(
-                        'min-h-[34px] rounded-md px-3 py-1.5 font-sans text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150',
-                        selected
-                          ? 'bg-[#F5F5F4] text-[#09090B]'
-                          : 'text-[#A1A1AA] hover:text-[#F5F5F4]'
-                      )}
-                    >
-                      {`0${idx + 1}. ${
-                        stage.id === 'evidence'
-                          ? 'Evidence Graph'
-                          : stage.id === 'processes'
-                            ? 'Processes'
-                            : 'MemTX Gate'
-                      }`}
-                    </button>
-                  );
-                })}
-              </div>
+              <span className="font-mono text-xs text-[#6E6E78]">
+                Select any stage to inspect its workspace view
+              </span>
             </div>
 
-            {/* Chronological Stage Cards + Synced Live Screenshot */}
-            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-              {/* Left: Detailed Execution Timeline Records */}
-              <div className="space-y-4 lg:col-span-5">
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              {/* Left: Clean Hairline Timeline Selector (Zero Duplicate Tablists) */}
+              <div
+                role="tablist"
+                aria-label="Execution timeline stages"
+                className="divide-y divide-white/[0.08] border-y border-white/[0.08] lg:col-span-5"
+              >
                 {THYLAS_WORKFLOW_EXECUTION_STAGES.map((stage) => {
                   const isCurrent = stage.id === activeStage.id;
                   return (
                     <button
                       key={stage.id}
                       type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
                       onClick={() => setActiveStageId(stage.id)}
-                      aria-pressed={isCurrent}
                       className={cn(
-                        'block w-full rounded-lg border p-4 text-left transition-colors duration-150',
+                        'block w-full py-5 text-left transition-colors duration-150',
                         isCurrent
-                          ? 'border-white/[0.22] bg-[#14141A]'
-                          : 'border-white/[0.07] bg-[#0A0A0D] hover:border-white/[0.14]'
+                          ? 'opacity-100'
+                          : 'opacity-55 hover:opacity-85'
                       )}
                     >
-                      <div className="flex items-center justify-between gap-3 font-mono text-[11px] tabular-nums">
-                        <span
-                          className={
-                            isCurrent ? 'text-[#E07850]' : 'text-[#7E7E8A]'
-                          }
-                        >
-                          {stage.timestamp}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[#7E7E8A]">
-                          <Clock className="h-3 w-3" aria-hidden="true" />
-                          <span>{stage.duration}</span>
-                        </span>
+                      <div className="flex items-center justify-between gap-3 font-mono text-[11px] text-[#7E7E8A] tabular-nums">
+                        <span>{stage.timestamp}</span>
+                        <span>{stage.duration}</span>
                       </div>
 
-                      <h4 className="mt-2 font-sans text-sm font-medium text-[#F5F5F4]">
+                      <h4 className="mt-2 font-sans text-[0.9375rem] font-medium text-[#F5F5F4]">
                         {stage.title}
                       </h4>
 
-                      <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#A1A1AA]">
+                      <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#8A8A93]">
                         {stage.summary}
                       </p>
 
                       {isCurrent && (
-                        <div className="mt-4 space-y-2.5 border-t border-white/[0.08] pt-3.5">
+                        <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-3.5">
                           {stage.activityLines.map((line) => (
                             <div
                               key={line.time}
-                              className="flex items-start gap-2.5 font-mono text-[11px] leading-relaxed"
+                              className="flex items-start gap-2.5 text-xs leading-relaxed"
                             >
-                              <span className="shrink-0 text-[#7E7E8A] tabular-nums">
+                              <span className="shrink-0 font-mono text-[11px] text-[#6E6E78] tabular-nums">
                                 {line.time}
                               </span>
-                              <div className="min-w-0">
-                                <span className="font-sans font-medium text-[#E4E4E7]">
-                                  {line.label}:{' '}
-                                </span>
-                                <span className="font-sans text-[#A1A1AA]">
-                                  {line.detail}
-                                </span>
-                              </div>
+                              <p className="min-w-0 font-sans text-[#A1A1AA]">
+                                <span className="text-[#E4E4E7]">
+                                  {line.label}
+                                </span>{' '}
+                                — {line.detail}
+                              </p>
                             </div>
                           ))}
 
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-[11px] text-[#9E9EA8]">
-                            <span className="inline-flex items-center gap-1 text-[#E07850]">
-                              <Terminal className="h-3 w-3" aria-hidden="true" />
-                              <span>Intermediate outputs:</span>
-                            </span>
-                            {stage.artifactsProduced.map((item) => (
-                              <span key={item}>{item}</span>
-                            ))}
-                          </div>
+                          <p className="pt-1 font-mono text-[11px] text-[#7E7E8A]">
+                            Outputs: {stage.artifactsProduced.join(' · ')}
+                          </p>
                         </div>
                       )}
                     </button>
@@ -230,93 +176,71 @@ export function ThylasWorkflowSection({
                 })}
               </div>
 
-              {/* Right: Large Synced Thylas Screenshot for Active Stage */}
+              {/* Right: Clean Single-View Synced Screenshot */}
               <div className="lg:col-span-7">
                 <ThylasScreenFrame
                   activeScreenId={activeStage.screenId}
-                  tabIds={PHASE_B_SCREEN_IDS}
-                  onSelectTab={(sid) => {
-                    const matched = THYLAS_WORKFLOW_EXECUTION_STAGES.find(
-                      (s) => s.screenId === sid
-                    );
-                    if (matched) setActiveStageId(matched.id);
-                  }}
                   onExpand={onExpandScreen}
                   sizes="(min-width: 1024px) 58vw, 100vw"
-                  ariaTablistLabel="Switch execution stage screenshot"
                 />
               </div>
             </div>
           </div>
 
           {/* Phase C — Final Deliverables */}
-          <div className="rounded-xl border border-white/[0.09] bg-[#0E0E12] p-6 sm:p-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/[0.07] pb-5">
+          <div className="pt-14 sm:pt-16">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <p className="font-mono text-xs text-[#6EE7B7] tabular-nums">
-                  Phase C · 11:55 · Completed &amp; verified
+                <p className="font-mono text-xs text-[#6E6E78] tabular-nums">
+                  Phase C · 11:55 · Verified
                 </p>
-                <h3 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-[#F5F5F4]">
+                <h3 className="mt-2 font-sans text-xl font-normal tracking-[-0.02em] text-[#F5F5F4] sm:text-2xl">
                   Durable artifacts committed to the workspace library
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A1A1AA] tabular-nums">
-                <CheckCircle2
-                  className="h-3.5 w-3.5 text-[#6EE7B7]"
-                  aria-hidden="true"
-                />
-                <span>15 evidence cards · 4 edges · 1 L2 MemTX commit</span>
+              <span className="font-mono text-xs text-[#7E7E8A] tabular-nums">
+                15 evidence cards · 4 edges · 1 approved L2 diff
               </span>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
                 <ThylasScreenFrame
                   activeScreenId="artifacts"
                   onExpand={onExpandScreen}
                   sizes="(min-width: 1024px) 54vw, 100vw"
-                  showCaption={false}
                 />
               </div>
 
-              <div className="space-y-4 lg:col-span-5">
-                <p className="font-sans text-sm leading-[1.7] text-[#A1A1AA]">
-                  Every verified conclusion lands inside the Artifacts Library
-                  with explicit provenance—ready to pin into future coworker
-                  runs or reference from an Obsidian vault.
+              <div className="space-y-5 lg:col-span-5">
+                <p className="font-sans text-sm leading-[1.72] text-[#8A8A93]">
+                  Verified conclusions land in the Artifacts Library with clear
+                  provenance—ready to pin into future coworker runs or reference
+                  from an Obsidian vault.
                 </p>
 
-                <ul className="divide-y divide-white/[0.07] border-y border-white/[0.07] font-sans text-sm">
+                <ul className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
                   {[
                     {
                       name: 'Boundary mapping method',
-                      meta: 'METHODOLOGY · Pinned to Protocol Reviewer',
+                      meta: 'Methodology · Pinned to Protocol Reviewer',
                     },
                     {
                       name: 'Tokenizer benchmark probe',
-                      meta: 'EMPIRICAL · Linked to raw-runs.parquet',
+                      meta: 'Empirical · Linked to raw-runs.parquet',
                     },
                     {
                       name: 'Chunk A · Design Principles (v12)',
-                      meta: 'GSC MemTX · Approved at L2 Gate',
+                      meta: 'Reviewed diff · Approved at L2 Gate',
                     },
                   ].map((item) => (
-                    <li
-                      key={item.name}
-                      className="flex items-start gap-3 py-3.5"
-                    >
-                      <FileCheck2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#A1A1AA]"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="font-medium text-[#F5F5F4]">
-                          {item.name}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[11px] text-[#7E7E8A]">
-                          {item.meta}
-                        </p>
-                      </div>
+                    <li key={item.name} className="py-3.5">
+                      <p className="font-sans text-sm font-medium text-[#F5F5F4]">
+                        {item.name}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-[#71717A]">
+                        {item.meta}
+                      </p>
                     </li>
                   ))}
                 </ul>
