@@ -8,6 +8,7 @@ export const metadata: Metadata = buildPageMetadata({
     'CHORD AI developer documentation, API references, and open-source guides are currently in active planning.',
   pathname: '/developers',
   noIndex: true,
+  useDefaultOgImage: true,
 });
 
 export default function DevelopersPage() {

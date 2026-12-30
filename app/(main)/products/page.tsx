@@ -8,6 +8,7 @@ export const metadata: Metadata = buildPageMetadata({
     'The unified CHORD AI Products directory is currently in planning. Explore Thylas and GSC directly today.',
   pathname: '/products',
   noIndex: true,
+  useDefaultOgImage: true,
 });
 
 export default function ProductsPage() {

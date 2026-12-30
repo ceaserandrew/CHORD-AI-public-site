@@ -4,6 +4,7 @@ import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { ResearchSubHeader } from '@/components/research/ResearchSubHeader';
 import { ResearchHeroManifesto } from '@/components/research/ResearchHeroManifesto';
 import { ResearchDomainsSection } from '@/components/research/ResearchDomainsSection';
+import { ResearchMonographsSection } from '@/components/research/ResearchMonographsSection';
 import { ForthcomingReportsSection } from '@/components/research/ForthcomingReportsSection';
 import { ResearchCollaborationSection } from '@/components/research/ResearchCollaborationSection';
 
@@ -26,11 +27,12 @@ export default function ResearchPage() {
   const researchGraph = buildResearchPageGraph();
 
   return (
-    <div data-testid="research-overview-page" className="bg-[#FAF9F6] text-[#0D0D0D]">
+    <div data-testid="research-overview-page" className="bg-white text-[#0A0A0A]">
       <JsonLdScript id="chord-research-jsonld" data={researchGraph} />
       <ResearchSubHeader />
       <ResearchHeroManifesto />
       <ResearchDomainsSection />
+      <ResearchMonographsSection />
       <ForthcomingReportsSection />
       <ResearchCollaborationSection />
     </div>

@@ -8,6 +8,7 @@ export const metadata: Metadata = buildPageMetadata({
     'CHORD AI institutional pages are currently in active planning. Explore Founder Team openings on Careers or read our manifesto on the homepage.',
   pathname: '/company',
   noIndex: true,
+  useDefaultOgImage: true,
 });
 
 export default function CompanyPage() {

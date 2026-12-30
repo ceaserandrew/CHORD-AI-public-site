@@ -1,104 +1,121 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import {
-  RESEARCH_COLLABORATION_ROLES,
-  RESEARCH_MANIFESTO,
-} from '@/lib/researchOverview';
-import { PageContainer } from '@/components/layout/PageContainer';
+import { RESEARCH_COLLABORATION_ROLES, RESEARCH_MANIFESTO } from '@/lib/researchOverview';
 
 export function ResearchCollaborationSection() {
   return (
     <section
+      id="research-collaboration"
       aria-labelledby="research-collaboration-heading"
-      data-testid="research-collaboration-section"
-      className="bg-[#FAF9F6] py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-20 border-t border-[#EAECEF] bg-[#F7F7F8] py-20 sm:py-28"
     >
-      <PageContainer>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left Margin Rail */}
-          <div className="lg:col-span-3">
-            <p className="font-mono text-[11px] text-[#6E6E73] tabular-nums">
-              03 · Open Collaboration
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column — Institutional Invitation */}
+          <div className="lg:col-span-5">
+            <p className="font-mono text-[12px] tracking-[0.12em] text-[#71717A] uppercase">
+              04 · Founding Team
             </p>
             <h2
               id="research-collaboration-heading"
-              className="mt-2.5 font-serif text-[1.75rem] font-normal leading-[1.16] tracking-[-0.02em] text-[#0D0D0D]"
+              className="mt-3 font-sans text-[clamp(1.75rem,3vw,2.4rem)] leading-[1.12] font-medium tracking-[-0.03em] text-[#0A0A0A] [text-wrap:balance]"
             >
-              Build With CHORD AI Lab
+              Build the research foundation with CHORD AI Lab.
             </h2>
-          </div>
-
-          {/* Right 9-Column Founder Team & Live Systems Band */}
-          <div className="lg:col-span-9">
-            <p className="max-w-[62ch] font-serif text-[1.25rem] font-normal leading-[1.58] tracking-[-0.015em] text-[#111113] sm:text-[1.4rem]">
-              We are assembling the founding research cohort across Remote and
-              Chengdu under our pre-salary founding equity-pool stage.
+            <p className="mt-4 text-[15px] leading-[1.7] text-[#52525B]">
+              We are assembling a focused founding team of researchers and engineers who care
+              deeply about first-principles model understanding, calm human interfaces, and
+              verifiable multi-agent architecture.
             </p>
 
-            <ul className="mt-8 divide-y divide-[#E6E5E0] border-y border-[#E6E5E0]">
-              {RESEARCH_COLLABORATION_ROLES.map((role) => (
-                <li
-                  key={role.title}
-                  className="flex flex-col gap-1.5 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
-                >
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="font-serif text-[1.125rem] font-normal text-[#0D0D0D]">
-                      {role.title}
-                    </span>
-                    <span className="font-mono text-[11px] text-[#6E6E73]">
-                      {role.location}
-                    </span>
-                  </div>
-                  <span className="max-w-md font-sans text-xs leading-relaxed text-[#5C5C62] sm:text-right">
-                    {role.focus}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/company/careers"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-[14px] font-medium whitespace-nowrap text-white transition-colors duration-150 hover:bg-[#27272A]"
+              >
+                <span>View Open Positions</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/developers/open-source"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4D4D8] bg-white px-5 py-3 text-[14px] font-medium whitespace-nowrap text-[#0A0A0A] transition-colors duration-150 hover:border-[#0A0A0A]"
+              >
+                <span>Open-Source Lab</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  href="/company/careers"
-                  data-testid="research-careers-cta"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0D0D0D] px-6 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0D0D0D]"
-                >
-                  <span>Explore Founder Team Roles</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </Link>
-
+            {/* Independent Live Systems Directory */}
+            <div className="mt-10 border-t border-[#E5E7EB] pt-6">
+              <p className="font-mono text-[11px] tracking-[0.08em] text-[#71717A] uppercase">
+                Explore Independent Live Systems
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <Link
                   href="/products/thylas"
-                  className="inline-flex min-h-[44px] items-center gap-1 font-sans text-sm font-medium text-[#4A4A50] whitespace-nowrap transition-colors duration-150 hover:text-[#0D0D0D]"
+                  className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0A0A0A] transition-colors hover:text-[#52525B]"
                 >
                   <span>Thylas</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-[11px] font-normal text-[#71717A]">
+                    · Dialogue Workspace
+                  </span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#71717A] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0A0A0A]"
+                    aria-hidden="true"
+                  />
                 </Link>
-
                 <Link
                   href="/products/gsc"
-                  className="inline-flex min-h-[44px] items-center gap-1 font-sans text-sm font-medium text-[#4A4A50] whitespace-nowrap transition-colors duration-150 hover:text-[#0D0D0D]"
+                  className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0A0A0A] transition-colors hover:text-[#52525B]"
                 >
                   <span>GSC</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-[11px] font-normal text-[#71717A]">
+                    · Global Shared Context
+                  </span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#71717A] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0A0A0A]"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
-
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-serif text-sm italic text-[#2C2C30]">
-                  {RESEARCH_MANIFESTO.coda}
-                </span>
-                <span aria-hidden="true" className="text-[#CFCFD6]">
-                  ·
-                </span>
-                <span className="font-mono text-[11px] text-[#6E6E73] tabular-nums">
-                  {RESEARCH_MANIFESTO.signature}
-                </span>
               </div>
             </div>
           </div>
+
+          {/* Right Column — Clean 3-Row Hairline Founding Roles Directory */}
+          <div className="lg:col-span-7">
+            <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+              {RESEARCH_COLLABORATION_ROLES.map((role) => (
+                <div
+                  key={role.title}
+                  className="flex flex-col justify-between gap-2 py-6 sm:flex-row sm:items-baseline sm:gap-8"
+                >
+                  <div>
+                    <h3 className="font-sans text-[17px] font-medium tracking-[-0.015em] text-[#0A0A0A]">
+                      {role.title}
+                    </h3>
+                    <p className="mt-1.5 max-w-[52ch] text-[14px] leading-[1.6] text-[#52525B]">
+                      {role.focus}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-[12px] text-[#71717A]">
+                    {role.location}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </PageContainer>
+
+        {/* Quiet Editorial Coda & Signature */}
+        <div className="mt-20 flex flex-col gap-3 border-t border-[#E5E7EB] pt-10 sm:flex-row sm:items-baseline sm:justify-between">
+          <p className="font-serif text-[21px] text-[#0A0A0A] italic sm:text-[23px]">
+            {RESEARCH_MANIFESTO.coda}
+          </p>
+          <p className="font-mono text-[12px] tracking-[0.04em] text-[#71717A] tabular-nums">
+            {RESEARCH_MANIFESTO.signature}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

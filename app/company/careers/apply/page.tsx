@@ -11,6 +11,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Submit your application to join the CHORD AI Founder Team across cloud deployment, visual narrative, agent collaboration, and meta-cognition research.',
   pathname: '/company/careers/apply',
+  useDefaultOgImage: true,
 });
 
 interface CareersApplyPageProps {

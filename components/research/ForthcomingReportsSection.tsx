@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import {
   FORTHCOMING_REPORTS,
   RESEARCH_DOMAIN_FILTERS,
@@ -11,210 +11,167 @@ import {
   type ResearchDomainFilter,
 } from '@/lib/researchOverview';
 import { cn } from '@/lib/utils';
-import { PageContainer } from '@/components/layout/PageContainer';
-
-const DOMAIN_COUNTS = countReportsByDomain(FORTHCOMING_REPORTS);
 
 export function ForthcomingReportsSection() {
-  const [activeFilter, setActiveFilter] = useState<ResearchDomainFilter>('all');
-  const [expandedCode, setExpandedCode] = useState<string | null>(null);
+  const [selectedDomain, setSelectedDomain] = useState<ResearchDomainFilter>('all');
+  const [expandedCode, setExpandedCode] = useState<string | null>('CHORD-TR-01');
 
-  const visibleReports = filterForthcomingReports(
-    FORTHCOMING_REPORTS,
-    activeFilter
-  );
-
-  const handleToggleReport = (code: string) => {
-    setExpandedCode((prev) => (prev === code ? null : code));
-  };
+  const counts = countReportsByDomain(FORTHCOMING_REPORTS);
+  const visibleReports = filterForthcomingReports(FORTHCOMING_REPORTS, selectedDomain);
 
   return (
     <section
       id="forthcoming-reports"
       aria-labelledby="forthcoming-reports-heading"
-      data-testid="forthcoming-reports-section"
-      className="border-b border-[#E6E5E0] bg-white py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-20 border-t border-[#EAECEF] bg-white py-20 sm:py-28"
     >
-      <PageContainer>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left Margin Rail */}
-          <div className="lg:col-span-3">
-            <p className="font-mono text-[11px] text-[#6E6E73] tabular-nums">
-              02 · Publications Index
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-[660px]">
+            <p className="font-mono text-[12px] tracking-[0.12em] text-[#71717A] uppercase">
+              03 · Technical Reports Index
             </p>
             <h2
               id="forthcoming-reports-heading"
-              className="mt-2.5 font-serif text-[1.75rem] font-normal leading-[1.16] tracking-[-0.02em] text-[#0D0D0D]"
+              className="mt-3 font-sans text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.03em] text-[#0A0A0A] [text-wrap:balance]"
             >
-              Forthcoming Reports
+              Forthcoming publications and active manuscripts.
             </h2>
-            <p className="mt-3 font-sans text-xs leading-[1.68] text-[#6E6E73]">
-              Formal technical reports and working papers are currently in
-              preparation. Slots below document active research questions and
-              planned scope prior to release.
-            </p>
-            <p
-              data-testid="forthcoming-count"
-              className="mt-4 font-mono text-[11px] font-medium text-[#0D0D0D] tabular-nums"
-            >
-              {formatSlotCount(visibleReports.length)}
+            <p className="mt-4 text-[16px] leading-[1.68] text-[#52525B]">
+              CHORD AI Lab is in an active early research phase. Each entry below tracks an
+              in-progress working paper; full manuscripts and reproducible artifacts will publish
+              openly upon completion.
             </p>
           </div>
 
-          {/* Right 9-Column Filterable Archival Ledger */}
-          <div className="lg:col-span-9">
-            {/* Segmented Filter Controls — Single Clean Row on Desktop */}
-            <div className="pb-6">
-              <div
-                role="group"
-                aria-label="Filter forthcoming reports by research domain"
-                className="flex flex-wrap items-center gap-1.5"
-              >
-                {RESEARCH_DOMAIN_FILTERS.map((filter) => {
-                  const isActive = activeFilter === filter.id;
-                  const count = DOMAIN_COUNTS[filter.id];
-                  return (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      data-testid={`report-filter-${filter.id}`}
-                      onClick={() => {
-                        setActiveFilter(filter.id);
-                        setExpandedCode(null);
-                      }}
-                      className={cn(
-                        'inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]',
-                        isActive
-                          ? 'bg-[#0D0D0D] text-white'
-                          : 'border border-[#E6E5E0] bg-[#FAF9F6] text-[#4A4A50] hover:border-[#0D0D0D]/30 hover:text-[#0D0D0D]'
-                      )}
-                    >
-                      <span>{filter.label}</span>
-                      <span
-                        className={cn(
-                          'font-mono text-[11px] tabular-nums',
-                          isActive ? 'text-white/75' : 'text-[#8C8C94]'
-                        )}
-                      >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          <p
+            data-testid="reports-slot-count"
+            className="shrink-0 font-mono text-[12px] tracking-[0.04em] text-[#71717A] tabular-nums"
+          >
+            {formatSlotCount(visibleReports.length)}
+          </p>
+        </div>
 
-            {/* Archival Ledger Rows */}
-            {visibleReports.length === 0 ? (
-              <div className="border-y border-[#E6E5E0] py-10 text-left">
-                <p className="font-sans text-sm text-[#4A4A50]">
-                  No forthcoming slots match the selected domain.
-                </p>
+        {/* Clean Single-Line Domain Filter Bar */}
+        <div
+          role="group"
+          aria-label="Filter forthcoming technical reports by research domain"
+          className="mt-10 flex items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {RESEARCH_DOMAIN_FILTERS.map((filter) => {
+            const isActive = selectedDomain === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  setSelectedDomain(filter.id);
+                  const nextReports = filterForthcomingReports(FORTHCOMING_REPORTS, filter.id);
+                  if (expandedCode && !nextReports.some((r) => r.code === expandedCode)) {
+                    setExpandedCode(nextReports[0]?.code ?? null);
+                  }
+                }}
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150',
+                  isActive
+                    ? 'bg-[#0A0A0A] text-white'
+                    : 'border border-[#E5E7EB] bg-white text-[#52525B] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
+                )}
+              >
+                <span>{filter.label}</span>
+                <span
+                  className={cn(
+                    'font-mono text-[11px] tabular-nums',
+                    isActive ? 'text-[#A1A1AA]' : 'text-[#A1A1AA]'
+                  )}
+                >
+                  {String(counts[filter.id]).padStart(2, '0')}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* OpenAI Research Index Style Clean Hairline Ledger */}
+        <div className="mt-6 divide-y divide-[#EAECEF] border-y border-[#EAECEF]">
+          {visibleReports.map((report) => {
+            const isExpanded = expandedCode === report.code;
+
+            return (
+              <article key={report.code} data-testid={`report-row-${report.code}`}>
                 <button
                   type="button"
-                  onClick={() => setActiveFilter('all')}
-                  className="mt-3 font-sans text-xs font-medium text-[#0D0D0D] underline underline-offset-4"
+                  aria-expanded={isExpanded}
+                  aria-controls={`report-drawer-${report.code}`}
+                  onClick={() => setExpandedCode(isExpanded ? null : report.code)}
+                  className="group flex w-full flex-col gap-3 py-6 text-left transition-colors duration-150 hover:bg-[#F7F7F8]/60 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8 sm:px-2"
                 >
-                  Reset filter
-                </button>
-              </div>
-            ) : (
-              <ul className="divide-y divide-[#E6E5E0] border-y border-[#E6E5E0]">
-                {visibleReports.map((report) => {
-                  const isOpen = expandedCode === report.code;
-                  const scopeId = `report-scope-${report.code}`;
-
-                  return (
-                    <li
-                      key={report.code}
-                      data-testid={`forthcoming-item-${report.code}`}
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={scopeId}
-                        onClick={() => handleToggleReport(report.code)}
-                        className="group flex w-full items-start justify-between gap-5 py-6 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0D0D0D]"
-                      >
-                        <div className="min-w-0 flex-1">
-                          {/* Quiet unboxed archival metadata line (zero pills) */}
-                          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-mono text-[11px] text-[#6E6E73] tabular-nums">
-                            <span className="font-medium text-[#0D0D0D]">
-                              {report.code}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-sans text-xs text-[#6E6E73]">
-                              {report.domainLabel}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-sans text-xs font-medium text-[#4A4A50]">
-                              {report.status}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{report.targetWindow}</span>
-                          </div>
-
-                          <h3 className="mt-2.5 font-serif text-[1.25rem] font-normal leading-[1.24] tracking-[-0.015em] text-[#0D0D0D] transition-opacity duration-150 group-hover:opacity-75 sm:text-[1.4rem]">
-                            {report.title}
-                          </h3>
-
-                          <p className="mt-2 max-w-[64ch] font-sans text-sm leading-[1.65] text-[#5C5C62]">
-                            {report.inquiry}
-                          </p>
-                        </div>
-
-                        <span
-                          aria-hidden="true"
-                          className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center text-[#6E6E73] transition-colors duration-150 group-hover:text-[#0D0D0D]"
-                        >
-                          <ChevronDown
-                            className={cn(
-                              'h-4 w-4 transition-transform duration-200',
-                              isOpen ? 'rotate-180' : 'rotate-0'
-                            )}
-                          />
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-8">
+                    <span className="shrink-0 font-mono text-[12px] tracking-[0.04em] text-[#71717A] tabular-nums sm:w-[110px]">
+                      {report.code}
+                    </span>
+                    <div>
+                      <h3 className="font-sans text-[17px] leading-[1.35] font-medium tracking-[-0.015em] text-[#0A0A0A] transition-colors group-hover:text-[#0A0A0A] sm:text-[18px]">
+                        {report.title}
+                      </h3>
+                      <p className="mt-1.5 font-mono text-[11px] tracking-[0.03em] text-[#71717A]">
+                        <span>{report.domainLabel}</span>
+                        <span aria-hidden="true" className="mx-1.5">
+                          {' · '}
                         </span>
-                      </button>
+                        <span>{report.targetWindow}</span>
+                      </p>
+                    </div>
+                  </div>
 
-                      {isOpen && (
-                        <div
-                          id={scopeId}
-                          data-testid={`report-scope-${report.code}`}
-                          className="pb-6 pl-0 sm:pl-1"
-                        >
-                          <div className="rounded-[12px] border border-[#ECEAE3] bg-[#FAF9F6] p-5">
-                            <p className="font-sans text-xs font-medium text-[#6E6E73]">
-                              Planned Inquiry Scope &amp; Open Questions
-                            </p>
-                            <ul className="mt-3 space-y-2">
-                              {report.plannedScope.map((point, idx) => (
-                                <li
-                                  key={point}
-                                  className="flex items-baseline gap-3 font-sans text-[0.8125rem] leading-[1.64] text-[#2C2C30] sm:text-sm"
-                                >
-                                  <span className="shrink-0 font-mono text-[11px] text-[#8C8C94] tabular-nums">
-                                    {String(idx + 1).padStart(2, '0')}
-                                  </span>
-                                  <span>{point}</span>
-                                </li>
-                              ))}
-                            </ul>
-                            <p className="mt-4 border-t border-[#E6E5E0] pt-3 font-mono text-[11px] text-[#7A7A82]">
-                              Placeholder archive entry · Manuscript in active
-                              preparation (no published PDF yet)
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-full border border-[#E5E7EB] text-[#52525B] transition-colors duration-150 group-hover:border-[#0A0A0A] group-hover:text-[#0A0A0A] sm:self-center"
+                  >
+                    {isExpanded ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                  </span>
+                </button>
+
+                {isExpanded && (
+                  <div
+                    id={`report-drawer-${report.code}`}
+                    className="pb-7 sm:pr-14 sm:pl-[142px]"
+                  >
+                    <p className="max-w-[66ch] text-[15px] leading-[1.68] text-[#52525B]">
+                      {report.inquiry}
+                    </p>
+
+                    <div className="mt-5">
+                      <p className="font-mono text-[11px] tracking-[0.08em] text-[#71717A] uppercase">
+                        Planned Investigation Scope
+                      </p>
+                      <ul className="mt-2.5 space-y-2">
+                        {report.plannedScope.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-baseline gap-2.5 text-[14px] leading-[1.6] text-[#27272A]"
+                          >
+                            <span aria-hidden="true" className="font-mono text-[11px] text-[#A1A1AA]">
+                              —
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <p className="mt-5 border-t border-[#F1F1F3] pt-3.5 font-mono text-[11px] text-[#71717A]">
+                      Status: {report.status} — Manuscript in preparation; full paper and
+                      reproducible artifacts will publish openly upon completion.
+                    </p>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
-      </PageContainer>
+      </div>
     </section>
   );
 }

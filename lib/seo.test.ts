@@ -108,6 +108,12 @@ test('buildPageMetadata marks In Planning routes as noindex, follow and live rou
       : null,
     { index: false, follow: true }
   );
+  assert.ok(Array.isArray(planningOverviewMeta.openGraph?.images));
+  assert.equal(
+    (planningOverviewMeta.openGraph?.images as Array<{ url: string }>)[0]?.url,
+    '/opengraph-image'
+  );
+  assert.equal(liveMeta.openGraph?.images, undefined);
 });
 
 test('serializeJsonLd escapes closing script tags to prevent XSS', () => {

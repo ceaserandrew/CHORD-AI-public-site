@@ -125,6 +125,16 @@ export function getSitemapUrls(
   }));
 }
 
+const ROUTES_WITH_CUSTOM_OG_IMAGE = new Set<string>([
+  '/',
+  '/products/thylas',
+  '/products/gsc',
+  '/research',
+  '/developers/open-source',
+  '/enterprise',
+  '/company/careers',
+]);
+
 export interface PageMetadataOptions {
   title: string;
   description: string;
@@ -135,11 +145,13 @@ export interface PageMetadataOptions {
   noIndex?: boolean;
   keywords?: string[];
   absoluteTitle?: boolean;
+  useDefaultOgImage?: boolean;
 }
 
 /**
  * Builds consistent Next.js page Metadata with canonical alternates,
- * OpenGraph/Twitter tags, and automatic noindex protection for In Planning routes.
+ * OpenGraph/Twitter tags, automatic /opengraph-image fallback, and automatic
+ * noindex protection for In Planning routes.
  */
 export function buildPageMetadata(options: PageMetadataOptions): Metadata {
   const normalizedPath = normalizePathname(options.pathname);
@@ -150,6 +162,8 @@ export function buildPageMetadata(options: PageMetadataOptions): Metadata {
       ? options.title
       : `${options.title} — ${SITE_NAME}`);
   const socialDescription = options.ogDescription ?? options.description;
+  const shouldAttachDefaultOg =
+    options.useDefaultOgImage ?? !ROUTES_WITH_CUSTOM_OG_IMAGE.has(normalizedPath);
 
   return {
     title: options.absoluteTitle ? { absolute: options.title } : options.title,
@@ -185,11 +199,24 @@ export function buildPageMetadata(options: PageMetadataOptions): Metadata {
       siteName: SITE_NAME,
       type: options.ogType ?? 'website',
       locale: 'en_US',
+      ...(shouldAttachDefaultOg
+        ? {
+            images: [
+              {
+                url: '/opengraph-image',
+                width: 1200,
+                height: 630,
+                alt: socialTitle,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description: socialDescription,
+      ...(shouldAttachDefaultOg ? { images: ['/opengraph-image'] } : {}),
     },
   };
 }

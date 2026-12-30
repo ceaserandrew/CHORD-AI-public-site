@@ -8,6 +8,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Experience CHORD AI’s twelve-scene interactive 3D narrative exploring organic kinetic patterns, natural fractals, and human–agent intelligence.',
   pathname: '/narrative',
+  useDefaultOgImage: true,
 });
 
 export default function NarrativePage() {

@@ -56,6 +56,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: '/llms.txt',
+        destination: '/geo/llms',
+      },
+      {
+        source: '/llms-full.txt',
+        destination: '/geo/llms-full',
+      },
+    ];
+  },
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modify—file watching is disabled to prevent flickering during agent edits.

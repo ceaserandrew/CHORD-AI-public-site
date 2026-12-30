@@ -1,124 +1,99 @@
-import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import {
-  RESEARCH_DOMAINS,
-  RESEARCH_DUAL_ARM,
-  RESEARCH_MANIFESTO,
-} from '@/lib/researchOverview';
-import { PageContainer } from '@/components/layout/PageContainer';
+import { RESEARCH_DUAL_ARM, RESEARCH_MANIFESTO } from '@/lib/researchOverview';
 
 export function ResearchHeroManifesto() {
   return (
     <section
-      aria-labelledby="research-overview-heading"
-      data-testid="research-hero-manifesto"
-      className="border-b border-[#E6E5E0] bg-[#FAF9F6] pt-10 pb-14 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-18"
+      aria-labelledby="research-hero-heading"
+      className="bg-white pt-10 pb-18 sm:pt-14 sm:pb-24"
     >
-      <PageContainer>
-        {/* Asymmetric 3:9 Archival Monograph Header */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-3">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-xs text-[#6E6E73] lg:flex-col lg:gap-y-2">
-              <span className="font-medium text-[#0D0D0D]">
-                CHORD AI Lab
-              </span>
-              <span className="tabular-nums">
-                {RESEARCH_MANIFESTO.accessionCode}
-              </span>
-              <span className="tabular-nums text-[#8C8C94]">
-                {String(RESEARCH_DOMAINS.length).padStart(2, '0')} core domains
-              </span>
-            </div>
-          </div>
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        {/* Centered OpenAI-style Editorial Hero */}
+        <div className="mx-auto max-w-[820px] text-center">
+          <p className="font-mono text-[12px] tracking-[0.12em] text-[#71717A] uppercase">
+            {RESEARCH_MANIFESTO.eyebrow}
+          </p>
 
-          <div className="lg:col-span-9">
-            <p className="font-mono text-[11px] font-medium tracking-[0.04em] text-[#6E6E73]">
-              Research Overview
-            </p>
+          <h1
+            id="research-hero-heading"
+            className="mt-4 font-sans text-[clamp(2.25rem,4.8vw,4rem)] leading-[1.06] font-medium tracking-[-0.035em] text-[#0A0A0A] [text-wrap:balance]"
+          >
+            {RESEARCH_MANIFESTO.headline}
+          </h1>
 
-            <h1
-              id="research-overview-heading"
-              className="mt-3 max-w-[26ch] text-balance font-serif text-[clamp(2.125rem,3.8vw,3.15rem)] font-normal leading-[1.1] tracking-[-0.025em] text-[#0D0D0D]"
+          <p className="mx-auto mt-5 max-w-[62ch] text-[15px] leading-[1.66] text-[#52525B] sm:text-[17px]">
+            {RESEARCH_MANIFESTO.lead}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#research-tracks"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-[14px] font-medium whitespace-nowrap text-white transition-colors duration-150 hover:bg-[#27272A]"
             >
-              {RESEARCH_MANIFESTO.headline}
-            </h1>
+              <span>Explore Research Tracks</span>
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </a>
 
-            <div className="mt-5 max-w-[64ch] space-y-3.5 font-sans text-[0.95rem] leading-[1.68] text-[#4A4A50] sm:text-[0.96875rem]">
-              <p>{RESEARCH_MANIFESTO.lead}</p>
-              <p className="text-[#5C5C62]">
-                {RESEARCH_MANIFESTO.secondaryNote}
-              </p>
-            </div>
-
-            {/* Single primary anchor CTA + quiet secondary jump */}
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <a
-                href="#research-agenda"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0D0D0D] px-6 py-2.5 font-sans text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0D0D0D]"
-              >
-                <span>Explore Research Agenda</span>
-                <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
-
-              <Link
-                href="/company/careers"
-                className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-medium text-[#0D0D0D] whitespace-nowrap transition-opacity duration-150 hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0D0D0D]"
-              >
-                <span>Join as a Researcher</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#6E6E73]" aria-hidden="true" />
-              </Link>
-            </div>
+            <a
+              href="#research-collaboration"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4D4D8] bg-white px-6 py-3 text-[14px] font-medium whitespace-nowrap text-[#0A0A0A] transition-colors duration-150 hover:border-[#0A0A0A] hover:bg-[#F7F7F8]"
+            >
+              <span>Open Research Roles</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
         </div>
 
-        {/* Dual-Arm Organizational Matrix: CHORD AI Lab & CHORD AI Group */}
-        <div
-          aria-label="CHORD AI dual-arm research structure"
-          className="mt-10 border-t border-[#E6E5E0] pt-8 sm:mt-12 sm:pt-10"
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-3">
-              <h2 className="font-sans text-xs font-medium text-[#6E6E73]">
-                Dual-Arm Structure
-              </h2>
-              <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#8C8C94]">
-                Foundational inquiry paired with durable system engineering.
-              </p>
-            </div>
+        {/* Curated Wide Optical Minimalist Editorial Plate */}
+        <figure className="mt-10 sm:mt-12">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#EAECEF] bg-[#F4F4F5] md:aspect-[16/8.2]">
+            <Image
+              src="/images/research/hero-plate.jpg"
+              alt="Minimalist optical glass prisms and frosted borosilicate planes arranged on a bright white studio surface, representing structural inquiry into reasoning coherence."
+              fill
+              priority
+              sizes="(max-width: 1200px) 100vw, 1200px"
+              className="object-cover object-[center_58%]"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <figcaption className="mt-3.5 flex flex-wrap items-baseline justify-between gap-2 text-[12px] leading-[1.5] text-[#71717A]">
+            <span>
+              Fig. 01 — Structural inquiry into reasoning coherence, shared state, and
+              human-centered surfaces.
+            </span>
+            <span className="font-mono tabular-nums">{RESEARCH_MANIFESTO.accessionCode}</span>
+          </figcaption>
+        </figure>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-9 lg:gap-8">
-              {RESEARCH_DUAL_ARM.map((arm, idx) => (
-                <div
-                  key={arm.id}
-                  className="flex flex-col justify-between rounded-[16px] border border-[#E6E5E0] bg-white p-6"
-                >
-                  <div>
-                    <div className="flex items-baseline gap-2 font-mono text-[11px] text-[#6E6E73] tabular-nums">
-                      <span>{String(idx + 1).padStart(2, '0')}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-sans text-xs text-[#6E6E73]">
-                        {arm.designation}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 font-serif text-[1.45rem] font-normal leading-tight tracking-[-0.02em] text-[#0D0D0D]">
-                      {arm.name}
-                    </h3>
-
-                    <p className="mt-2.5 font-sans text-sm leading-[1.66] text-[#4A4A50]">
-                      {arm.focus}
-                    </p>
-                  </div>
-
-                  <p className="mt-5 border-t border-[#EFECE6] pt-3.5 font-sans text-xs leading-relaxed text-[#6E6E73]">
-                    {arm.output}
-                  </p>
+        {/* Unboxed Two-Column Institutional Architecture Strip */}
+        <div className="mt-16 border-t border-[#EAECEF] pt-10 sm:mt-20 sm:pt-12">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14">
+            {RESEARCH_DUAL_ARM.map((arm, index) => (
+              <div
+                key={arm.id}
+                className={
+                  index === 1 ? 'md:border-l md:border-[#EAECEF] md:pl-14' : undefined
+                }
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-sans text-[19px] font-medium tracking-[-0.02em] text-[#0A0A0A]">
+                    {arm.name}
+                  </h2>
+                  <span className="font-mono text-[11px] tracking-[0.06em] text-[#71717A] uppercase">
+                    {arm.designation}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <p className="mt-3 text-[15px] leading-[1.68] text-[#52525B]">{arm.focus}</p>
+                <p className="mt-3.5 font-mono text-[12px] leading-[1.6] text-[#71717A]">
+                  {arm.output}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
-      </PageContainer>
+      </div>
     </section>
   );
 }

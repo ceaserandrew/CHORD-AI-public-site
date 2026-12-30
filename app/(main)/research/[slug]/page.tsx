@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: entry.seoTitle,
     description: entry.seoDescription,
     pathname: entry.href,
+    useDefaultOgImage: true,
   });
 }
 

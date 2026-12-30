@@ -75,8 +75,8 @@ export const RESEARCH_DUAL_ARM: readonly DualArmEntity[] = [
     name: 'CHORD AI Group',
     designation: 'Commercial & Systems Arm',
     focus:
-      'Translating validated research structures into production workspaces, persistent shared context infrastructure, and enterprise deployments.',
-    output: 'Live systems including Thylas, GSC, and CHORD for Business.',
+      'Translating validated research structures into independent production systems, persistent context infrastructure, and enterprise deployments.',
+    output: 'Independent live systems including Thylas, GSC, and CHORD for Business.',
   },
 ] as const;
 

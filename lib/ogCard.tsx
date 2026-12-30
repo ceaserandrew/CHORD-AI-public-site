@@ -71,7 +71,16 @@ const THEME_TOKENS: Record<
 
 function getDisplayHost(): string {
   try {
-    return new URL(resolveSiteUrl()).host;
+    const host = new URL(resolveSiteUrl()).host.toLowerCase();
+    if (
+      host.endsWith('.run.app') ||
+      host.startsWith('localhost') ||
+      host.startsWith('127.0.0.1') ||
+      host.length > 32
+    ) {
+      return 'chord.ai';
+    }
+    return host;
   } catch {
     return 'chord.ai';
   }
@@ -99,10 +108,30 @@ export function renderChordOgCard(spec: OgCardSpec): ImageResponse {
           <div
             style={{
               position: 'absolute',
-              inset: 0,
+              top: '-140px',
+              right: '-90px',
+              width: '680px',
+              height: '680px',
+              borderRadius: '9999px',
               display: 'flex',
               backgroundImage:
-                'radial-gradient(circle at 82% 24%, rgba(140, 184, 255, 0.26) 0%, rgba(140, 184, 255, 0.06) 36%, rgba(0, 0, 0, 0) 64%), radial-gradient(circle at 22% 84%, rgba(245, 185, 113, 0.18) 0%, rgba(245, 185, 113, 0.04) 34%, rgba(0, 0, 0, 0) 62%)',
+                'radial-gradient(circle, rgba(140, 184, 255, 0.28) 0%, rgba(140, 184, 255, 0.08) 42%, rgba(0, 0, 0, 0) 72%)',
+            }}
+          />
+        ) : null}
+
+        {spec.theme === 'dark-nebula' ? (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-180px',
+              left: '-110px',
+              width: '600px',
+              height: '600px',
+              borderRadius: '9999px',
+              display: 'flex',
+              backgroundImage:
+                'radial-gradient(circle, rgba(245, 185, 113, 0.22) 0%, rgba(245, 185, 113, 0.06) 44%, rgba(0, 0, 0, 0) 72%)',
             }}
           />
         ) : null}
@@ -111,10 +140,14 @@ export function renderChordOgCard(spec: OgCardSpec): ImageResponse {
           <div
             style={{
               position: 'absolute',
-              inset: 0,
+              top: '-160px',
+              right: '-120px',
+              width: '620px',
+              height: '620px',
+              borderRadius: '9999px',
               display: 'flex',
               backgroundImage:
-                'radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.07) 0%, rgba(5, 5, 6, 0) 48%)',
+                'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(5, 5, 6, 0) 68%)',
             }}
           />
         ) : null}
@@ -123,10 +156,14 @@ export function renderChordOgCard(spec: OgCardSpec): ImageResponse {
           <div
             style={{
               position: 'absolute',
-              inset: 0,
+              top: '-160px',
+              right: '-120px',
+              width: '620px',
+              height: '620px',
+              borderRadius: '9999px',
               display: 'flex',
               backgroundImage:
-                'radial-gradient(circle at 88% 16%, rgba(31, 58, 82, 0.06) 0%, rgba(250, 246, 238, 0) 50%)',
+                'radial-gradient(circle, rgba(31, 58, 82, 0.07) 0%, rgba(250, 246, 238, 0) 68%)',
             }}
           />
         ) : null}

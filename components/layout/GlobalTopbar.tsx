@@ -195,7 +195,10 @@ export function GlobalTopbar({
 
   const isNavySurface = variant === 'navy' && !pastNavyHero;
   const isDark = variant === 'dark' || isNavySurface;
-  const isWhite = variant === 'white' || (variant === 'navy' && pastNavyHero);
+  const isWhite =
+    variant === 'white' ||
+    (variant === 'navy' && pastNavyHero) ||
+    (variant === 'sticky' && pathname === '/research');
   const isWide = variant === 'overlay' || isWhite || variant === 'navy' || variant === 'dark';
   const isOverlayHeroIdle =
     variant === 'overlay' && !scrolled && !isMegaOpen && !state.searchOpen;
