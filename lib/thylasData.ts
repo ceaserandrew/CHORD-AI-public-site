@@ -624,6 +624,7 @@ export const UNIFIED_FOOTER_COLUMNS: readonly UnifiedFooterColumn[] = [
         heading: 'Products',
         links: [
           { label: 'Thylas', href: '/products/thylas' },
+          { label: 'Thylas Desktop', href: '/products/thylas/download' },
           { label: 'GSC', href: '/products/gsc' },
           { label: 'WAM', href: '/products/wam' },
           { label: 'CHORD Ecosystem', href: '/products/ecosystem' },
@@ -695,6 +696,7 @@ export const UNIFIED_FOOTER_COLUMNS: readonly UnifiedFooterColumn[] = [
 const VALID_CANONICAL_SET = new Set<string>([
   '/',
   NARRATIVE_ROUTE,
+  '/products/thylas/download',
   ...TOPBAR_SECTIONS.map((s) => normalizePathname(s.href)),
   ...TOPBAR_SECTIONS.flatMap((s) => s.items.map((i) => normalizePathname(i.href))),
 ]);

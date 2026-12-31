@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Maximize2 } from 'lucide-react';
+import { ArrowUpRight, Download, Maximize2 } from 'lucide-react';
 import {
   HERO_PREVIEW_TABS,
   THYLAS_CORE_CAPABILITIES,
@@ -11,6 +12,7 @@ import {
   getThylasScreen,
   type ThylasScreenId,
 } from '@/lib/thylasShowcaseData';
+import { getThylasWebAppUrl } from '@/lib/thylasDownloadData';
 import { cn } from '@/lib/utils';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { ThylasScreenFrame } from './ThylasScreenFrame';
@@ -64,19 +66,31 @@ export function ThylasHeroAndCapabilities({
             </h1>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href="#capabilities"
-                className="inline-flex h-10 items-center justify-center rounded-full bg-[#ECECEB] px-5 font-sans text-sm font-medium text-[#09090B] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white"
+              <Link
+                href="/products/thylas/download"
+                data-testid="thylas-hero-download-cta"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#ECECEB] px-5 font-sans text-sm font-medium text-[#09090B] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white"
               >
-                Explore workspace
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Download Desktop</span>
+              </Link>
+
+              <a
+                href={getThylasWebAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="thylas-hero-webapp-cta"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.06] px-5 font-sans text-sm font-medium text-[#E4E4E7] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/[0.22] hover:bg-white/[0.11] hover:text-white"
+              >
+                <span>Use Web App</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
 
               <a
-                href="#workflow"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.07] px-5 font-sans text-sm font-medium text-[#E4E4E7] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/[0.18] hover:bg-white/[0.11] hover:text-white"
+                href="#capabilities"
+                className="inline-flex h-10 items-center justify-center px-3 font-sans text-sm font-medium text-[#8E8E98] whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#F5F5F4]"
               >
-                <span>See real workflows</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Explore workspace
               </a>
             </div>
           </div>

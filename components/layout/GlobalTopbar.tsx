@@ -43,10 +43,11 @@ interface GlobalTopbarProps {
    * 'dark': Obsidian pure-black sticky topbar for dark flagship showcases (e.g., Thylas).
    */
   variant?: 'sticky' | 'overlay' | 'white' | 'navy' | 'dark';
-  /** Optional single right-zone primary action link (e.g. "Try Thylas" on product showcases). */
+  /** Optional single right-zone primary action link (e.g. "Download Thylas" or "Use Web App"). */
   actionLink?: {
     label: string;
     href: string;
+    external?: boolean;
   };
 }
 
@@ -348,18 +349,35 @@ export function GlobalTopbar({
             {/* Optional Desktop Right Primary Action (single focal CTA on dark showcases) */}
             {actionLink && (
               <div className="hidden items-center shrink-0 lg:flex">
-                <Link
-                  href={actionLink.href}
-                  className={cn(
-                    'inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 font-sans text-[13px] font-medium whitespace-nowrap transition-colors duration-150',
-                    isDark
-                      ? 'bg-white text-black hover:bg-white/90'
-                      : 'bg-ink text-canvas hover:bg-accent'
-                  )}
-                >
-                  <span>{actionLink.label}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                {actionLink.external ? (
+                  <a
+                    href={actionLink.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      'inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 font-sans text-[13px] font-medium whitespace-nowrap transition-colors duration-150',
+                      isDark
+                        ? 'bg-white text-black hover:bg-white/90'
+                        : 'bg-ink text-canvas hover:bg-accent'
+                    )}
+                  >
+                    <span>{actionLink.label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link
+                    href={actionLink.href}
+                    className={cn(
+                      'inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 font-sans text-[13px] font-medium whitespace-nowrap transition-colors duration-150',
+                      isDark
+                        ? 'bg-white text-black hover:bg-white/90'
+                        : 'bg-ink text-canvas hover:bg-accent'
+                    )}
+                  >
+                    <span>{actionLink.label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             )}
 

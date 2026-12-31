@@ -29,7 +29,7 @@ export default function ThylasProductPage() {
       <JsonLdScript id="chord-thylas-jsonld" data={thylasGraph} />
       <GlobalTopbar
         variant="dark"
-        actionLink={{ label: 'Explore workspace', href: '#capabilities' }}
+        actionLink={{ label: 'Download Thylas', href: '/products/thylas/download' }}
       />
       <main id="main-content" className="flex-1">
         <ThylasProductExperience />

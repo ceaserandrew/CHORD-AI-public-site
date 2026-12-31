@@ -83,6 +83,7 @@ export const LIVE_ROUTES: readonly string[] = [
   '/narrative',
   '/research',
   '/products/thylas',
+  '/products/thylas/download',
   '/products/gsc',
   '/developers/open-source',
   '/enterprise',

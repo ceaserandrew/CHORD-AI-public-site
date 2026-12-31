@@ -46,6 +46,7 @@ export interface SitemapEntrySpec {
 export const SITEMAP_ENTRIES: readonly SitemapEntrySpec[] = [
   { path: '/', changeFrequency: 'weekly', priority: 1.0 },
   { path: '/products/thylas', changeFrequency: 'weekly', priority: 0.95 },
+  { path: '/products/thylas/download', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/products/gsc', changeFrequency: 'weekly', priority: 0.95 },
   { path: '/research', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/developers/open-source', changeFrequency: 'daily', priority: 0.85 },
@@ -417,6 +418,47 @@ export function buildThylasPageGraph(
         origin
       ),
       buildFaqNode(faqs, '/products/thylas', origin),
+    ],
+  };
+}
+
+export function buildThylasDownloadPageGraph(
+  faqs: readonly FaqItem[],
+  rawBaseUrl?: string
+): Record<string, unknown> {
+  const origin = resolveSiteUrl(rawBaseUrl);
+  const pageUrl = getCanonicalUrl('/products/thylas/download', origin);
+  const productUrl = getCanonicalUrl('/products/thylas', origin);
+  const orgId = buildOrganizationId(origin);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${pageUrl}#desktop-app`,
+        name: 'Thylas for Desktop',
+        url: pageUrl,
+        downloadUrl: pageUrl,
+        applicationCategory: 'ProductivityApplication',
+        operatingSystem: 'macOS (Apple Silicon & Intel), Windows 10/11',
+        softwareVersion: '0.9.2',
+        description:
+          'Native desktop application for Thylas on macOS and Windows with direct local folder access, system tray integration, and per-task local or cloud compute selection.',
+        creator: { '@id': orgId },
+        publisher: { '@id': orgId },
+        isRelatedTo: { '@id': `${productUrl}#software` },
+      },
+      buildBreadcrumbNode(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Thylas', path: '/products/thylas' },
+          { name: 'Download', path: '/products/thylas/download' },
+        ],
+        '/products/thylas/download',
+        origin
+      ),
+      buildFaqNode(faqs, '/products/thylas/download', origin),
     ],
   };
 }
