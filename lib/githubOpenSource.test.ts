@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CONNECTED_DEVELOPER_CARDS,
   CURATED_REPOSITORIES,
+  GITHUB_EDITORIAL_QUOTE,
   GITHUB_ORG_LOGIN,
   GITHUB_ORG_URL,
   buildGitCloneCommand,
@@ -210,4 +212,20 @@ test('getCuratedFallbackPayload and formatArchivalDate return deterministic outp
   assert.equal(formatArchivalDate('2026-12-29T09:46:30Z'), 'Dec 29, 2026');
   assert.equal(formatArchivalDate('2026-11-05T11:37:06Z'), 'Nov 5, 2026');
   assert.equal(formatArchivalDate('invalid'), '—');
+});
+
+test('connected developer directory cards and editorial quote are well-formed', () => {
+  assert.ok(CONNECTED_DEVELOPER_CARDS.length >= 4);
+  for (const card of CONNECTED_DEVELOPER_CARDS) {
+    assert.ok(card.id.length > 0);
+    assert.ok(card.title.length > 0);
+    if (card.external) {
+      assert.ok(sanitizeExternalUrl(card.href, ['github.com']));
+    } else {
+      assert.ok(card.href.startsWith('/'));
+    }
+  }
+  assert.ok(GITHUB_EDITORIAL_QUOTE.leadText.length > 20);
+  assert.ok(GITHUB_EDITORIAL_QUOTE.continuationText.length > 20);
+  assert.equal(GITHUB_EDITORIAL_QUOTE.monogram, 'CA');
 });

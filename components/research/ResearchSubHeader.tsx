@@ -1,56 +1,56 @@
-import Link from 'next/link';
-import { isRouteInPlanning } from '@/lib/navigation';
+'use client';
 
-const RESEARCH_SIBLING_ROUTES = [
-  { label: 'Research Areas', href: '/research/areas' },
-  { label: 'Technical Reports', href: '/research/reports' },
-  { label: 'Safety & Alignment', href: '/research/safety' },
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { isExactRouteActive, isRouteActive } from '@/lib/navigation';
+
+const RESEARCH_NAV_ITEMS = [
+  { label: 'Overview', href: '/research', exact: true },
+  { label: 'Research Areas', href: '/research/areas', exact: false },
+  { label: 'Technical Reports', href: '/research/reports', exact: false },
+  { label: 'Safety & Reliability', href: '/research/safety', exact: false },
 ] as const;
 
 export function ResearchSubHeader() {
+  const pathname = usePathname() || '/research';
+
   return (
-    <div className="border-b border-[#EAECEF] bg-white">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-5 py-3.5 sm:px-8">
-        <nav
-          aria-label="Research section breadcrumb"
-          className="flex shrink-0 items-center gap-2 text-[13px] whitespace-nowrap"
+    <div className="border-b border-[#E5E7EB] bg-white">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-8">
+        <Link
+          href="/research"
+          className="shrink-0 py-3.5 font-sans text-[13px] font-medium whitespace-nowrap text-[#111315]"
         >
-          <span className="font-medium text-[#0A0A0A]">Research</span>
-          <span aria-hidden="true" className="text-[#A1A1AA]">
-            /
-          </span>
-          <span className="text-[#52525B]">Overview</span>
-        </nav>
+          CHORD AI Research
+        </Link>
 
         <nav
-          aria-label="Research sub-pages"
-          className="hidden items-center gap-5 overflow-x-auto [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
+          aria-label="Research section navigation"
+          className="flex items-center gap-5 overflow-x-auto [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden"
         >
-          {RESEARCH_SIBLING_ROUTES.map((item) => {
-            const planned = isRouteInPlanning(item.href);
-
-            if (planned) {
-              return (
-                <span
-                  key={item.href}
-                  className="inline-flex shrink-0 items-baseline gap-1.5 text-[13px] whitespace-nowrap text-[#71717A]"
-                  aria-label={`${item.label} (In Planning)`}
-                >
-                  <span>{item.label}</span>
-                  <span className="font-mono text-[10px] tracking-[0.04em] text-[#A1A1AA]">
-                    In Planning
-                  </span>
-                </span>
-              );
-            }
+          {RESEARCH_NAV_ITEMS.map((item) => {
+            const active = item.exact
+              ? isExactRouteActive(pathname, item.href)
+              : isRouteActive(pathname, item.href);
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="shrink-0 text-[13px] whitespace-nowrap text-[#52525B] transition-colors duration-150 hover:text-[#0A0A0A]"
+                aria-current={active ? 'page' : undefined}
+                className={`relative shrink-0 py-3.5 font-sans text-[13px] whitespace-nowrap transition-colors duration-150 ${
+                  active
+                    ? 'font-medium text-[#111315]'
+                    : 'text-[#5F6368] hover:text-[#111315]'
+                }`}
               >
                 {item.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#111315]"
+                  />
+                )}
               </Link>
             );
           })}

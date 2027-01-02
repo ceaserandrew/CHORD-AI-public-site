@@ -1,15 +1,24 @@
 'use client';
 
-import { useState } from 'react';
-import type {
-  ConcreteOpenSourceTrackId,
-  GitHubHubPayload,
-  OpenSourceTrackId,
+import { useRef, useState } from 'react';
+import {
+  GITHUB_EDITORIAL_QUOTE,
+  type ConcreteOpenSourceTrackId,
+  type ForthcomingTrackSpec,
+  type GitHubHubPayload,
+  type OpenSourceRepository,
+  type OpenSourceTrackId,
 } from '@/lib/githubOpenSource';
+import { ResearchEditorialQuoteCard } from '@/components/research/ResearchEditorialQuoteCard';
 import { GitHubHeroOverview } from './GitHubHeroOverview';
 import { RepositoryDirectorySection } from './RepositoryDirectorySection';
+import { ForthcomingTracksSection } from './ForthcomingTracksSection';
 import { EcosystemMappingSection } from './EcosystemMappingSection';
 import { ContributionPathwaysSection } from './ContributionPathwaysSection';
+import {
+  RepositoryPreviewModal,
+  type GitHubPreviewItem,
+} from './RepositoryPreviewModal';
 
 interface GitHubOpenSourceClientProps {
   initialHub: GitHubHubPayload;
@@ -22,6 +31,10 @@ export function GitHubOpenSourceClient({
   const [activeTrack, setActiveTrack] = useState<OpenSourceTrackId>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [activePreview, setActivePreview] = useState<GitHubPreviewItem | null>(
+    null
+  );
+  const previewTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -61,8 +74,7 @@ export function GitHubOpenSourceClient({
     }
   };
 
-  const handleSelectTrackFromEcosystem = (track: ConcreteOpenSourceTrackId) => {
-    setActiveTrack(track);
+  const scrollToDirectory = () => {
     if (typeof document !== 'undefined') {
       const target = document.getElementById('repository-directory');
       if (target) {
@@ -71,12 +83,46 @@ export function GitHubOpenSourceClient({
     }
   };
 
+  const handleSelectTrackFromEcosystem = (track: ConcreteOpenSourceTrackId) => {
+    setActiveTrack(track);
+    scrollToDirectory();
+  };
+
+  const handleResetTrackFromEcosystem = () => {
+    setActiveTrack('all');
+    scrollToDirectory();
+  };
+
+  const handleOpenRepoPreview = (
+    repo: OpenSourceRepository,
+    triggerEl: HTMLButtonElement
+  ) => {
+    previewTriggerRef.current = triggerEl;
+    setActivePreview({ kind: 'repository', repo });
+  };
+
+  const handleOpenForthcomingPreview = (
+    track: ForthcomingTrackSpec,
+    triggerEl: HTMLButtonElement
+  ) => {
+    previewTriggerRef.current = triggerEl;
+    setActivePreview({ kind: 'forthcoming', track });
+  };
+
+  const handleClosePreview = () => {
+    setActivePreview(null);
+    window.requestAnimationFrame(() => {
+      previewTriggerRef.current?.focus();
+    });
+  };
+
   return (
     <>
       <GitHubHeroOverview
         hub={hub}
         isRefreshing={isRefreshing}
         refreshError={refreshError}
+        onDismissError={() => setRefreshError(null)}
         onRefresh={handleRefresh}
       />
 
@@ -84,15 +130,26 @@ export function GitHubOpenSourceClient({
         repositories={hub.repositories}
         activeTrack={activeTrack}
         onTrackChange={setActiveTrack}
+        onOpenPreview={handleOpenRepoPreview}
       />
+
+      <ForthcomingTracksSection onOpenPreview={handleOpenForthcomingPreview} />
 
       <EcosystemMappingSection
         repositories={hub.repositories}
         activeTrack={activeTrack}
         onSelectTrack={handleSelectTrackFromEcosystem}
+        onResetTrack={handleResetTrackFromEcosystem}
       />
 
       <ContributionPathwaysSection />
+
+      <ResearchEditorialQuoteCard quote={GITHUB_EDITORIAL_QUOTE} />
+
+      <RepositoryPreviewModal
+        item={activePreview}
+        onClose={handleClosePreview}
+      />
     </>
   );
 }

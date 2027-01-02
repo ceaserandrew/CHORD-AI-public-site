@@ -22,8 +22,13 @@ import {
   GSC_ACCESS_PATHWAYS,
   GSC_CHAPTERS,
   GSC_CONTEXT_SHEET_MODES,
+  GSC_GITHUB_REPO_URL,
+  GSC_HERO_VISUAL_SLOT,
   GSC_MEMORY_NODES,
+  GSC_OVERVIEW_METRICS,
   GSC_PROTOCOL_GUARANTEES,
+  GSC_RELATED_RELEASES,
+  GSC_RELEASE_ANCHORS,
   GSC_SCENARIOS,
   GSC_SCREENSHOT_SLOTS,
   GSC_SDK_EXAMPLES,
@@ -371,5 +376,38 @@ test('GSC 6-chapter editorial structure, screenshot slots, and strict independen
     serializedGscData.includes('thylas'),
     false,
     'GSC protocol data must remain strictly independent from Thylas'
+  );
+});
+
+test('GSC OpenAI-style release page placeholders, metrics, anchors, and related cards remain valid and asset-placeholder pure', () => {
+  assert.equal(GSC_GITHUB_REPO_URL, 'https://github.com/CHORD-ai-org/GSC');
+  assert.equal(GSC_HERO_VISUAL_SLOT.figureNumber, 'Fig. 00');
+  assert.equal(GSC_HERO_VISUAL_SLOT.aspectRatio, '16:9');
+  assert.equal(GSC_HERO_VISUAL_SLOT.src, null);
+
+  assert.equal(GSC_RELEASE_ANCHORS.length, 6);
+  assert.equal(GSC_OVERVIEW_METRICS.length, 3);
+
+  assert.equal(GSC_RELATED_RELEASES.length, 3);
+  for (const card of GSC_RELATED_RELEASES) {
+    assert.ok(card.href.startsWith('/'), `related link ${card.href} must be an internal route`);
+    assert.equal(card.src, null, `related card ${card.id} must remain a clean placeholder`);
+  }
+
+  for (const slot of GSC_SCREENSHOT_SLOTS) {
+    assert.equal(slot.src, null, `screenshot slot ${slot.id} must remain a clean placeholder`);
+  }
+
+  const serializedReleaseData = JSON.stringify({
+    GSC_HERO_VISUAL_SLOT,
+    GSC_RELEASE_ANCHORS,
+    GSC_OVERVIEW_METRICS,
+    GSC_RELATED_RELEASES,
+  }).toLowerCase();
+
+  assert.equal(
+    serializedReleaseData.includes('thylas'),
+    false,
+    'GSC release metadata must remain strictly independent from Thylas'
   );
 });

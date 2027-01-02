@@ -1519,3 +1519,118 @@ export const GSC_ACCESS_PATHWAYS: readonly {
     href: '/company/careers',
   },
 ];
+
+// ── OpenAI-Style Release Page Metadata & Placeholder Registry ────────────────
+// Zero AI-generated images: every visual slot renders a clean, swappable light
+// placeholder plate until production captures or diagrams are dropped in.
+
+export const GSC_GITHUB_REPO_URL = 'https://github.com/CHORD-ai-org/GSC';
+
+export interface GscVisualPlaceholderSpec {
+  id: string;
+  figureNumber: string;
+  uri: string;
+  title: string;
+  caption: string;
+  aspectRatio: '16:9' | '16:10';
+  reservedHint: string;
+  alt: string;
+  src: string | null;
+}
+
+export const GSC_HERO_VISUAL_SLOT: GscVisualPlaceholderSpec = {
+  id: 'hero-overview',
+  figureNumber: 'Fig. 00',
+  uri: 'gsc://visual/protocol-architecture-hero',
+  title: 'Global Shared Context — Protocol Overview Visual',
+  caption:
+    'Fig. 00 — Reserved 16:9 hero plate for the Global Shared Context architecture illustration or product film still.',
+  aspectRatio: '16:9',
+  reservedHint: 'Reserved 16:9 visual placeholder · public/images/gsc/hero-overview.png',
+  alt: 'Global Shared Context protocol architecture overview visual placeholder',
+  src: null,
+};
+
+export interface GscReleaseAnchor {
+  id: string;
+  label: string;
+}
+
+export const GSC_RELEASE_ANCHORS: readonly GscReleaseAnchor[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'examples', label: 'Examples' },
+  { id: 'evaluations', label: 'Evaluations' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'protocol-sdk', label: 'Protocol & SDK' },
+  { id: 'faq', label: 'FAQ' },
+] as const;
+
+export const GSC_OVERVIEW_METRICS: readonly {
+  value: string;
+  label: string;
+  detail: string;
+}[] = [
+  {
+    value: '98%+',
+    label: 'Token reduction at session 30',
+    detail: 'Surgical URI hydration vs. raw chat replay',
+  },
+  {
+    value: '0',
+    label: 'Silent concurrent overwrites',
+    detail: 'Optimistic branch isolation & diff sign-off',
+  },
+  {
+    value: '3 tiers',
+    label: 'Governed memory strata',
+    detail: 'Session, Project, and Organization scopes',
+  },
+] as const;
+
+export interface GscRelatedReleaseCard {
+  id: string;
+  category: string;
+  title: string;
+  summary: string;
+  href: string;
+  figureNumber: string;
+  placeholderLabel: string;
+  src: string | null;
+}
+
+export const GSC_RELATED_RELEASES: readonly GscRelatedReleaseCard[] = [
+  {
+    id: 'open-source',
+    category: 'Developers',
+    title: 'CHORD-ai-org Open Source Hub',
+    summary:
+      'Browse GSC, MCP bridges, browser extensions, and live public repositories.',
+    href: '/developers/open-source',
+    figureNumber: 'Plate A',
+    placeholderLabel: 'Reserved 16:10 cover · Open Source Ecosystem',
+    src: null,
+  },
+  {
+    id: 'research',
+    category: 'Research',
+    title: 'CHORD AI Lab Technical Reports',
+    summary:
+      'Read our foundational research on agent frameworks, world models, and verifiable memory.',
+    href: '/research',
+    figureNumber: 'Plate B',
+    placeholderLabel: 'Reserved 16:10 cover · CHORD AI Research',
+    src: null,
+  },
+  {
+    id: 'enterprise',
+    category: 'Enterprise',
+    title: 'Custom Deployment & Governance',
+    summary:
+      'Deploy governed shared-context infrastructure inside private enterprise environments.',
+    href: '/enterprise',
+    figureNumber: 'Plate C',
+    placeholderLabel: 'Reserved 16:10 cover · Enterprise Infrastructure',
+    src: null,
+  },
+] as const;
+

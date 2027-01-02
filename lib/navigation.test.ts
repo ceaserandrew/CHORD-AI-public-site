@@ -224,9 +224,10 @@ test('isRouteInPlanning classifies live flagship routes vs unbuilt subpages accu
   assert.equal(isRouteInPlanning('https://github.com/CHORD-ai-org'), false);
   assert.equal(isRouteInPlanning('mailto:zhaoceaser@gmail.com'), false);
 
-  assert.equal(isRouteInPlanning('/research/areas'), true);
-  assert.equal(isRouteInPlanning('/research/reports'), true);
-  assert.equal(isRouteInPlanning('/research/safety'), true);
+  assert.equal(isRouteInPlanning('/research/areas'), false);
+  assert.equal(isRouteInPlanning('/research/areas/agent-frameworks'), false);
+  assert.equal(isRouteInPlanning('/research/reports'), false);
+  assert.equal(isRouteInPlanning('/research/safety'), false);
   assert.equal(isRouteInPlanning('/products/wam'), true);
   assert.equal(isRouteInPlanning('/products/ecosystem'), true);
   assert.equal(isRouteInPlanning('/developers'), true);

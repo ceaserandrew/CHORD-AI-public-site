@@ -297,6 +297,64 @@ export const CONTRIBUTION_PATHWAYS: readonly ContributionPathwaySpec[] = [
   },
 ] as const;
 
+export interface ConnectedDeveloperCard {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: string;
+  external?: boolean;
+}
+
+export const CONNECTED_DEVELOPER_CARDS: readonly ConnectedDeveloperCard[] = [
+  {
+    id: 'thylas',
+    title: 'Thylas Workspace',
+    subtitle: 'Independent desktop and web environment for organizing resources and operating agents.',
+    href: '/products/thylas',
+  },
+  {
+    id: 'gsc',
+    title: 'Global Shared Context',
+    subtitle: 'Independent addressable memory layer connecting editors, browsers, and MCP workflows.',
+    href: '/products/gsc',
+  },
+  {
+    id: 'wam',
+    title: 'WAM Orchestration',
+    subtitle: 'Observable long-horizon task graphs and adaptive multi-agent planning runtime.',
+    href: '/products/wam',
+  },
+  {
+    id: 'research',
+    title: 'CHORD AI Research',
+    subtitle: 'Explore our four core research pillars, technical monographs, and safety frameworks.',
+    href: '/research',
+  },
+  {
+    id: 'skills-repo',
+    title: 'Contribute Agent Skills',
+    subtitle: 'Co-author reusable high-leverage skills and submit pull requests in chord-ai-skills.',
+    href: `${GITHUB_ORG_URL}/chord-ai-skills`,
+    external: true,
+  },
+  {
+    id: 'careers',
+    title: 'Build with the Founding Team',
+    subtitle: 'Join engineers and researchers working on agent frameworks, shared context, and HCI.',
+    href: '/company/careers',
+  },
+] as const;
+
+export const GITHUB_EDITORIAL_QUOTE = {
+  id: 'github-open-source-manifesto',
+  leadText: 'Foundational intelligence infrastructure should be inspectable in the open.',
+  continuationText:
+    'By publishing workspaces, persistent context primitives, and reusable agent skills under CHORD-ai-org, we invite builders and researchers to verify every assumption directly in code.',
+  authorName: 'CHORD AI Engineering & Research',
+  authorRole: 'Open Source Maintainers · @CHORD-ai-org',
+  monogram: 'CA',
+} as const;
+
 const SAFE_REPO_SLUG_RE = /^[A-Za-z0-9._-]+$/;
 
 /**

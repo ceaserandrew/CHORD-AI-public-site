@@ -49,6 +49,13 @@ export const SITEMAP_ENTRIES: readonly SitemapEntrySpec[] = [
   { path: '/products/thylas/download', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/products/gsc', changeFrequency: 'weekly', priority: 0.95 },
   { path: '/research', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/research/areas', changeFrequency: 'weekly', priority: 0.85 },
+  { path: '/research/areas/agent-frameworks', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/research/areas/llms-world-models', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/research/areas/hci-innovation', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/research/areas/meta-cognition', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/research/reports', changeFrequency: 'weekly', priority: 0.85 },
+  { path: '/research/safety', changeFrequency: 'monthly', priority: 0.85 },
   { path: '/developers/open-source', changeFrequency: 'daily', priority: 0.85 },
   { path: '/enterprise', changeFrequency: 'monthly', priority: 0.85 },
   { path: '/company/careers', changeFrequency: 'weekly', priority: 0.8 },
@@ -549,6 +556,36 @@ export function buildResearchPageGraph(
         '/research',
         origin
       ),
+    ],
+  };
+}
+
+export function buildResearchSubpageGraph(
+  options: {
+    pathname: string;
+    name: string;
+    description: string;
+    breadcrumbs: readonly BreadcrumbNode[];
+  },
+  rawBaseUrl?: string
+): Record<string, unknown> {
+  const origin = resolveSiteUrl(rawBaseUrl);
+  const pageUrl = getCanonicalUrl(options.pathname, origin);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: options.name,
+        description: options.description,
+        isPartOf: { '@id': buildWebsiteId(origin) },
+        about: { '@id': buildOrganizationId(origin) },
+        inLanguage: 'en',
+      },
+      buildBreadcrumbNode(options.breadcrumbs, options.pathname, origin),
     ],
   };
 }

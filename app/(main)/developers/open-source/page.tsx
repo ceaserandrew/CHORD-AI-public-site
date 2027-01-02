@@ -29,7 +29,7 @@ export default async function GitHubOpenSourcePage() {
   return (
     <div
       data-testid="github-open-source-page"
-      className="bg-[#FAF9F6] text-[#0D0D0D]"
+      className="bg-white text-[#111315]"
     >
       <JsonLdScript id="chord-opensource-jsonld" data={openSourceGraph} />
       <DevelopersSubHeader />
